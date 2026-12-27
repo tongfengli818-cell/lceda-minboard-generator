@@ -1,0 +1,737 @@
+{
+  "code": "1304c914292212a7b0779a264f4a8087c698e9e2",
+  "system": "Windows",
+  "python": "3.12.14",
+  "cli": "4.1.140.8cc86230",
+  "cases": {
+    "r8": {
+      "command": "python -m minboard --chip STM32F103R8T6 --size 30x40 --eda lceda-pro -o outputs/r8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103R8T6",
+        "input": "template",
+        "target": "STM32F103R8T6",
+        "size_mm": [
+          30.0,
+          40.0
+        ],
+        "parts": 15,
+        "nets": 9,
+        "connected_pins": 50,
+        "output": "outputs\\r8",
+        "project": "MinBoard-STM32F103R8T6/MinBoard-STM32F103R8T6.eprj3",
+        "format_checked": true
+      },
+      "validation": [
+        {
+          "file": "sch/Main/MCU.esch2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        },
+        {
+          "file": "pcb/Layout.epcb2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        }
+      ],
+      "sha256": {
+        "MinBoard-STM32F103R8T6.eprj3": "1b5824bb7724e060f0f68b1593ac47345dbdc1b26cdd2e0c813bd5e16465dbf1",
+        "sch/Main/Main.ecfg": "ff5ff7369889b75e4b15f009867c1dea737d38651a286b8216be24c453c4f33f",
+        "sch/Main/MCU.esch2": "c4a4ef02fdf6e304511a68d20d7e2c20033b67f40a5a0ce8aa713e183e995140",
+        "pcb/Layout.epcb2": "1fc9c426207e3a6b6a651ee2009ead12a94b46ff90331c2f24aaf32a004bb951"
+      },
+      "identical": [
+        "back-to-r8"
+      ]
+    },
+    "r8-audit": {
+      "command": "python -m minboard.audit outputs/r8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 15,
+        "physical_pads": 96,
+        "net_assigned": 50,
+        "open": 46,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "c8": {
+      "command": "python -m minboard --reference outputs/r8/MinBoard-STM32F103R8T6/sch/Main/MCU.esch2 --chip STM32F103C8T6 --size 25x40 --eda lceda-pro -o outputs/c8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103R8T6",
+        "input": "esch2",
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          25.0,
+          40.0
+        ],
+        "parts": 14,
+        "nets": 9,
+        "connected_pins": 46,
+        "output": "outputs\\c8",
+        "project": "MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3",
+        "format_checked": true
+      },
+      "validation": [
+        {
+          "file": "sch/Main/MCU.esch2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        },
+        {
+          "file": "pcb/Layout.epcb2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        }
+      ],
+      "sha256": {
+        "MinBoard-STM32F103C8T6.eprj3": "f96a82c9e57f906dd84a9ae6fa3436ea9f959ee6aa4b83620f47f0ada4dc6d10",
+        "sch/Main/Main.ecfg": "56300d7a147e75530530c3aa4b5560c627900e987864ad9f24fd788d90560249",
+        "sch/Main/MCU.esch2": "635d488dd603983fd35c0ffe6707e928e6d544ce1a20c0b46de94314b0bab404",
+        "pcb/Layout.epcb2": "ed8282fd24bb76c499710d6d289b538fd84eecfc7a7c19e8d148a407ab13271b"
+      },
+      "identical": [
+        "template",
+        "migrate",
+        "from-index"
+      ]
+    },
+    "c8-audit": {
+      "command": "python -m minboard.audit outputs/c8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 14,
+        "physical_pads": 78,
+        "net_assigned": 46,
+        "open": 32,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "pc0": {
+      "command": "python -m minboard --reference examples/r8-require-pc0.json --chip STM32F103C8T6 --size 25x40 -o outputs/pc0",
+      "exit": 2,
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "SIGNAL_UNAVAILABLE",
+          "message": "STM32F103R8T6 的 8 脚 PC0（ADC_IN10）在 STM32F103C8T6 未引出。目标同号脚为 VSSA，禁止按脚号复制。",
+          "target": "STM32F103C8T6",
+          "missing": [
+            {
+              "signal": "PC0",
+              "net": "ADC_IN10",
+              "source_pad": 8,
+              "same_number_on_target": "VSSA"
+            }
+          ]
+        }
+      },
+      "output_created": false
+    },
+    "small": {
+      "command": "python -m minboard --chip STM32F103C8T6 --size 12x12 -o outputs/small",
+      "exit": 2,
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "FIXED_OVERLAP",
+          "message": "J1 与U1的间隔不足，请调整板框尺寸。",
+          "ref": "J1",
+          "other": "U1",
+          "size_mm": [
+            12.0,
+            12.0
+          ]
+        }
+      },
+      "output_created": false
+    },
+    "c8-classic": {
+      "command": "python -m minboard --profile c8-classic --chip STM32F103C8T6 --size 53.34x22.86 --eda lceda-pro -o outputs/c8-classic",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-classic",
+        "revision": 2,
+        "parts": 37,
+        "fitted": 36,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 40,
+        "ground_flags": 17,
+        "numbered_pads": 185,
+        "connected_pins": 182,
+        "nc": 3,
+        "npth": 2,
+        "nets": 51,
+        "segments": 278,
+        "vias": 61,
+        "filled_layers": 2,
+        "stage": "routed_template",
+        "routed": true,
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          53.34,
+          22.86
+        ],
+        "output": "outputs\\c8-classic",
+        "project": "C8-Classic-TypeC-R02-STM32F103C8T6/C8-Classic-TypeC-R02-STM32F103C8T6.eprj3",
+        "format_checked": true
+      },
+      "validation": [
+        {
+          "file": "sch/Main/MCU.esch2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        },
+        {
+          "file": "pcb/Layout.epcb2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        }
+      ],
+      "sha256": {
+        "C8-Classic-TypeC-R02-STM32F103C8T6.eprj3": "581aaa0f3f36145b7b32a371843f040297352bd9aa257523fa220004cd905dff",
+        "sch/Main/Main.ecfg": "4ad9db54daf148516c6878cf685287bdb9a0f412ce6e52667500437952f29818",
+        "sch/Main/MCU.esch2": "b3bfc974c254a4035c573a1a8d09347dd3b8c240ad44a135e8d0e3b79b4a6cde",
+        "pcb/Layout.epcb2": "a1bccc32552d199d64a8596c78624cb87a9cca7fae1e4134b1680bf6fd24e0b7"
+      }
+    },
+    "c8-classic-audit": {
+      "command": "python -m minboard.audit outputs/c8-classic",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-classic",
+        "revision": 2,
+        "parts": 37,
+        "fitted": 36,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 40,
+        "ground_flags": 17,
+        "numbered_pads": 185,
+        "connected_pins": 182,
+        "nc": 3,
+        "npth": 2,
+        "nets": 51,
+        "segments": 278,
+        "vias": 61,
+        "filled_layers": 2
+      }
+    },
+    "c8-mini": {
+      "command": "python -m minboard --profile c8-mini --chip STM32F103C8T6 --size 52.81x20.78 --eda lceda-pro -o outputs/c8-mini",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-mini",
+        "parts": 35,
+        "fitted": 34,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 41,
+        "ground_flags": 18,
+        "numbered_pads": 177,
+        "connected_pins": 175,
+        "nc": 2,
+        "npth": 2,
+        "nets": 49,
+        "segments": 345,
+        "vias": 64,
+        "filled_layers": 2,
+        "stage": "routed_template",
+        "routed": true,
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          52.81,
+          20.78
+        ],
+        "output": "outputs\\c8-mini",
+        "project": "C8-Mini-STM32F103C8T6/C8-Mini-STM32F103C8T6.eprj3",
+        "format_checked": true
+      },
+      "validation": [
+        {
+          "file": "sch/Main/MCU.esch2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        },
+        {
+          "file": "pcb/Layout.epcb2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        }
+      ],
+      "sha256": {
+        "C8-Mini-STM32F103C8T6.eprj3": "91e83296c8538e249c5ad97ac23e7bbcc1e0a0d63acbb162f78d27be7244a81c",
+        "sch/Main/Main.ecfg": "48c4ff4df24995fbbd848e83d023a18761b2d491c2c7bf5028e1134a4464701e",
+        "sch/Main/MCU.esch2": "72ff33e91c176fb81ad82c02e29a185bba84616fcdae9fc4af997bf213a73e9a",
+        "pcb/Layout.epcb2": "b69a8e41c5b93dd555923f3745b89c53c7fed207583a8e3bed5a0e9776bd7b49"
+      }
+    },
+    "c8-mini-audit": {
+      "command": "python -m minboard.audit outputs/c8-mini",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-mini",
+        "parts": 35,
+        "fitted": 34,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 41,
+        "ground_flags": 18,
+        "numbered_pads": 177,
+        "connected_pins": 175,
+        "nc": 2,
+        "npth": 2,
+        "nets": 49,
+        "segments": 345,
+        "vias": 64,
+        "filled_layers": 2
+      }
+    },
+    "c8-plus": {
+      "command": "python -m minboard --profile c8-plus --chip STM32F103C8T6 --size 52.81x20.78 --eda lceda-pro -o outputs/c8-plus",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-plus",
+        "parts": 44,
+        "fitted": 38,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 54,
+        "ground_flags": 23,
+        "numbered_pads": 203,
+        "connected_pins": 201,
+        "nc": 2,
+        "npth": 2,
+        "nets": 51,
+        "segments": 408,
+        "vias": 68,
+        "filled_layers": 2,
+        "stage": "routed_template",
+        "routed": true,
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          52.81,
+          20.78
+        ],
+        "output": "outputs\\c8-plus",
+        "project": "C8-Plus-STM32F103C8T6/C8-Plus-STM32F103C8T6.eprj3",
+        "format_checked": true
+      },
+      "validation": [
+        {
+          "file": "sch/Main/MCU.esch2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        },
+        {
+          "file": "pcb/Layout.epcb2",
+          "counts": {
+            "error": 0,
+            "warning": 0,
+            "info": 1
+          },
+          "codes": [
+            "REF_UNVERIFIABLE"
+          ]
+        }
+      ],
+      "sha256": {
+        "C8-Plus-STM32F103C8T6.eprj3": "0b07168cdbd3239beff4dbcef4eb514b0067f758e2de141ac3f3f8f91b1f4d64",
+        "sch/Main/Main.ecfg": "047657037545f23a9e3cd9475d819fe97afdfd0f7199587b3389782c4c2169eb",
+        "sch/Main/MCU.esch2": "43b44fa6ceb9a6fb50def556b8df114adedf9f92cb9d6988b58c65228e2688b0",
+        "pcb/Layout.epcb2": "994e261409a173f36c234c8e00c95c38dade8cff86fb9851f8fa15e46cc7e3e7"
+      }
+    },
+    "c8-plus-audit": {
+      "command": "python -m minboard.audit outputs/c8-plus",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "profile": "c8-plus",
+        "parts": 44,
+        "fitted": 38,
+        "gpio": 37,
+        "wire_net_labels": "hidden",
+        "power_flags": 54,
+        "ground_flags": 23,
+        "numbered_pads": 203,
+        "connected_pins": 201,
+        "nc": 2,
+        "npth": 2,
+        "nets": 51,
+        "segments": 408,
+        "vias": 68,
+        "filled_layers": 2
+      }
+    },
+    "template": {
+      "command": "python -m minboard --chip STM32F103C8T6 --size 25x40 -o outputs/template",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103C8T6",
+        "input": "template",
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          25.0,
+          40.0
+        ],
+        "parts": 14,
+        "nets": 9,
+        "connected_pins": 46,
+        "output": "outputs\\template",
+        "project": "MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3",
+        "format_checked": false
+      }
+    },
+    "template-audit": {
+      "command": "python -m minboard.audit outputs/template",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 14,
+        "physical_pads": 78,
+        "net_assigned": 46,
+        "open": 32,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "migrate": {
+      "command": "python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size 25x40 -o outputs/migrate",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103R8T6",
+        "input": "json",
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          25.0,
+          40.0
+        ],
+        "parts": 14,
+        "nets": 9,
+        "connected_pins": 46,
+        "output": "outputs\\migrate",
+        "project": "MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3",
+        "format_checked": false
+      }
+    },
+    "migrate-audit": {
+      "command": "python -m minboard.audit outputs/migrate",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 14,
+        "physical_pads": 78,
+        "net_assigned": 46,
+        "open": 32,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "from-index": {
+      "command": "python -m minboard --reference outputs/r8/MinBoard-STM32F103R8T6/MinBoard-STM32F103R8T6.eprj3 --chip STM32F103C8T6 --size 25x40 -o outputs/from-index",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103R8T6",
+        "input": "eprj3",
+        "target": "STM32F103C8T6",
+        "size_mm": [
+          25.0,
+          40.0
+        ],
+        "parts": 14,
+        "nets": 9,
+        "connected_pins": 46,
+        "output": "outputs\\from-index",
+        "project": "MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3",
+        "format_checked": false
+      }
+    },
+    "from-index-audit": {
+      "command": "python -m minboard.audit outputs/from-index",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 14,
+        "physical_pads": 78,
+        "net_assigned": 46,
+        "open": 32,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "back-to-r8": {
+      "command": "python -m minboard --reference outputs/c8/MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3 --chip STM32F103R8T6 --size 30x40 -o outputs/back-to-r8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "stage": "placement",
+        "routed": false,
+        "source": "STM32F103C8T6",
+        "input": "eprj3",
+        "target": "STM32F103R8T6",
+        "size_mm": [
+          30.0,
+          40.0
+        ],
+        "parts": 15,
+        "nets": 9,
+        "connected_pins": 50,
+        "output": "outputs\\back-to-r8",
+        "project": "MinBoard-STM32F103R8T6/MinBoard-STM32F103R8T6.eprj3",
+        "format_checked": false
+      }
+    },
+    "back-to-r8-audit": {
+      "command": "python -m minboard.audit outputs/back-to-r8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "parts": 15,
+        "physical_pads": 96,
+        "net_assigned": 50,
+        "open": 46,
+        "nets": 9,
+        "index_links": true,
+        "hidden_designators": [
+          "C6"
+        ]
+      }
+    },
+    "c8-classic-readback": {
+      "command": "python -m minboard.readback outputs/c8-classic",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "board_link": true,
+        "channels": 37,
+        "pins": 185,
+        "connected": 182,
+        "nets": 51,
+        "max_delta_mm": 0.001545,
+        "schematic_issues": 0,
+        "stage": "routed_template",
+        "pcb": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "after_repour": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "client": "4.1.140.8cc86230"
+      }
+    },
+    "c8-readback": {
+      "command": "python -m minboard.readback outputs/c8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "board_link": true,
+        "channels": 14,
+        "pins": 78,
+        "connected": 46,
+        "nets": 9,
+        "max_delta_mm": 0.001711,
+        "schematic_issues": 0,
+        "stage": "placement",
+        "pcb": {
+          "drc": "failed",
+          "issues": 46,
+          "types": {
+            "No Connection": 46
+          },
+          "ratlines": 37
+        },
+        "after_repour": null,
+        "client": "4.1.140.8cc86230"
+      }
+    },
+    "r8-readback": {
+      "command": "python -m minboard.readback outputs/r8",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "board_link": true,
+        "channels": 15,
+        "pins": 96,
+        "connected": 50,
+        "nets": 9,
+        "max_delta_mm": 0.00174,
+        "schematic_issues": 0,
+        "stage": "placement",
+        "pcb": {
+          "drc": "failed",
+          "issues": 50,
+          "types": {
+            "No Connection": 50
+          },
+          "ratlines": 41
+        },
+        "after_repour": null,
+        "client": "4.1.140.8cc86230"
+      }
+    },
+    "c8-mini-readback": {
+      "command": "python -m minboard.readback outputs/c8-mini",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "board_link": true,
+        "channels": 35,
+        "pins": 177,
+        "connected": 175,
+        "nets": 49,
+        "max_delta_mm": 0.001711,
+        "schematic_issues": 0,
+        "stage": "routed_template",
+        "pcb": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "after_repour": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "client": "4.1.140.8cc86230"
+      }
+    },
+    "c8-plus-readback": {
+      "command": "python -m minboard.readback outputs/c8-plus",
+      "exit": 0,
+      "result": {
+        "ok": true,
+        "board_link": true,
+        "channels": 44,
+        "pins": 203,
+        "connected": 201,
+        "nets": 51,
+        "max_delta_mm": 0.001711,
+        "schematic_issues": 0,
+        "stage": "routed_template",
+        "pcb": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "after_repour": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "client": "4.1.140.8cc86230"
+      }
+    }
+  },
+  "unit": {
+    "command": "python -m unittest discover -v",
+    "passed": 71,
+    "exit": 0
+  },
+  "unchanged_after_checks": true
+}

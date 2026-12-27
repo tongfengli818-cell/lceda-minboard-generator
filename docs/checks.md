@@ -2,11 +2,12 @@
 
 运行 `python -m unittest discover -v`。测试只在临时目录生成和破坏样例副本，不读已有工程。引脚预期表见 [test_migrate.py](../tests/test_migrate.py)，几何预期见 [test_layout.py](../tests/test_layout.py)，文件级反例见 [test_audit.py](../tests/test_audit.py)。
 
-## 三种证据
+## 四种证据
 
 1. **手工期望**。从手册封装图按网络逐个列出 STM32F103 两种封装的已接脚，表外脚都应留空。另查每一边的首末焊盘和 1 脚朝向。
 2. **独立读取落盘数据**。从工程索引检查板子、图页与 PCB 的关联。按 PIN 外端点和 WIRE 的 NET 属性恢复图页针网。按焊盘局部 ID 和 PAD_NET 恢复 PCB 针网，逆向核对绝对坐标、孔径和间距。再与参考设计和目标型号复算结果逐脚对比。
 3. **嘉立创 CLI 格式校验**。对两个文档分别执行 `format validate`。保持严格模式。单文件的 `REF_UNVERIFIABLE` 提示会保留在记录中，索引关系由上一步另查。
+4. **客户端回读**。`minboard.readback` 在原生编辑器的离线副本中核对器件通道、两侧网表和物理焊盘，分别报告原理图检查、PCB DRC 状态与飞线数。实际数据见[目标验收表](acceptance.md)。
 
 ## 实测反例
 
