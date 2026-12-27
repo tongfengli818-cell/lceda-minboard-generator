@@ -12,8 +12,9 @@ from .audit import audit
 from .chips import Conflict, chip
 from .eda_cli import validate
 from .eprj import export
+from .importer import reference
 from .layout import dimensions, layout
-from .migrate import example, migrate, read_reference
+from .migrate import migrate
 
 
 @contextmanager
@@ -67,7 +68,7 @@ def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
-    p.add_argument("--reference", type=Path, help="参考设计 JSON，省略时使用目标型号的内置模板")
+    p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
     p.add_argument("--eda", help="本机 lceda-pro 可执行文件路径，指定后强制进行严格格式检查")
     p.add_argument("-o", "--out", type=Path, required=True, help="新输出目录，拒绝覆盖已有文件")
     return p
@@ -76,21 +77,21 @@ def parser():
 def run(args):
     target = chip(args.chip)
     size = dimensions(args.size)
-    reference = read_reference(args.reference) if args.reference else example(target)
-    plan = migrate(reference, target)
+    data, origin = reference(args.reference, target)
+    plan = migrate(data, target)
     board = layout(plan, size)
     plan.update(schema=1, board=board)
     with new_folder(args.out) as path:
-        write_plan(path, reference, plan)
+        write_plan(path, data, plan)
         index = export(path, plan)
         relative = index.relative_to(path).as_posix()
         static = audit(path)
         eda = validate(index, args.eda)
-        write_json(path / "verification.json", {"static": static, "format": eda,
+        write_json(path / "verification.json", {"input": origin, "static": static, "format": eda,
                                                 "client_reopened": False, "native_netlist": False,
                                                 "drc": False})
     return {"ok": True, "stage": "placement", "routed": False,
-            "source": plan["source"], "target": target.name, "size_mm": size,
+            "source": plan["source"], "input": origin, "target": target.name, "size_mm": size,
             "parts": len(board["parts"]), "nets": len(board["nets"]),
             "connected_pins": sum(len(group) for group in board["nets"].values()),
             "output": str(args.out), "project": relative, "format_checked": eda["executed"]}

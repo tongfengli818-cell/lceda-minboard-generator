@@ -44,6 +44,20 @@ python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size
 
 指定 `--eda` 后，工具对新文件分别执行 `lceda-pro format validate --file`，检查进程状态、两级成功标志、错误数量和问题列表。任一文件校验失败时保留错误信息，取消生成。全程不打开编辑窗口。未传入时写出同样的工程，记录未执行 CLI 检查。
 
+### 从 R8 原理图生成 C8
+
+第一步用 R8 模板生成 30 × 40 mm 参考工程。第二步直接读取原理图图页，改成 C8 和 25 × 40 mm 板框。第三步从新工程文件逐脚复核。
+
+```shell
+python -m minboard --chip STM32F103R8T6 --size 30x40 -o outputs/r8
+python -m minboard --reference outputs/r8/MinBoard-STM32F103R8T6/sch/Main/MCU.esch2 --chip STM32F103C8T6 --size 25x40 -o outputs/c8
+python -m minboard.audit outputs/c8
+```
+
+第二步也可直接指定 `outputs/r8/MinBoard-STM32F103R8T6/MinBoard-STM32F103R8T6.eprj3`。程序只从索引定位原理图，不读取参考 PCB 或旁边的计划文件。单独复制原始 `.esch2` 也可运行。若需校验格式，在对应的生成命令上增加 `--eda lceda-pro`。
+
+**适用范围**仅为本工具定义的单页参考电路，含指定的内嵌封装、符号、位号与接线。工具从图页恢复 U1 的引脚连接和 J3 信号顺序，核对其余器件。额外元件、不同电容值、多页工程或不支持的连接方式均应先人工处理。尚不支持任意客户工程、PDF 或引脚截图。
+
 ### 核对输出
 
 - 保留整个 `MinBoard-型号/` 文件夹，入口在其中同名的 `.eprj3`。同级 `sch/Main/MCU.esch2` 和 `pcb/Layout.epcb2` 分别包含原理图和 PCB，单独复制索引会丢失设计。
