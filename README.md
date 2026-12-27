@@ -48,12 +48,13 @@ python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size
 
 - 保留整个 `MinBoard-型号/` 文件夹，入口在其中同名的 `.eprj3`。同级 `sch/Main/MCU.esch2` 和 `pcb/Layout.epcb2` 分别包含原理图和 PCB，单独复制索引会丢失设计。
 - `verification.json` 记录真实执行的检查和提示。格式检查不能证明已通过编辑器重开、原生网表或 DRC 验收。
+- 工具在发布结果之前，从落盘文件检查图页、板子、嵌入符号、封装、物理焊盘和目标网络。可以在原始生成目录中运行 `python -m minboard.audit outputs/migrate` 重新核对。它仅理解本工具的文件结构，编辑器重新保存后的任意工程不在适用范围内。
 
 - `plan.json` 包含目标逐脚连接、板框、封装、焊盘绝对坐标和针网分组。坐标单位为 mm，顶视图左下角为原点，Y 向上。
 - `pin-map.csv`、`parts.csv`、`nets.csv` 分别可查脚号迁移、器件位置和各网络全部端点。
 - `reference.json` 是本次使用的参考输入。可以编辑副本并用 `--reference` 重新生成。
 
-当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。
+当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。可查看[故障注入案例](docs/checks.md)了解两类检查各自的作用。
 
 参考 [ST STM32F103x8/xB 数据手册 DS5319，表 5](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=28)。
 

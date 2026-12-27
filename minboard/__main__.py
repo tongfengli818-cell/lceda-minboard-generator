@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+from .audit import audit
 from .chips import Conflict, chip
 from .eda_cli import validate
 from .eprj import export
@@ -83,9 +84,11 @@ def run(args):
         write_plan(path, reference, plan)
         index = export(path, plan)
         relative = index.relative_to(path).as_posix()
+        static = audit(path)
         eda = validate(index, args.eda)
-        write_json(path / "verification.json", {"format": eda, "client_reopened": False,
-                                                "native_netlist": False, "drc": False})
+        write_json(path / "verification.json", {"static": static, "format": eda,
+                                                "client_reopened": False, "native_netlist": False,
+                                                "drc": False})
     return {"ok": True, "stage": "placement", "routed": False,
             "source": plan["source"], "target": target.name, "size_mm": size,
             "parts": len(board["parts"]), "nets": len(board["nets"]),
