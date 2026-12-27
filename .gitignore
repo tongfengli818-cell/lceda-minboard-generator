@@ -22,6 +22,14 @@
 *.epro
 *.epro2
 *.epro3
+*.esch
+*.esch2
+*.epcb
+*.epcb2
+*.enet
+*.epru
+*.elib
+*.elibz2
 *.zip
 *.sqlite*
 *.db
