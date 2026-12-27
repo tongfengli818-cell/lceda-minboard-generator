@@ -13,6 +13,33 @@
 - **按模板起板**。指定受支持的芯片型号、板框尺寸和接口，生成一块便于修改的最小系统板。
 - **从参考设计换封装**。保留已核对的接口和外围连接，逐项说明引脚变化、缺少的功能及需要重新核实的条件。
 
-当前处于开发起点。[开发与验收计划](docs/acceptance.md)列出了第一批对照案例和工程边界。代码、测试和运行说明随实际进展更新。
+## 快速运行
+
+使用 Python 3.10 或更高版本，在仓库根目录打开终端。基础命令只用标准库，无需账号、模型密钥或联网。每次选一个不存在的输出目录，工具不会覆盖旧结果。
+
+```shell
+python -m minboard --chip STM32F103C8T6 --size 25x40 -o outputs/template
+python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size 25x40 -o outputs/migrate
+python -m minboard --reference examples/r8-require-pc0.json --chip STM32F103C8T6 --size 25x40 -o outputs/pc0
+python -m minboard --chip STM32F103C8T6 --size 12x12 -o outputs/small
+python -m unittest discover -v
+```
+
+| 案例 | 预期结果 |
+|---|---|
+| 直接起板 | 25 × 40 mm，14 个器件、9 个网络，46 个分配了网络的引脚 |
+| R8 → C8 | SWDIO 从 46 到 34，SWCLK 从 49 到 37。去掉 VDD_4 / VSS_4 和相应的 C4，保留 VDD_3 的 C5 |
+| 必须保留 PC0 | 返回码 2，`SIGNAL_UNAVAILABLE`，指出目标 8 脚为 VSSA |
+| 板框过小 | 返回码 2，`FIXED_OVERLAP`，指出 J1 与 U1 的间隔不足 |
+
+**后两条命令有意触发拒绝，不会创建结果目录。** 正常生成返回码 0。参考 JSON 无法读取或内容冲突返回 2，输出文件系统出错返回 3。程序向标准输出写入一行 UTF-8 JSON。参数语法错误由命令行解析器提示。
+
+### 核对输出
+
+- `plan.json` 包含目标逐脚连接、板框、封装、焊盘绝对坐标和针网分组。坐标单位为 mm，顶视图左下角为原点，Y 向上。
+- `pin-map.csv`、`parts.csv`、`nets.csv` 分别可查脚号迁移、器件位置和各网络全部端点。
+- `reference.json` 是本次使用的参考输入。可以编辑副本并用 `--reference` 重新生成。
+
+当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。
 
 参考 [ST STM32F103x8/xB 数据手册 DS5319，表 5](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=28)。
