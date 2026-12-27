@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..audit import attrs, design, ensure, match, one, stream
-from .design import MINI, POWER, PROJECT_NAMES, build, port_map
+from .design import CLASSIC, MINI, POWER, PROFILE, PROJECT_NAMES, build, port_map
 from .native import export
 from .template import verified_copper
 
@@ -19,7 +19,13 @@ ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d
 def inspect_template(folder: Path, stored):
     """同时核查原生复合键和器件的真实脚号，避免把 NC、定位孔或网络标识算作 IO。"""
     plan = build(stored["profile"])
-    mini = plan["profile"] == MINI
+    profile = plan["profile"]
+    # 统计与生成逻辑分离。空脚仅包括 SBU1/2，以及经典版 LDO 的第 4 脚。
+    flags_expected, pads_expected, nc_expected = {
+        MINI: ((41, 18), 177, 2),
+        PROFILE: ((54, 23), 203, 2),
+        CLASSIC: ((40, 17), 185, 3),
+    }[profile]
     name = PROJECT_NAMES[plan["profile"]]
     ensure(plan == stored, "C8 方案与内置模板不同。")
     copper = verified_copper(plan)
@@ -33,7 +39,7 @@ def inspect_template(folder: Path, stored):
     pcb = design(board, one(meta["profile"]["pcbs"], "板图"), "PCB")
     sa, ba = attrs(sheet), attrs(pcb)
     original = (
-        not mini
+        profile == PROFILE
         and sha256((directory / "sch/Main/MCU.esch2").read_bytes()).hexdigest() == ORIGINAL_PLUS_SHEET
     )
     wire_labels = [
@@ -58,12 +64,12 @@ def inspect_template(folder: Path, stored):
     ensure(parts.keys() == sids.keys() == bids.keys(), "双端位号不符。")
     flags = Counter(p["Global Net Name"] for p in sa.values() if "Global Net Name" in p)
     ensure(
-        set(flags) == POWER and (flags.total(), flags["GND"]) == ((41, 18) if mini else (54, 23)),
+        set(flags) == POWER and (flags.total(), flags["GND"]) == flags_expected,
         "原生电源或 GND 标识缺失。",
     )
     ensure(
-        sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == 2,
-        "Type-C 的 SBU 空脚标记丢失。",
+        sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == nc_expected,
+        "原生无连接标记数量不符。",
     )
     pads = holes = connected = 0
     for ref, part in parts.items():
@@ -104,7 +110,7 @@ def inspect_template(folder: Path, stored):
             pads += 1
             connected += bool(pad["net"])
     ensure(
-        pads == len(pcb["PAD_NET"]) == (177 if mini else 203) and connected == pads - 2 and holes == 2,
+        pads == len(pcb["PAD_NET"]) == pads_expected and connected == pads - nc_expected and holes == 2,
         "物理脚总数不符。",
     )
     ensure(

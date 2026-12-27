@@ -74,6 +74,20 @@ def pin_table(p):
             (85, -150, "SH4"),
         ]
         return [(x, y, 0 if x < 0 else 180, name) for x, y, name in rows]
+    if pkg == "SOT23-5":
+        return [
+            (-60, 0, 0, "IN"),
+            (0, -45, 90, "GND"),
+            (-60, -20, 0, "CE"),
+            (60, -20, 180, "NC"),
+            (60, 0, 180, "OUT"),
+        ]
+    if pkg == "JP2X3":
+        return [
+            (x, y, 0 if x < 0 else 180, str(i * 2 + j + 1))
+            for i, y in enumerate((25, 0, -25))
+            for j, x in enumerate((-30, 30))
+        ]
     if pkg == "SOT23-LDO":
         return [(0, -45, 90, "GND"), (60, 0, 180, "OUT"), (-60, 0, 0, "IN")]
     if pkg == "SOT23-CC":
@@ -84,9 +98,9 @@ def pin_table(p):
         ]
     if pkg == "SKRP":
         return [(-15, 25, 270, "1"), (15, 25, 270, "2"), (-15, -25, 90, "3"), (15, -25, 90, "4")]
-    if pkg in ("X3225", "X3215"):
+    if pkg in ("X3225", "X3225-YSX321SL", "X3215", "X3215-FC135"):
         ls = [(-30, 0, 0, "X1"), (-10, -25, 90, "CASE"), (30, 0, 180, "X2"), (10, -25, 90, "CASE")]
-        return ls if pkg == "X3225" else [ls[0], ls[2]]
+        return ls if pkg in ("X3225", "X3225-YSX321SL") else [ls[0], ls[2]]
     if pkg in ("FB0402", "SJ-OPEN", "D-SOD323"):
         return (
             [(20, 0, 180, "K"), (-20, 0, 0, "A")]
@@ -174,7 +188,7 @@ def symbol(p):
     def rect(*xy):
         box(d, *xy, partId=pid)
 
-    named = pkg in ("LQFP48", "USB4105", "SOIC8-208", "SOT23-LDO")
+    named = pkg in ("LQFP48", "USB4105", "SOIC8-208", "SOT23-LDO", "SOT23-5")
     head = pkg.startswith("HDR") or pkg == "TP3-P2.54"
     if pkg == "LQFP48":
         rect(-105, 15, 105, -530)
@@ -187,7 +201,7 @@ def symbol(p):
         rect(-70, 15, 70, -165)
     elif pkg == "SOIC8-208":
         rect(-50, 15, 50, -90)
-    elif pkg == "SOT23-LDO":
+    elif pkg in ("SOT23-LDO", "SOT23-5"):
         rect(-45, 20, 45, -30)
     elif pkg == "SOT23-CC":
         for y in (15, -15):
@@ -195,17 +209,22 @@ def symbol(p):
             wire((-10, y + 7), (-10, y - 7), (3, y), (-10, y + 7))
             wire((3, y + 7), (3, y - 7))
             wire((3, y), (15, y), (15, 0), (30, 0))
+    elif pkg == "JP2X3":
+        rect(-15, 36, 15, -36)
+        for x in (-7, 7):
+            for y in (-25, 0, 25):
+                rect(x - 3, y + 3, x + 3, y - 3)
     elif pkg == "SKRP":
         wire((-15, 15), (15, 15))
         wire((-15, -15), (15, -15))
         wire((0, -15), (0, -7), (9, 9))
         wire((0, 15), (0, 8))
-    elif pkg in ("X3225", "X3215"):
+    elif pkg in ("X3225", "X3225-YSX321SL", "X3215", "X3215-FC135"):
         rect(-5, 12, 5, -12)
         for s in (1, -1):
             wire((s * 10, 12), (s * 10, -12))
             wire((s * 10, 0), (s * 20, 0))
-            if pkg == "X3225":
+            if pkg in ("X3225", "X3225-YSX321SL"):
                 wire((-10, s * 15), (10, s * 15))
     elif pkg == "D-SOD323":
         wire((-10, 0), (-7, 0))
@@ -235,7 +254,15 @@ def symbol(p):
     else:
         raise ValueError(pkg)
     for n, pos in enumerate(pin_table(p), 1):
-        draw_pin(d, pid, n, pos, length=15 if named or head else 10, names=named, numbers=named or head)
+        draw_pin(
+            d,
+            pid,
+            n,
+            pos,
+            length=15 if named or head or pkg == "JP2X3" else 10,
+            names=named,
+            numbers=named or head or pkg == "JP2X3",
+        )
     return d
 
 

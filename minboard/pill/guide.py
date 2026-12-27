@@ -3,7 +3,7 @@
 from html import escape
 from pathlib import Path
 
-from .design import MINI, P1, P2, P3, P4
+from .design import CLASSIC, MINI, board_size, headers
 
 
 def guide(folder: Path, ports, relative: str, stats: dict, images):
@@ -16,9 +16,15 @@ def guide(folder: Path, ports, relative: str, stats: dict, images):
         preview.append(f'<a href="{name}">查看 {title} 原图</a>')
     port_names = {row["gpio"] for row in ports}
     rows = []
-    for ref, nets in (("P1", P1), ("P2", P2), ("P3", P3), ("P4", P4)):
+    profile = stats["profile"]
+    classic = profile == CLASSIC
+    for ref, nets in zip(("P1", "P2", "P3", "P4"), headers(profile), strict=True):
         cells = []
-        for i, net in enumerate(nets, 1):
+        # 来料编号以方盘为 1，显示顺序始终与顶视图一致。
+        pins = list(enumerate(nets, 1))
+        if classic and ref in ("P1", "P2"):
+            pins.reverse()
+        for i, net in pins:
             attr = f'href="#{net}"' if net in port_names else 'class="supply"'
             cells.append(f"<a {attr}><small>{i:02}</small>{net}</a>")
         rows.append(f'<div class="strip"><strong>{ref}</strong>{"".join(cells)}</div>')
@@ -37,13 +43,35 @@ def guide(folder: Path, ports, relative: str, stats: dict, images):
         if mini
         else "KEY 按下为高，PA0 可配置下拉。PB2 驱动蓝灯，同时是 BOOT1。U3、C13 和 R10 默认不装，选装后与 PA4 至 PA7 共用。R2 为预留上拉，SB1 与 P4 都是板上焊盘。"
     )
+    ordering = "均从左到右编号。"
+    source = '<a href="https://github.com/WeActStudio/BluePill-Plus/tree/8d9dbd901587487274645c4afd3bf812a54ae351/HDK">WeAct BluePill Plus V1.1</a>'
+    boot = "正常运行时 BOOT0 下拉。需要进入系统存储器时保持 PB2 低，按住 BOOT 再按下并松开 RESET，最后松开 BOOT。下载接口以芯片支持的引导方式为准。"
+    if classic:
+        title = "C8 Classic Type-C"
+        ordering = "SWD 一端为 1 脚，向 USB 方向编号，两排中心距为 15.24 mm。"
+        source = '<a href="https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill.html">Blue Pill</a> 和 <a href="https://handsontec.com/dataspecs/module/STM32F103%20module.pdf#page=3">尺寸图</a>'
+        notes = (
+            "PWR 常亮，PC13 拉低时绿灯亮。PB2 经 10 kΩ 接 BOOT1 跳帽，复位采样时请勿外部驱动。"
+            "P4 为三个背面焊点。PC14、PC15 与低速晶体共用，停用 LSE 并卸下 X2、C4、C6 后再作 IO。"
+            "X1 用 3225 四脚晶体，X2 用 3215 两脚晶体。按等效寄生 4 pF 估算负载，打样后确认起振与频偏。"
+        )
+        boot = (
+            "JP1 靠上排的一行为 BOOT0，靠复位键的一行为 BOOT1。断电后换跳帽。"
+            "正常启动两只都靠 USB，短接 3–5 和 4–6。进入系统存储器时仅将 BOOT0 移向主控，短接 1–3，BOOT1 保持 4–6。"
+            "重新上电或复位后采样。Type-C 数据线接 PA11、PA12，不能据此推定支持 USB 引导下载。"
+        )
+    width, height = board_size(profile)
     text = (
         Path(__file__)
         .with_name("guide.html")
         .read_text(encoding="utf-8")
+        .replace("@@SIZE@@", f"{width:g} × {height:g}")
+        .replace("@@SOURCE@@", source)
+        .replace("@@BOOT@@", boot)
+        .replace("@@ORDER@@", ordering)
         .replace("@@TITLE@@", title)
         .replace("@@MODEL@@", title.upper())
-        .replace("@@BRIDGE@@", "" if mini else "，SB1 保持开路")
+        .replace("@@BRIDGE@@", "" if mini or classic else "，SB1 保持开路")
         .replace("@@FUNCTIONS@@", notes)
         .replace("@@FILE@@", escape(relative))
         .replace("@@PICTURES@@", "".join(preview))

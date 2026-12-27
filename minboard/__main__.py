@@ -68,8 +68,8 @@ def write_plan(path: Path, reference: dict, plan: dict):
 
 def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器")
-    p.add_argument("--profile", choices=["core", "c8-mini", "c8-plus"], default="core",
-                   help="core 自定义迁移与预布局，c8-mini 精简双排针板，c8-plus 带扩展的双排针板")
+    p.add_argument("--profile", choices=["core", "c8-mini", "c8-plus", "c8-classic"], default="core",
+                   help="core 自定义迁移与预布局，c8-mini 精简双排针板，c8-plus 带扩展的双排针板，c8-classic 双跳帽 Type-C 经典板")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
@@ -117,7 +117,7 @@ def generate_pill(args, target, size):
 def run(args):
     target = chip(args.chip)
     size = dimensions(args.size)
-    if getattr(args, "profile", "core") in ("c8-mini", "c8-plus"):
+    if getattr(args, "profile", "core") in ("c8-mini", "c8-plus", "c8-classic"):
         return generate_pill(args, target, size)
     data, origin = reference(args.reference, target)
     plan = migrate(data, target)

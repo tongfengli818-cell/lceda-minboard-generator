@@ -1,8 +1,8 @@
-"""C8 Plus 和 Mini 原生双面 PCB。所有形状先以毫米描述，落盘时统一转 mil。"""
+"""C8 Plus、Mini 和 Classic 原生双面 PCB。所有形状先以毫米描述，落盘时统一转 mil。"""
 
 from ..eprj import Document, ids, properties, uid
 from ..pcb import add_net, layers, local_pad, mil, poly
-from .design import MINI, SIZE
+from .design import CLASSIC, MINI
 
 
 def trace(doc, layer, points, width=0.13):
@@ -112,6 +112,10 @@ def footprint(p):
         else:
             # 仅外侧连续标线，内侧需给斜放 MCU 及电容的焊盘让位。
             pass
+    elif pkg == "JP2X3":
+        rectangle(d, 0, 0, 7.52, 4.98)
+        rectangle(d, 0, 0, 7.62, 5.08, 9)
+        trace(d, 3, [(-3.76, 0), (3.76, 0)])
     elif pkg == "USB4105":
         rectangle(d, 3.675, 0, 7.35, 8.94, 9)
         for s in (1, -1):
@@ -127,6 +131,10 @@ def footprint(p):
             d, 3, [(-1.67, 1.78), (-1.37, 2.08), (1.66, 2.08), (1.66, -1.96), (-1.67, -1.96), (-1.67, 1.78)]
         )
         trace(d, 3, [(-1.21, 1.32), (-1.21, 1.46)], 0.32)
+    elif pkg == "SOT23-5":
+        rectangle(d, 0, 0, 2.95, 1.6, 9)
+        trace(d, 3, [(-1.46, -0.28), (-1.46, 0.29), (1.46, 0.29), (1.46, -0.28)])
+        trace(d, 3, [(-1.08, -0.16), (-1.01, -0.16)], 0.26)
     elif pkg.startswith("SOT23"):
         rectangle(d, 0, 0, 2.95, 1.5, 9)
         trace(d, 3, [(-1.45, 0.8), (-1.45, 0), (-0.65, 0)])
@@ -136,14 +144,28 @@ def footprint(p):
         trace(d, 3, [(-x, -0.46), (-x, 0.46)], 0.16)
         trace(d, 3, [(x, -0.36), (-x, 0), (x, 0.36)], 0.12)
         rectangle(d, 0, 0, 1.6 if pkg == "LED0603" else 1.8, 0.8 if pkg == "LED0603" else 1.25, 9)
-    elif pkg == "X3225":
+    elif pkg in ("X3225", "X3225-YSX321SL"):
         rectangle(d, 0, 0, 3.2, 2.5, 9)
         trace(d, 3, [(-0.16, -0.57), (-0.16, 0.45)])
         trace(d, 3, [(0.16, -0.57), (0.16, 0.45)])
         trace(d, 3, [(-1.55, 0), (-0.65, 0)])
-    elif pkg == "X3215":
+    elif pkg in ("X3215", "X3215-FC135"):
         rectangle(d, 0, 0, 3.2, 1.5, 9)
         rectangle(d, 0, 0, 0.85, 0.48)
+        if pkg == "X3215-FC135":
+            # 厂方的阴影区需无线路和铜皮。约束挂到封装上，移动晶振时一起移动。
+            d.add(
+                "REGION",
+                dict(
+                    groupId=0,
+                    layerId=1,
+                    locked=False,
+                    regionType="PROHIBIT",
+                    prohibitType=["TRACK", "VIA", "FILL", "COPPER"],
+                    width=mil(0.05),
+                    path=[["R", mil(-0.75), mil(0.90), mil(1.50), mil(1.80), 0, 0]],
+                ),
+            )
     elif pkg not in ("TP3-P2.54", "SJ-OPEN"):
         size = (1.6, 0.8) if pkg == "C0603" else (1.0, 0.5)
         rectangle(d, 0, 0, *size, 9)
@@ -220,6 +242,40 @@ def legend(doc, parts, *, mini=False):
         label(doc, s, x, y, h)
     for s, x, y, h in back:
         label(doc, s, x, y, h, bottom=True)
+
+
+def classic_legend(d, parts):
+    """正面模仿经典板按孔分格，底面也保留可读的排针、SWD 和补充 IO。"""
+    names = {"GND": "G", "+3V3": "3.3", "NRST": "R"}
+    for ref, baseline in (("P1", 21.58), ("P2", 1.28)):
+        part = parts[ref]
+        x, y = part["x"], part["y"]
+        rectangle(d, x, y, 50.8, 2.48)
+        for i in range(1, 20):
+            edge = x + (i - 10) * 2.54
+            trace(d, 3, [(edge, y - 1.24), (edge, y + 1.24)], 0.12)
+        for pad in part["pads"]:
+            name = names.get(pad["net"], compact_name(pad["net"]))
+            for bottom in (False, True):
+                label(d, name, pad["x"], baseline, 0.84 if len(name) < 3 else 0.78, bottom=bottom)
+    for pad, name in zip(parts["P3"]["pads"], ("3V3", "SWDIO", "SWCLK", "GND"), strict=True):
+        label(d, name, 50.86, pad["y"], 0.84, bottom=True)
+    for pad, name in zip(parts["P4"]["pads"], ("B2", "D1", "D0"), strict=True):
+        label(d, name, pad["x"], 17.57, 0.68, bottom=True)
+    for i, y in enumerate((16, 13.46)):
+        label(d, "0", 9.13, y, 0.77)
+        label(d, "1", 17.88, y, 0.77)
+        label(d, f"B{i}", 19.44, y, 0.74)
+    for msg, x, y, size in (
+        ("BOOT", 13.50, 11.41, 0.80),
+        ("RESET", 18.16, 8.06, 0.82),
+        ("STM32", 40.76, 12.91, 1.12),
+        ("F103C8T6", 40.76, 11.60, 0.73),
+        ("PWR", 44.64, 16.83, 0.72),
+        ("PC13", 44.64, 6.04, 0.72),
+    ):
+        label(d, msg, x, y, size)
+    label(d, "C8  /  TYPE-C", 12.8, 11.33, 0.85, bottom=True)
 
 
 def put_part(d, p):
@@ -306,7 +362,7 @@ def make_pcb(plan, identity, copper):
     layers(d, show_bottom_silk=False)
     for net in ("", *plan["board"]["nets"]):
         add_net(d, net)
-    w, h = SIZE
+    w, h = plan["board"]["width_mm"], plan["board"]["height_mm"]
     cut = 0.4
     corners = [
         (0, cut),
@@ -324,7 +380,10 @@ def make_pcb(plan, identity, copper):
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     for p in parts.values():
         put_part(d, p)
-    legend(d, parts, mini=plan["profile"] == MINI)
+    if plan["profile"] == CLASSIC:
+        classic_legend(d, parts)
+    else:
+        legend(d, parts, mini=plan["profile"] == MINI)
     for net, layer, width, xy in copper["tracks"]:
         for (x1, y1), (x2, y2) in zip(xy, xy[1:]):
             d.add(
@@ -365,6 +424,7 @@ def make_pcb(plan, identity, copper):
         )
     pours = {}
     for layer in (1, 2):
+        paths = [["R", 0, mil(h), mil(w), mil(h), 0, 0]]
         pours[layer] = d.add(
             "POUR",
             dict(
@@ -375,7 +435,7 @@ def make_pcb(plan, identity, copper):
                 width=0.2,
                 name="GND_" + str(layer),
                 order=1,
-                path=[["R", 0, mil(h), mil(w), mil(h), 0, 0]],
+                path=paths,
                 pourType={"pourType": "SOLID", "fineness": 8},
                 keepIsland=False,
                 locked=False,

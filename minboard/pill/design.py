@@ -1,4 +1,4 @@
-"""按 WeAct BluePill Plus V1.1 公开接口与 ST DS5319 生成 C8 核心板的电气和机械约束。
+"""按 Blue Pill 各版公开接口与 ST DS5319 生成 C8 核心板的电气和机械约束。
 
 只共享端子、电气功能和器件规格，本模板独立定义符号、封装和坐标。
 晶振复用脚保留真实 MCU 脚号，板上引出与默认装配可否作 GPIO 分开表达。
@@ -14,7 +14,16 @@ SIZE = 52.81, 20.78
 NAME = "C8-Plus-STM32F103C8T6"
 PROFILE = "c8-plus"
 MINI = "c8-mini"
-PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6"}
+CLASSIC = "c8-classic"
+CLASSIC_SIZE = 53.34, 22.86
+PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6", CLASSIC: "C8-Classic-TypeC-STM32F103C8T6"}
+
+
+def board_size(profile):
+    """不同机械版本单独校验板框，不能把完整布线缩放套用。"""
+    return CLASSIC_SIZE if profile == CLASSIC else SIZE
+
+
 # 精简版沿用原有位号和针序，去掉支路本身，不能只从 BOM 隐藏器件。
 MINI_OMIT = frozenset({"SB1", "U3", "C13", "R10", "R2", "SW2", "R4", "D1", "R1"})
 # 端子顺序来自 HDK/BluePillPlus_V11 Board Shape。两侧从 USB 端开始计数。
@@ -44,6 +53,13 @@ CONDITIONS = {
     **{n: "SPI1 与选装 U3 共用，默认不装 Flash" for n in ("PA4", "PA5", "PA6", "PA7")},
     **{n: "需停用 HSE，移除 X1、C3、C5，使用内部时钟并设置 AFIO_MAPR.PD01_REMAP" for n in ("PD0", "PD1")},
 }
+
+
+def headers(profile):
+    """经典板顶视、USB 向左。方焊盘在 SWD 端，USB 端上排两只地脚。"""
+    if profile == CLASSIC:
+        return list(reversed(["GND", *P1[1:]])), list(reversed(P2)), P3, P4
+    return P1, P2, P3, P4
 
 
 def rotate(x, y, angle):
@@ -88,6 +104,18 @@ def outline(package):
         )
     if package in ("SOT23-LDO", "SOT23-CC"):
         return [land(x, y, 0.75, 1.04) for x, y in ((-0.95, -1.10), (0.95, -1.10), (0, 1.10))]
+    if package == "JP2X3":
+        # 从 MCU 一端往 USB 数，1/2 高电平，3/4 选择，5/6 低电平。
+        return [
+            land(x, y, 1.65, 1.65, 1, shape="RECT" if (x, y) == (2.54, 1.27) else "ELLIPSE")
+            for x in (2.54, 0, -2.54)
+            for y in (1.27, -1.27)
+        ]
+    if package == "SOT23-5":
+        return [
+            land(x, y, 0.75, 1.04)
+            for x, y in ((-0.95, -1.10), (0, -1.10), (0.95, -1.10), (0.95, 1.10), (-0.95, 1.10))
+        ]
     if package == "SKRP":
         # ALPS SKRP 的 1/2、3/4 各为内部常通组，互相按下才接通。
         return [land(x, y, 1.05, 0.65) for y in (1.075, -1.075) for x in (-2.075, 2.075)]
@@ -97,8 +125,10 @@ def outline(package):
             for x, d in ((-3.45, 1), (3.45, -1))
             for i in range(4)
         ]
-    if package == "X3225":
-        return [land(x, y, 1.25, 1.05) for x, y in ((-1.1, -0.85), (1.1, -0.85), (1.1, 0.85), (-1.1, 0.85))]
+    if package in ("X3225", "X3225-YSX321SL"):
+        # 扬兴推荐焊盘宽 1.4、高 1.2 mm。与原模板中心距相同，铜边距须单独复核。
+        w, h = (1.40, 1.20) if package == "X3225-YSX321SL" else (1.25, 1.05)
+        return [land(x, y, w, h) for x, y in ((-1.1, -0.85), (1.1, -0.85), (1.1, 0.85), (-1.1, 0.85))]
     # 两焊盘通用器件，各自独立器件类型，极性器件的 1 脚为 K。
     spacing, w, h = {
         "C0402": (0.50, 0.55, 0.58),
@@ -108,6 +138,7 @@ def outline(package):
         "LED0603": (0.80, 0.82, 0.9),
         "D-SOD323": (1.22, 0.85, 0.95),
         "X3215": (1.25, 1.0, 1.65),
+        "X3215-FC135": (1.25, 1.0, 1.8),
         "SJ-OPEN": (0.5, 0.70, 0.95),
     }[package]
     return [land(-spacing, 0, w, h), land(spacing, 0, w, h)]
@@ -155,6 +186,12 @@ def build(profile=PROFILE):
                 pads=pads,
             )
         )
+
+    if profile == CLASSIC:
+        from .classic import populate
+
+        populate(add)
+        return assemble(profile, parts)
 
     add("U1", C8.name, "LQFP48", [ALIAS.get(pin, pin) for pin in C8.pins], 26.30, 10.39, 225, "主控")
     add("P1", "1x20", "HDR20-P2.54", P1, 25.53, 18.00, 0, "上排，USB 端为 1")
@@ -268,12 +305,18 @@ def build(profile=PROFILE):
     res(9, "5.1k", "CC2 GND", 8.55, 7.65, 270)
     res(10, "10k", "PA4 +3V3", 20.92, 15.44, 270, bottom=True, fit=False)
 
+    return assemble(profile, parts)
+
+
+def assemble(profile, parts):
+    """元件的针脚表同时驱动原理图、PCB 与独立回读对照。"""
+    width, height = board_size(profile)
     nets = defaultdict(list)
     for part in parts:
         for pad in part["pads"]:
             if pad["net"]:
                 nets[pad["net"]].append(f"{part['ref']}.{pad['pad']}")
-    board = dict(width_mm=SIZE[0], height_mm=SIZE[1], parts=parts, nets=dict(sorted(nets.items())))
+    board = dict(width_mm=width, height_mm=height, parts=parts, nets=dict(sorted(nets.items())))
     return dict(schema=2, profile=profile, target=C8.name, package=C8.package, board=board)
 
 
@@ -282,14 +325,17 @@ def port_map(plan):
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     pins = {p["net"]: p["pad"] for p in parts["U1"]["pads"]}
     conditions = CONDITIONS.copy()
-    if plan["profile"] == MINI:
+    if plan["profile"] in (MINI, CLASSIC):
         for signal in ("PA0", "PA4", "PA5", "PA6", "PA7"):
             conditions.pop(signal)
         conditions["PB2"] = "BOOT1 默认由 R6 下拉，复位采样时不得误拉高"
+    if plan["profile"] == CLASSIC:
+        conditions["PB2"] = "BOOT1 经 R6 接 JP1，复位采样时避免外部驱动"
+        conditions["PC13"] = "板载灯低电平点亮，限制灌电流，遵守 DS5319 备份域限制"
     pins_expected = {f"P{bank}{i}" for bank in "AB" for i in range(16)}
     pins_expected.update(("PC13", "PC14", "PC15", "PD0", "PD1"))
     ports = {}
-    for ref, expected in zip(("P1", "P2", "P3", "P4"), (P1, P2, P3, P4), strict=True):
+    for ref, expected in zip(("P1", "P2", "P3", "P4"), headers(plan["profile"]), strict=True):
         for pad, net in zip(parts[ref]["pads"], expected, strict=True):
             if net != pad["net"]:
                 raise Conflict("HEADER_ORDER", f"{ref}.{pad['pad']} 引脚顺序错误")

@@ -21,12 +21,12 @@ tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;colo
 <header id="start">
 <b>@@MODEL@@　/　STM32F103C8T6</b>
 <h1>37 路 IO 引出与复用条件</h1>
-<p>52.81 × 20.78 mm　·　双层　·　USB Type-C　·　SWD　·　8 MHz 与 32.768 kHz</p>
+<p>@@SIZE@@ mm　·　双层　·　USB Type-C　·　SWD　·　8 MHz 与 32.768 kHz</p>
 <nav>@@PICTURES@@<a href="pin-map.csv">引脚表</a><a href="parts.csv">装配清单</a><a href="nets.csv">逐网端点</a><a href="#pins">查使用条件</a></nav>
 </header>
 <section>
 <h2>从元件面看，USB 朝左</h2>
-<p>两排各 20 针，间距 2.54 mm。P1 在上、P2 在下，均从左到右编号。P3 是右侧弯针，从下往上编号。P4 是背面焊点，表中按顶视投影从左到右排列。点绿色信号名可跳转。</p>
+<p>两排各 20 针，间距 2.54 mm。P1 在上、P2 在下，@@ORDER@@P3 是右侧弯针，从下往上编号。P4 是背面焊点，表中按顶视投影从左到右排列。点绿色信号名可跳转。</p>
 <div class="ports">@@HEADERS@@</div>
 <p>两排针引出 32 路，P3 含 PA13 和 PA14，P4 补出 PB2、PD1、PD0。翻到背面、保持上边不变时，P4 丝印从左到右读作 D0、D1、B2。</p>
 <p class="note">37 路指物理上均能接触。板载晶振、USB、调试口和启动电平会占用部分引脚。不能把它们同时当成独立 GPIO 使用。</p>
@@ -34,7 +34,7 @@ tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;colo
 <section><h2>打开与使用</h2>
 <p>请保留完整文件夹，在嘉立创 EDA 专业版打开 <code>@@FILE@@</code>。原理图位于 Main / MCU，板图位于 Layout。初次查看正面时，背面丝印可在图层面板切换。</p>
 <ul>
-<li>正常运行时 BOOT0 下拉。需要进入系统存储器时保持 PB2 低，按住 BOOT 再按下并松开 RESET，最后松开 BOOT。下载接口以芯片支持的引导方式为准。</li>
+<li>@@BOOT@@</li>
 <li>USB 供电经过 D4 到 5V@@BRIDGE@@。3V3 和 SWD 上的 3V3 均与稳压输出共网，请避免多电源互灌。VB 为后备电源输入。PA12 有固定上拉，外供电接 USB 前核对 VBUS 检测与上拉时序。</li>
 <li>@@FUNCTIONS@@</li>
 <li>PD0、PD1 改作 IO 前应切换到内部时钟并停用 HSE。断电后移除 X1、C3、C5，并在固件中配置 PD01_REMAP。此时不能沿用依赖 HSE 的 USB 时钟方案。</li>
@@ -44,5 +44,5 @@ tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;colo
 <table><thead><tr><th>GPIO</th><th>脚号</th><th>端子</th><th>复用与限制</th></tr></thead><tbody>@@ROWS@@</tbody></table><p><a href="#start">回到接口表 ↑</a></p>
 </section>
 <footer>固定版本含 @@SEGMENTS@@ 段走线、@@VIAS@@ 个过孔和双面 GND 实铜。生成器只做模板核对与可选格式检查，改图后请重铺并在专业版重新检查。送板前还须复核具体订料封装、晶振负载、USB 叠层和实物配合。<br>
-接口参考 <a href="https://github.com/WeActStudio/BluePill-Plus/tree/8d9dbd901587487274645c4afd3bf812a54ae351/HDK">WeAct BluePill Plus V1.1</a>，芯片请查 <a href="https://www.st.com/resource/en/datasheet/stm32f103c8.pdf">ST DS5319</a> 和 <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">RM0008</a>。本板独立绘制，包含额外 IO 焊点。</footer>
+接口参考 @@SOURCE@@，芯片请查 <a href="https://www.st.com/resource/en/datasheet/stm32f103c8.pdf">ST DS5319</a> 和 <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">RM0008</a>。本板独立绘制，包含额外 IO 焊点。</footer>
 </html>

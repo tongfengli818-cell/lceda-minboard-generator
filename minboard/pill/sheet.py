@@ -2,7 +2,7 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..schematic import attr, base, box, part_id, text, wire
-from .design import MINI, POWER
+from .design import CLASSIC, MINI, POWER
 from .symbols import marker, pin_table
 
 
@@ -15,7 +15,8 @@ class Sheet:
             identity["sheet"],
             {"title": "MCU", "schematic": identity["sch"], "source": "", "zIndex": 1},
         )
-        self.mini = plan["profile"] == MINI
+        self.classic = plan["profile"] == CLASSIC
+        self.mini = plan["profile"] in (MINI, CLASSIC)
         self.parts = {p["ref"]: p for p in plan["board"]["parts"]}
         self.ends = {}
         self.used = set()
@@ -155,7 +156,7 @@ class Sheet:
 
 
 def main_io(s):
-    """MCU 以端口分组；P1 和 P2 读图方向与板上 USB 端起算顺序一致。"""
+    """MCU 以端口分组；P1 和 P2 均从对应版本的方焊盘开始编号。"""
     s.area(15, 1100, 470, 415, "01    主控   /   LQFP48")
     s.at("U1", 245, 1015)
     for p in s.parts["U1"]["pads"]:
@@ -176,9 +177,18 @@ def main_io(s):
     for name, x in (("P1", 635), ("P2", 840)):
         s.at(name, x, 1015)
         for i, pad in enumerate(s.parts[name]["pads"], 1):
-            s.stub(name, i, length=80 if pad["net"] == "GND" else 25)
+            if s.classic and name == "P1" and i in (19, 20):
+                # USB 端的两只地脚共用一个真正的地符号，避免相邻两个名称相压。
+                px, py = s.ends[name, i]
+                s.path("GND", (px, py), (555, py))
+                if i == 20:
+                    s.path("GND", (555, py + 25), (555, py))
+                    s.mark("GND", 555, py)
+            else:
+                s.stub(name, i, length=80 if pad["net"] == "GND" else 25)
     text(s.doc, 500, 481, "元件面朝上，USB 在左。P1 在上，P2 在下。", 10)
-    text(s.doc, 500, 453, "两排 1 脚都在 USB 端。VB 为后备电源输入。", 9)
+    end = "SWD" if s.classic else "USB"
+    text(s.doc, 500, 453, f"两排 1 脚都在 {end} 端。VB 为后备电源输入。", 9)
 
 
 def usb(s):
@@ -209,6 +219,9 @@ def usb(s):
             s.path(n, (1360 + 20 * t, 1015), (xx, 1015))
             s.mark(n, xx, 1030)
     s.at("U2", 1590, 1015)
+    if s.classic:
+        # ME6211 的 CE 高有效。NC 留原生无连接标记。
+        s.path("+5V", s.ends["U2", 3], (1510, 995), (1510, 1015))
     for cap, x, n, px in (("C11", 1480, "+5V", 1530), ("C12", 1700, "+3V3", 1650)):
         s.at(cap, x, 975, align="right")
         s.path(n, (px, 1015), (x, 1015))
@@ -253,7 +266,8 @@ def usb(s):
 def crystals(s):
     # 留出地符号下方名称与模块边框之间的空隙。
     divider = 590 if s.mini else 600
-    s.area(915, 785, 1395, divider, "04    外部时钟   /   HSE 与 LSE")
+    clocks = "HSE 3225   ·   LSE 3215" if s.classic else "HSE 与 LSE"
+    s.area(915, 785, 1395, divider, "04    外部时钟   /   " + clocks)
     for x, r, caps, nets in (
         (1035, "X1", ("C3", "C5"), ("PD0", "PD1")),
         (1275, "X2", ("C4", "C6"), ("PC14", "PC15")),
@@ -322,6 +336,9 @@ def controls(s):
     s.path("GND", (200, y - 30), (200, y - 45))
     s.mark("GND", 200, y - 45)
     s.area(375, 405, 730, bottom, "08    BOOT0 与 BOOT1")
+    if s.classic:
+        jumpers_and_leds(s)
+        return
     switch("SW3", 460, 305, "+3V3", "BOOT0")
     s.path("+3V3", (460, 335), (460, 350))
     s.mark("+3V3", 460, 350)
@@ -368,6 +385,38 @@ def controls(s):
         s.path(n, (x, 100), (x, 90))
         s.path("GND", (x, 50), (x, 45))
         s.mark("GND", x, 45)
+
+
+def jumpers_and_leds(s):
+    """同一只 2×3 排针的左右两列分别控制 BOOT0、BOOT1。原理图不预短接跳帽。"""
+    s.at("JP1", 545, 300, align=(545, 371, 545, 358, "CENTER_MIDDLE"))
+    for y, rail, net in ((325, 345, "+3V3"), (275, 250, "GND")):
+        s.path(net, (515, y), (500, y), (500, rail), (590, rail), (590, y), (575, y))
+    s.path("+3V3", (590, 345), (610, 345), (610, 355))
+    s.mark("+3V3", 610, 355)
+    s.path("GND", (545, 250), (545, 235))
+    s.mark("GND", 545, 235)
+    s.path("BOOT0", (515, 300), (445, 300))
+    s.mark("BOOT0", 445, 300)
+    s.at("R3", 460, 270, align="right")
+    s.path("BOOT0", (460, 300), (460, 290))
+    s.path("GND", (460, 250), (500, 250))
+    s.at("R6", 630, 275, align="right")
+    s.path("B1_SEL", (575, 300), (630, 300), (630, 295))
+    s.path("PB2", (630, 255), (630, 245), (645, 245))
+    s.mark("PB2", 645, 245, "Right")
+    text(s.doc, 390, 215, "默认 0 / 0    短接 3–5 和 4–6", 8)
+    s.area(740, 405, 970, 195, "09    电源与 PC13 指示")
+    for x, r, d, n in ((795, "R5", "D2", "LED_P"), (900, "R1", "D1", "LED_B")):
+        s.at(r, x, 325, align="right")
+        s.at(d, x, 275, align="right")
+        s.path("+3V3", (x, 345), (x, 355))
+        s.mark("+3V3", x, 355)
+        s.path(n, (x, 305), (x, 295))
+    s.path("GND", (795, 255), (795, 240))
+    s.mark("GND", 795, 240)
+    s.path("PC13", (900, 255), (900, 235), (885, 235))
+    s.mark("PC13", 885, 235)
 
 
 def compact_ports(s):
@@ -419,13 +468,14 @@ def make_sheet(plan, identity):
     """所有网络都由带针号的器件、原生端口和电气线段组成。"""
     s = Sheet(plan, identity)
     box(s.doc, 0, 1160, 1780, 180 if s.mini else 0, color="#30566C")
-    title = "C8 MINI" if s.mini else "C8 PLUS"
+    title = "C8 CLASSIC" if s.classic else ("C8 MINI" if s.mini else "C8 PLUS")
     text(s.doc, 23, 1131, title + "     /     STM32F103C8T6    最小系统板", 17, "#1C4058")
     text(
         s.doc,
         1140,
         1130,
-        "USB-C     ·     8 MHz  /  32.768 kHz     ·     2 × 20 + SWD + 3      |      REV 01",
+        ("53.34 × 22.86 mm     ·     " if s.classic else "")
+        + "USB-C     ·     8 MHz  /  32.768 kHz     ·     2 × 20 + SWD + 3      |      REV 01",
         12,
     )
     main_io(s)
