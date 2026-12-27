@@ -123,7 +123,10 @@ def wire(doc, net, segments, label_x, label_y, align):
     for x1, y1, x2, y2 in segments:
         doc.add("LINE", {"lineGroup": wid, "yAxisDirection": "up", "startX": x1, "startY": y1,
                 "endX": x2, "endY": y2, **style()})
-    attr(doc, wid, "NET", net, label_x, label_y, align)
+    # 专业版仍会在没有标注坐标的线段中点补绘网名。使用原生“无颜色”隐藏两种
+    # 文字颜色，保留完整网名与所属导线。明确指定坐标的信号标注仍应正常显示。
+    hidden = {"color": "none", "fillColor": "none"} if label_x is None and label_y is None else {}
+    attr(doc, wid, "NET", net, label_x, label_y, align, **hidden)
 
 
 def with_stubs(doc, obj, x, y):

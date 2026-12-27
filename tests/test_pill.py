@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from minboard.__main__ import parser, run
-from minboard.audit import audit
+from minboard.audit import audit, stream
 from minboard.chips import Conflict
 from minboard.pill.design import NAME, build, port_map
 from minboard.pill.native import export
@@ -44,7 +44,16 @@ class PillTests(unittest.TestCase):
             [37, 203, 201, 2, 2],
         )
         self.assertEqual(
-            [actual[key] for key in ("power_flags", "ground_flags", "segments", "vias", "filled_layers")],
+            [
+                actual[key]
+                for key in (
+                    "power_flags",
+                    "ground_flags",
+                    "segments",
+                    "vias",
+                    "filled_layers",
+                )
+            ],
             [54, 23, 408, 68, 2],
         )
         self.assertEqual((actual["parts"], actual["fitted"]), (44, 38))
@@ -75,7 +84,20 @@ class PillTests(unittest.TestCase):
         self.assertEqual(nets("D4"), ["+5V", "VBUS"])
         self.assertEqual(
             nets("J1")[:12],
-            ["GND", "VBUS", "", "CC1", "PA11", "PA12", "PA11", "PA12", "CC2", "", "VBUS", "GND"],
+            [
+                "GND",
+                "VBUS",
+                "",
+                "CC1",
+                "PA11",
+                "PA12",
+                "PA11",
+                "PA12",
+                "CC2",
+                "",
+                "VBUS",
+                "GND",
+            ],
         )
         self.assertEqual(nets("R8"), ["CC1", "GND"])
         self.assertEqual(nets("R9"), ["CC2", "GND"])
@@ -105,6 +127,30 @@ class PillTests(unittest.TestCase):
             run(self.args())
         self.assertEqual(error.exception.issue["code"], "OUTPUT_EXISTS")
         self.assertTrue(audit(self.dest)["ok"])
+
+    def test_wire_labels_leave_symbols_and_ports_visible(self):
+        """4.1.140 仅设置 valueVisible=False 仍会沿导线绘字，回归需检查两种颜色。"""
+        run(self.args())
+        path = self.dest / NAME / "sch/Main/MCU.esch2"
+        (sheet,) = (page for kind, page in stream(path).values() if kind == "SCH_PAGE")
+        labels = [a for a in sheet["ATTR"].values() if a["key"] == "NET"]
+        self.assertEqual({a["parentId"] for a in labels}, sheet["WIRE"].keys())
+        self.assertEqual(len(labels), 271)
+        for a in labels:
+            self.assertEqual((a["color"], a["fillColor"], a["valueVisible"]), ("none", "none", False))
+            self.assertTrue(a["value"])
+        names = [a for a in sheet["ATTR"].values() if a["key"] == "Name"]
+        self.assertTrue({"GND", "VBUS", "+5V", "+3V3", "PA0", "PB2"} <= {a["value"] for a in names})
+        self.assertTrue(all(a["valueVisible"] and a["color"] != "none" for a in names))
+        self.assertEqual(audit(self.dest)["wire_net_labels"], "hidden")
+        # 真正删掉或漏隐藏一个网名都应被检查器拦住。
+        original = path.read_text(encoding="utf-8")
+        for field in ("color", "fillColor"):
+            changed = original.replace(f'"{field}":"none"', f'"{field}":null', 1)
+            self.assertNotEqual(changed, original)
+            path.write_text(changed, encoding="utf-8", newline="\n")
+            with self.assertRaises(Conflict):
+                audit(self.dest)
 
     def test_reject_stale_copper(self):
         plan = build()

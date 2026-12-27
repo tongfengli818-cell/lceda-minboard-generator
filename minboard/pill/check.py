@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,6 +10,10 @@ from ..audit import attrs, design, ensure, match, one, stream
 from .design import NAME, POWER, build, port_map
 from .native import export
 from .template import verified_copper
+
+# 仓库早期发出的 Plus 版使用默认导线文字颜色。只识别完整的原版文件，
+# 不能用忽略所有颜色差异的比对放过手工改动或只遗漏一条线的回归。
+ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d8f5f6b3"
 
 
 def inspect_template(folder: Path, stored):
@@ -25,19 +30,45 @@ def inspect_template(folder: Path, stored):
     sheet = design(sch, one(meta["profile"]["sheets"], "原理图页"), "SCH_PAGE")
     pcb = design(board, one(meta["profile"]["pcbs"], "板图"), "PCB")
     sa, ba = attrs(sheet), attrs(pcb)
+    original = sha256((directory / "sch/Main/MCU.esch2").read_bytes()).hexdigest() == ORIGINAL_PLUS_SHEET
+    wire_labels = [
+        a for a in sheet["ATTR"].values() if a["key"] == "NET" and a["parentId"] in sheet["WIRE"]
+    ]
+    ensure(len(wire_labels) == len(sheet["WIRE"]), "每段导线须保留所属网络。")
+    ensure(
+        all(a["value"] in plan["board"]["nets"] for a in wire_labels),
+        "出现未定义或空网名。",
+    )
+    if not original:
+        ensure(
+            all(a["color"] == a["fillColor"] == "none" and not a["valueVisible"] for a in wire_labels),
+            "导线重复显示网名，请保留电源和端口标识并隐藏线段网名。",
+        )
     sids = {p["Designator"]: k for k, p in sa.items() if "Designator" in p}
     bids = {p["Designator"]: k for k, p in ba.items() if "Designator" in p}
     ensure(parts.keys() == sids.keys() == bids.keys(), "双端位号不符。")
     flags = Counter(p["Global Net Name"] for p in sa.values() if "Global Net Name" in p)
-    ensure(set(flags) == POWER and flags.total() == 54 and flags["GND"] == 23, "原生电源或 GND 标识缺失。")
-    ensure(sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == 2, "Type-C 的 SBU 空脚标记丢失。")
+    ensure(
+        set(flags) == POWER and flags.total() == 54 and flags["GND"] == 23,
+        "原生电源或 GND 标识缺失。",
+    )
+    ensure(
+        sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == 2,
+        "Type-C 的 SBU 空脚标记丢失。",
+    )
     pads = holes = connected = 0
     for ref, part in parts.items():
         sid, bid = sids[ref], bids[ref]
         a, b = sa[sid], ba[bid]
         instance = pcb["COMPONENT"][bid]
-        ensure(a["Unique ID"] == instance["attrs"]["Unique ID"], f"{ref} 原理图与 PCB 身份不符。")
-        ensure(a["Device"] == b["Device"] and a["Footprint"] == b["Footprint"], f"{ref} 器件库身份不符。")
+        ensure(
+            a["Unique ID"] == instance["attrs"]["Unique ID"],
+            f"{ref} 原理图与 PCB 身份不符。",
+        )
+        ensure(
+            a["Device"] == b["Device"] and a["Footprint"] == b["Footprint"],
+            f"{ref} 器件库身份不符。",
+        )
         ensure(
             a.get("Add into BOM", "yes")
             == b.get("Add into BOM", "yes")
@@ -63,7 +94,10 @@ def inspect_template(folder: Path, stored):
             ensure(pcb["PAD_NET"][key]["padNet"] == pad["net"], f"{ref}.{num} 与网络不符。")
             pads += 1
             connected += bool(pad["net"])
-    ensure(pads == len(pcb["PAD_NET"]) == 203 and connected == 201 and holes == 2, "物理脚总数不符。")
+    ensure(
+        pads == len(pcb["PAD_NET"]) == 203 and connected == 201 and holes == 2,
+        "物理脚总数不符。",
+    )
     ensure(
         len(pcb["POUR"]) == len(pcb["POURED"]) == 2
         and all(p["netName"] == "GND" for p in pcb["POUR"].values()),
@@ -76,6 +110,8 @@ def inspect_template(folder: Path, stored):
         replica = export(Path(tmp), plan, copper)
         ensure(meta == json.loads(replica.read_text(encoding="utf-8")), "工程索引已改变。")
         for file in ["sch/Main/MCU.esch2", "pcb/Layout.epcb2"]:
+            if file == "sch/Main/MCU.esch2" and original:
+                continue
             ensure(
                 (directory / file).read_bytes() == (replica.parent / file).read_bytes(),
                 f"{file} 已改变，请用编辑器复核当前版本。",
@@ -86,6 +122,7 @@ def inspect_template(folder: Path, stored):
         parts=len(parts),
         fitted=sum(p["fit"] for p in parts.values()),
         gpio=len(port_map(plan)),
+        wire_net_labels="legacy" if original else "hidden",
         power_flags=flags.total(),
         ground_flags=flags["GND"],
         numbered_pads=pads,
