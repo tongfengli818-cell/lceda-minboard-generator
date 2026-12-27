@@ -74,7 +74,9 @@ def device(part):
 
 def identity(plan):
     """固定输入重复生成相同文档身份，更换尺寸、器件或网络时更换工程内实例 ID。"""
-    key = uid(plan["target"], plan["board"])
+    # 增减料属于迁移历史。同一个目标设计经由模板或参考图生成，应有相同的工程字节。
+    board = plan["board"]
+    key = uid(plan["target"], board["width_mm"], board["height_mm"], board["parts"])
     return {role: uid(key, role) for role in ("board", "sch", "sheet", "pcb")}
 
 

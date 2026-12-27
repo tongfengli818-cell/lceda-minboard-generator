@@ -38,6 +38,34 @@ class SheetImportTests(unittest.TestCase):
             self.assertEqual(migrate(data, C8), expected)
         self.assertEqual(page.read_bytes(), original)
 
+    def test_four_inputs_same_design_and_round_trip(self):
+        """工程只编码目标设计。迁移历史必须可查，但不得污染工程内文档 ID。"""
+        source = EXAMPLES / "r8-uart.json"
+        index, page = self.generate(source)
+
+        def build(name, model, size, ref=None):
+            folder = self.folder / name
+            args = ["--chip", model, "--size", size, "-o", str(folder)]
+            if ref:
+                args.extend(["--reference", str(ref)])
+            generated = run(parser().parse_args(args))
+            return folder / generated["project"]
+
+        def native(entry):
+            root = entry.parent
+            return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+        initial = native(index)
+        entries = [build(str(i), C8.name, "25x40", obj)
+                   for i, obj in enumerate([None, source, page, index])]
+        for item in entries[1:]:
+            self.assertEqual(native(entries[0]), native(item))
+        self.assertNotEqual((entries[0].parents[1] / "plan.json").read_bytes(),
+                            (entries[1].parents[1] / "plan.json").read_bytes())
+        reverse = build("还原", R8.name, "30x40", entries[2])
+        self.assertEqual(initial, native(reverse))
+        self.assertEqual(initial, native(index))
+
     def test_no_loss_of_io_order_or_custom_names(self):
         data = example(R8)
         data["connections"].reverse()
