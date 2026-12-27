@@ -1,0 +1,38 @@
+# 只跟踪可复现的源码、公开样例与工程说明。工作目录和本机交付物不进版本库。
+/work/
+/tmp/
+/outputs/
+/private/
+/local/
+/.codex/
+/AGENTS.md
+/.vscode/
+/.idea/
+
+# 本机环境、凭据与 EDA 原始工程
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.log
+*.eprj
+*.eprj2
+*.eprj3
+*.epro
+*.epro2
+*.epro3
+*.zip
+*.sqlite*
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+build/
+dist/
+*.egg-info/
