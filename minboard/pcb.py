@@ -2,6 +2,7 @@
 
 from .eprj import Document, ids, properties, uid
 from .layout import rotated
+from .silk import silk
 
 # 文件格式用 mil。毫米只在序列化边界转换一次，绝不与原理图坐标混用。
 def mil(mm):
@@ -87,7 +88,7 @@ def footprint(part):
     return doc
 
 
-def add_part(doc, part, identity):
+def add_part(doc, part, identity, mark):
     """以共享 Unique ID 关联原理图；焊盘网络必须按实体焊盘局部 ID 编码。"""
     ref = part["ref"]
     cid = uid(identity["pcb"], ref)
@@ -99,19 +100,13 @@ def add_part(doc, part, identity):
     for key, value in (("Device", ids(part)["Device"]), ("Footprint", ids(part)["Footprint"]),
                        ("Designator", ref)):
         # 阻容丝印空间有限，保留可编辑属性，避免自动压到相邻焊盘上。
-        visible = key == "Designator" and ref.startswith(("U", "J"))
-        x, y, angle = part["x"], part["y"], 0
-        if ref.startswith("J"):
-            if part["angle"] == 270:
-                x -= 1.9
-                angle = 90
-            else:
-                y += 1.9 if ref == "J1" else -1.9
+        visible = key == "Designator" and mark is not None
         doc.add("ATTR", {"partitionId": "", "groupId": "", "parentId": cid, "layerId": 3,
-                "x": mil(x) if visible else None, "y": mil(y) if visible else None, "key": key,
+                "x": mil(mark.x) if visible else None, "y": mil(mark.y) if visible else None, "key": key,
                 "value": value, "keyVisible": False, "valueVisible": visible, "fontFamily": "default",
-                "fontSize": mil(0.75), "strokeWidth": mil(0.13), "bold": False, "italic": False,
-                "origin": "CENTER_MIDDLE", "angle": angle, "reverse": False, "expansion": 0,
+                "fontSize": mil(mark.height if visible else 0.6), "strokeWidth": mil(0.12),
+                "bold": False, "italic": False, "origin": "CENTER_MIDDLE",
+                "angle": mark.angle if visible else 0, "reverse": False, "expansion": 0,
                 "mirror": False, "locked": False, "zIndex": -1})
     for pad in part["pads"]:
         n = pad["pad"]
@@ -128,6 +123,13 @@ def make_pcb(plan, doc_ids):
         add_net(doc, net)
     w, h = mil(board["width_mm"]), mil(board["height_mm"])
     poly(doc, 11, ["R", 0, h, w, h, 0, 0], outline=True)
+    labels, notes = silk(board)
     for part in board["parts"]:
-        add_part(doc, part, doc_ids)
+        add_part(doc, part, doc_ids, labels.get(part["ref"]))
+    for mark in notes:
+        doc.add("STRING", {"partitionId": "", "groupId": "", "layerId": 3,
+                "text": mark.text, "x": mil(mark.x), "y": mil(mark.y), "angle": mark.angle,
+                "fontSize": mil(mark.height), "fontFamily": "Arial", "strokeWidth": mil(0.11),
+                "bold": False, "italic": False, "origin": "CENTER_MIDDLE",
+                "reverse": False, "expansion": 0, "mirror": False, "locked": False, "zIndex": -1})
     return doc

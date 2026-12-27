@@ -40,7 +40,8 @@ class ReadbackTests(unittest.TestCase):
 
     def test_coverage_and_other_direction(self):
         self.assertEqual(audit(self.folder), {"ok": True, "parts": 14, "physical_pads": 78,
-                         "net_assigned": 46, "open": 32, "nets": 9, "index_links": True})
+                         "net_assigned": 46, "open": 32, "nets": 9, "index_links": True,
+                         "hidden_designators": ["C6"]})
         other = self.folder.parent / "R8"
         run(parser().parse_args(["--reference", str(self.folder / "reference.json"), "--chip", R8.name,
                                  "--size", "26x36", "-o", str(other)]))

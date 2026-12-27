@@ -260,8 +260,11 @@ def inspect(index, plan):
     total = sum(len(p["pads"]) for p in parts.values())
     ensure(len(actual_sch) == len(actual_pcb) == total, "针脚、焊盘总数不符。")
     connected = sum(bool(net) for net in actual_sch.values())
+    hidden = sorted(row["value"] for row in pcb["ATTR"].values()
+                    if row["key"] == "Designator" and not row["valueVisible"])
     return {"ok": True, "parts": len(parts), "physical_pads": total, "net_assigned": connected,
-            "open": total - connected, "nets": len(board["nets"]), "index_links": True}
+            "open": total - connected, "nets": len(board["nets"]), "index_links": True,
+            "hidden_designators": hidden}
 
 
 def audit(folder: Path):
