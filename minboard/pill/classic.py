@@ -7,9 +7,35 @@
 from ..chips import C8
 from .design import ALIAS, CLASSIC, headers
 
+# R02 只调整贴片位置与朝向。坐标沿用上面的顶视约定，绝不重编号或旋转针网。
+R02_PLACEMENT = {
+    "R7": (9.80, 9.65, 270),
+    "R8": (8.55, 13.21, 90),
+    "R9": (8.55, 9.65, 270),
+    "FB1": (24.81, 12.78, 90),
+    "C14": (25.81, 12.78, 270),
+    "C10": (26.81, 12.78, 270),
+    "C15": (22.30, 14.01, 180),
+    "C2": (26.50, 15.05, 0),
+    "C1": (32.25, 11.50, 90),
+    "C9": (32.25, 9.20, 270),
+    "R3": (29.35, 9.20, 270),
+    "D3": (42.22, 11.75, 270),
+    "R5": (44.75, 12.56, 90),
+    "C7": (19.39, 12.95, 90),
+    "R6": (20.55, 15.87, 0),
+}
 
-def populate(add):
+
+def populate(emit, *, revision):
     """将经典板装配到公用针网模型。底面方位由 add 统一镜像，禁止再次翻脚。"""
+
+    def add(ref, value, pkg, nets, x, y, angle, role, **options):
+        # 先更新装配坐标，再按封装几何计算焊盘，避免图元与回读基准不一致。
+        if revision == 2:
+            x, y, angle = R02_PLACEMENT.get(ref, (x, y, angle))
+        emit(ref, value, pkg, nets, x, y, angle, role, **options)
+
     p1, p2, p3, p4 = headers(CLASSIC)
     add("U1", C8.name, "LQFP48", [ALIAS.get(pin, pin) for pin in C8.pins], 25.80, 11.43, 225, "主控")
     add("P1", "1x20", "HDR20-P2.54", p1, 26.67, 19.05, 180, "上排，SWD 端为 1")

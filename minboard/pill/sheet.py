@@ -19,7 +19,8 @@ class Sheet:
         self.mini = plan["profile"] in (MINI, CLASSIC)
         self.parts = {p["ref"]: p for p in plan["board"]["parts"]}
         self.ends = {}
-        self.used = set()
+        # 记住图页中物理器件实际的创建次序。网络标识另建，不占用器件通道编号。
+        self.channels = {}
         self.links = []
         self.marks = []
 
@@ -85,7 +86,7 @@ class Sheet:
                 attr(
                     d, cid + "-" + uid("pin", part_id(p), i), "NO_CONNECT", "yes", *pos, valueVisible=False
                 )
-        self.used.add(r)
+        self.channels[r] = f"$1I{len(self.channels) + 1}"
 
     def path(self, net, *pts):
         """建立轴向线段，稍后在真实分叉点切开，防止端点压在线中却未建接点。"""
@@ -122,8 +123,8 @@ class Sheet:
 
     def finish(self):
         """同网交点分段，交叉异网不相接。每个端点必须有实际图元承接。"""
-        if self.used != self.parts.keys():
-            raise ValueError(self.parts.keys() - self.used)
+        if self.channels.keys() != self.parts.keys():
+            raise ValueError(self.parts.keys() - self.channels.keys())
         positions = {}
 
         def add(xy, net):
@@ -464,9 +465,13 @@ def options(s):
     text(s.doc, 1235, 40, "请勿向 3V3 注入 5 V。切换供电或改焊前先断电。", 10)
 
 
-def make_sheet(plan, identity):
-    """所有网络都由带针号的器件、原生端口和电气线段组成。"""
+def sheet_and_channels(plan, identity):
+    """同一次构图产生图页和通道号，避免按 BOM 顺序推算导致 PCB 导入变更。"""
     s = Sheet(plan, identity)
+    if s.classic and plan.get("revision") == 2:
+        from .classic_sheet import draw
+
+        return draw(s), s.channels
     box(s.doc, 0, 1160, 1780, 180 if s.mini else 0, color="#30566C")
     title = "C8 CLASSIC" if s.classic else ("C8 MINI" if s.mini else "C8 PLUS")
     text(s.doc, 23, 1131, title + "     /     STM32F103C8T6    最小系统板", 17, "#1C4058")
@@ -486,4 +491,9 @@ def make_sheet(plan, identity):
         compact_ports(s)
     else:
         options(s)
-    return s.finish()
+    return s.finish(), s.channels
+
+
+def make_sheet(plan, identity):
+    """仅需要图页的调用方保持原接口。"""
+    return sheet_and_channels(plan, identity)[0]

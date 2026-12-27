@@ -16,7 +16,15 @@ PROFILE = "c8-plus"
 MINI = "c8-mini"
 CLASSIC = "c8-classic"
 CLASSIC_SIZE = 53.34, 22.86
-PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6", CLASSIC: "C8-Classic-TypeC-STM32F103C8T6"}
+CLASSIC_R1_NAME = "C8-Classic-TypeC-STM32F103C8T6"
+PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6", CLASSIC: "C8-Classic-TypeC-R02-STM32F103C8T6"}
+
+
+def project_name(plan):
+    """旧交付件没有 revision 字段，审计旧件时沿用原项目名和完整文件。"""
+    if plan["profile"] == CLASSIC and "revision" not in plan:
+        return CLASSIC_R1_NAME
+    return PROJECT_NAMES[plan["profile"]]
 
 
 def board_size(profile):
@@ -144,10 +152,14 @@ def outline(package):
     return [land(-spacing, 0, w, h), land(spacing, 0, w, h)]
 
 
-def build(profile=PROFILE):
+def build(profile=PROFILE, *, revision=None):
     """建立完整的元件针网，原理图与 PCB 使用同一份有序的物理脚表。"""
     if profile not in PROJECT_NAMES:
         raise Conflict("PROFILE_CONSTRAINT", "未知的核心板模板。")
+    if revision is None:
+        revision = 2 if profile == CLASSIC else 1
+    if type(revision) is not int or revision not in ((1, 2) if profile == CLASSIC else (1,)):
+        raise Conflict("PROFILE_REVISION", "未支持的模板修订。")
     mini = profile == MINI
     parts = []
 
@@ -190,8 +202,11 @@ def build(profile=PROFILE):
     if profile == CLASSIC:
         from .classic import populate
 
-        populate(add)
-        return assemble(profile, parts)
+        populate(add, revision=revision)
+        plan = assemble(profile, parts)
+        if revision == 2:
+            plan["revision"] = revision
+        return plan
 
     add("U1", C8.name, "LQFP48", [ALIAS.get(pin, pin) for pin in C8.pins], 26.30, 10.39, 225, "主控")
     add("P1", "1x20", "HDR20-P2.54", P1, 25.53, 18.00, 0, "上排，USB 端为 1")

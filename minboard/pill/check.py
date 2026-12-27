@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..audit import attrs, design, ensure, match, one, stream
-from .design import CLASSIC, MINI, POWER, PROFILE, PROJECT_NAMES, build, port_map
+from .design import CLASSIC, MINI, POWER, PROFILE, build, port_map, project_name
 from .native import export
 from .template import verified_copper
 
@@ -18,7 +18,7 @@ ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d
 
 def inspect_template(folder: Path, stored):
     """同时核查原生复合键和器件的真实脚号，避免把 NC、定位孔或网络标识算作 IO。"""
-    plan = build(stored["profile"])
+    plan = build(stored["profile"], revision=stored.get("revision", 1))
     profile = plan["profile"]
     # 统计与生成逻辑分离。空脚仅包括 SBU1/2，以及经典版 LDO 的第 4 脚。
     flags_expected, pads_expected, nc_expected = {
@@ -26,7 +26,7 @@ def inspect_template(folder: Path, stored):
         PROFILE: ((54, 23), 203, 2),
         CLASSIC: ((40, 17), 185, 3),
     }[profile]
-    name = PROJECT_NAMES[plan["profile"]]
+    name = project_name(plan)
     ensure(plan == stored, "C8 方案与内置模板不同。")
     copper = verified_copper(plan)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
@@ -71,6 +71,12 @@ def inspect_template(folder: Path, stored):
         sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == nc_expected,
         "原生无连接标记数量不符。",
     )
+    if plan.get("revision") == 2:
+        # 独立按原生图页中的物理实例顺序检查，排除 40 个电源标识及 94 个端口。
+        order = (sa[sid]["Designator"] for sid in sheet["COMPONENT"] if sid in sa and "Designator" in sa[sid])
+        for index_no, ref in enumerate(order, 1):
+            attrs_pcb = pcb["COMPONENT"][bids[ref]]["attrs"]
+            ensure(attrs_pcb.get("Channel ID") == f"$1I{index_no}", f"{ref} 原理图与 PCB 通道号不符。")
     pads = holes = connected = 0
     for ref, part in parts.items():
         sid, bid = sids[ref], bids[ref]
@@ -124,7 +130,10 @@ def inspect_template(folder: Path, stored):
     with TemporaryDirectory(prefix="verify-c8-", dir=folder.parent) as tmp:
         replica = export(Path(tmp), plan, copper)
         ensure(meta == json.loads(replica.read_text(encoding="utf-8")), "工程索引已改变。")
-        for file in ["sch/Main/MCU.esch2", "pcb/Layout.epcb2"]:
+        files = ["sch/Main/MCU.esch2", "pcb/Layout.epcb2"]
+        if plan.get("revision") == 2:
+            files.append("sch/Main/Main.ecfg")
+        for file in files:
             if file == "sch/Main/MCU.esch2" and original:
                 continue
             ensure(
@@ -134,6 +143,7 @@ def inspect_template(folder: Path, stored):
     return dict(
         ok=True,
         profile=plan["profile"],
+        **({"revision": plan["revision"]} if "revision" in plan else {}),
         parts=len(parts),
         fitted=sum(p["fit"] for p in parts.values()),
         gpio=len(port_map(plan)),

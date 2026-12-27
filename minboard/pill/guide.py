@@ -47,7 +47,7 @@ def guide(folder: Path, ports, relative: str, stats: dict, images):
     source = '<a href="https://github.com/WeActStudio/BluePill-Plus/tree/8d9dbd901587487274645c4afd3bf812a54ae351/HDK">WeAct BluePill Plus V1.1</a>'
     boot = "正常运行时 BOOT0 下拉。需要进入系统存储器时保持 PB2 低，按住 BOOT 再按下并松开 RESET，最后松开 BOOT。下载接口以芯片支持的引导方式为准。"
     if classic:
-        title = "C8 Classic Type-C"
+        title = "C8 Classic Type-C R02" if stats.get("revision") == 2 else "C8 Classic Type-C"
         ordering = "SWD 一端为 1 脚，向 USB 方向编号，两排中心距为 15.24 mm。"
         source = '<a href="https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill.html">Blue Pill</a> 和 <a href="https://handsontec.com/dataspecs/module/STM32F103%20module.pdf#page=3">尺寸图</a>'
         notes = (

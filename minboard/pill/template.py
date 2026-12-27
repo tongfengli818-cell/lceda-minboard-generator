@@ -18,8 +18,9 @@ from .design import CLASSIC, MINI, PROFILE, board_size, fingerprint
 COPPER_SHA256 = "19b3cf2a71a512307e1cff12347b4694c3c6ac52f8d3c32e8078710dfd9d5702"
 
 
+CLASSIC_R01 = ("c8-classic-copper.json", "8a5e75d19dfe40205a3d7cdfd9211d8aca947f5907dc506689e1ef96a673b885")
 TEMPLATES = {
-    CLASSIC: ("c8-classic-copper.json", "8a5e75d19dfe40205a3d7cdfd9211d8aca947f5907dc506689e1ef96a673b885"),
+    CLASSIC: ("c8-classic-r02-copper.json", "656d20f8fe8ed17c354af3d5cb9b4189e2aa89ab48cf4765db39b1e557ef0fbc"),
     PROFILE: ("c8-plus-copper.json", COPPER_SHA256),
     MINI: ("c8-mini-copper.json", "7eb6e78e8bac1a6bd32911624a4145ce2e19b89a13b02b84fa3cd40f153a12f0"),
 }
@@ -40,6 +41,13 @@ def verified_copper(plan):
     if plan.get("profile") not in TEMPLATES:
         raise Conflict("PROFILE_CONSTRAINT", "没有对应的核心板布线模板。")
     filename, expected = TEMPLATES[plan["profile"]]
+    if plan["profile"] == CLASSIC and "revision" not in plan:
+        # 旧版项目没有 revision。仅选用对应旧铜层，仍须严格比较焊盘、装配与模板摘要。
+        filename, expected = CLASSIC_R01
+    elif "revision" in plan and (
+        plan["profile"] != CLASSIC or type(plan["revision"]) is not int or plan["revision"] != 2
+    ):
+        raise Conflict("PROFILE_REVISION", "无法匹配该修订的铜层。")
     try:
         copper = json.loads(Path(__file__).with_name(filename).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:

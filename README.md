@@ -12,7 +12,7 @@
 
 三种板型均为 STM32F103C8T6 双层板，37 个 GPIO 都有物理接点。Classic 采用 53.34 × 22.86 mm 的经典双排针布局，Mini 与 Plus 采用 52.81 × 20.78 mm 的另一套接口位置。用 Python 3.10 或更高版本在仓库根目录生成到新目录。
 
-### C8 Classic Type-C 经典版
+### C8 Classic Type-C 经典版 R02
 
 两组 BOOT 跳帽、一个复位键、PC13 低有效灯、两个贴片晶体和 Type-C。两排方焊盘在 SWD 端，靠 USB 的上排头两孔均为 GND。[查看正反面、原理图、PCB 和验证记录](docs/c8-classic.md)
 
@@ -21,7 +21,7 @@ python -m minboard --profile c8-classic --chip STM32F103C8T6 --size 53.34x22.86 
 python -m minboard.audit outputs/c8-classic
 ```
 
-在专业版打开 `outputs/c8-classic/C8-Classic-TypeC-STM32F103C8T6/C8-Classic-TypeC-STM32F103C8T6.eprj3`。保留同目录下的 sch 和 pcb。用 `outputs/c8-classic/index.html` 查看针序和复用条件。
+在专业版打开 `outputs/c8-classic/C8-Classic-TypeC-R02-STM32F103C8T6/C8-Classic-TypeC-R02-STM32F103C8T6.eprj3`。保留同目录下的 sch 和 pcb。用 `outputs/c8-classic/index.html` 查看针序和复用条件。R02 采用四列原理图和新版走线。旧 R01 工程可继续用 `minboard.audit` 校验，请为新版指定新目录。
 
 ### C8 Mini 精简版
 

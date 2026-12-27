@@ -33,7 +33,7 @@ def rectangle(doc, x, y, w, h, layer=3):
     trace(doc, layer, [(a, b), (c, b), (c, d), (a, d), (a, b)])
 
 
-def footprint(p):
+def footprint(p, *, revision=1):
     """独立封装内以未旋转局部坐标定义所有焊盘和孔，避免将实例变换重复两次。"""
     pkg = p["package"]
     d = Document("FOOTPRINT", ids(p)["Footprint"], dict(title=pkg, description="", tags=[], source=""))
@@ -90,12 +90,18 @@ def footprint(p):
             local_pad(pkg, i),
         )
     if pkg == "LQFP48":
-        trace(
-            d,
-            3,
-            [(-3.43, 2.80), (-2.80, 3.43), (3.43, 3.43), (3.43, -3.43), (-3.43, -3.43), (-3.43, 2.80)],
-            0.12,
-        )
+        if revision == 2:
+            # 仅在四角画出等长定位线，保留 1 脚倒角。中段让开扇出孔，装配层保留完整本体。
+            for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+                corner = [(-3.43, 2.80), (-2.80, 3.43)] if (x, y) == (-1, 1) else [(3.43 * x, 3.43 * y)]
+                trace(d, 3, [(3.43 * x, 1.50 * y), *corner, (1.50 * x, 3.43 * y)], 0.12)
+        else:
+            trace(
+                d,
+                3,
+                [(-3.43, 2.80), (-2.80, 3.43), (3.43, 3.43), (3.43, -3.43), (-3.43, -3.43), (-3.43, 2.80)],
+                0.12,
+            )
         # 再加一个位于本体之外的 1 脚圆点，装好芯片仍能辨认方向。
         trace(d, 3, [(-4.85, 3.27), (-4.85, 3.31)], 0.36)
         rectangle(d, 0, 0, 7, 7, 9)
@@ -124,7 +130,11 @@ def footprint(p):
     elif pkg == "SKRP":
         rectangle(d, 0, 0, 4.2, 3.2, 9)
         rectangle(d, 0, 0, 2.55, 2.48)
-        trace(d, 3, [(-0.30, 0), (0.30, 0)], 0.64)
+        if revision == 2:
+            # 复位键下方有背面供电换层孔，按键定位线与钻孔分开。
+            trace(d, 3, [(-0.42, 0.10), (0.42, 0.10)], 0.16)
+        else:
+            trace(d, 3, [(-0.30, 0), (0.30, 0)], 0.64)
     elif pkg == "SOIC8-208":
         rectangle(d, 0, 0, 5.28, 5.28, 9)
         trace(
@@ -146,8 +156,13 @@ def footprint(p):
         rectangle(d, 0, 0, 1.6 if pkg == "LED0603" else 1.8, 0.8 if pkg == "LED0603" else 1.25, 9)
     elif pkg in ("X3225", "X3225-YSX321SL"):
         rectangle(d, 0, 0, 3.2, 2.5, 9)
-        trace(d, 3, [(-0.16, -0.57), (-0.16, 0.45)])
-        trace(d, 3, [(0.16, -0.57), (0.16, 0.45)])
+        if revision == 2:
+            # 晶体背面的 PD1 过孔穿过封装中心。定位标识分上下两段让孔。
+            for sign in (-1, 1):
+                trace(d, 3, [(0, 0.42 * sign), (0, 1.05 * sign)])
+        else:
+            trace(d, 3, [(-0.16, -0.57), (-0.16, 0.45)])
+            trace(d, 3, [(0.16, -0.57), (0.16, 0.45)])
         trace(d, 3, [(-1.55, 0), (-0.65, 0)])
     elif pkg in ("X3215", "X3215-FC135"):
         rectangle(d, 0, 0, 3.2, 1.5, 9)
@@ -244,7 +259,7 @@ def legend(doc, parts, *, mini=False):
         label(doc, s, x, y, h, bottom=True)
 
 
-def classic_legend(d, parts):
+def classic_legend(d, parts, *, revision):
     """正面模仿经典板按孔分格，底面也保留可读的排针、SWD 和补充 IO。"""
     names = {"GND": "G", "+3V3": "3.3", "NRST": "R"}
     for ref, baseline in (("P1", 21.58), ("P2", 1.28)):
@@ -262,6 +277,24 @@ def classic_legend(d, parts):
         label(d, name, 50.86, pad["y"], 0.84, bottom=True)
     for pad, name in zip(parts["P4"]["pads"], ("B2", "D1", "D0"), strict=True):
         label(d, name, pad["x"], 17.57, 0.68, bottom=True)
+    if revision == 2:
+        # BOOT0 / BOOT1 与排针上的 B0 / B1 是不同功能。按真实行名标明，
+        # 两个挡位只在对应的外侧针列下各标一次，装上跳帽也能看清。
+        for i in (0, 1):
+            pad = parts["JP1"]["pads"][i]
+            label(d, f"BOOT{i}", 18.90, pad["y"], 0.68)
+        for number, pin in (("0", 5), ("1", 1)):
+            label(d, number, parts["JP1"]["pads"][pin - 1]["x"], 11.43, 0.82)
+        for msg, x, y, size in (
+            ("RESET", 18.90, 8.08, 0.78),
+            ("STM32", 40.76, 12.63, 1.05),
+            ("F103C8T6", 40.76, 11.35, 0.73),
+            ("PWR", 44.75, 16.85, 0.72),
+            ("PC13", 44.75, 6.01, 0.72),
+        ):
+            label(d, msg, x, y, size)
+        label(d, "C8   /   R02", 13.50, 11.43, 0.82, bottom=True)
+        return
     for i, y in enumerate((16, 13.46)):
         label(d, "0", 9.13, y, 0.77)
         label(d, "1", 17.88, y, 0.77)
@@ -278,7 +311,7 @@ def classic_legend(d, parts):
     label(d, "C8  /  TYPE-C", 12.8, 11.33, 0.85, bottom=True)
 
 
-def put_part(d, p):
+def put_part(d, p, *, channel=None):
     """用与原理图一致的 Unique ID 绑定器件，并给每个有编号焊盘写 PAD_NET。"""
     r = p["ref"]
     cid = uid(d.key, r)
@@ -288,6 +321,8 @@ def put_part(d, p):
         "Footprints": "[]",
         "DeviceName": properties(p)["DeviceName"],
     }
+    if channel is not None:
+        attrs["Channel ID"] = channel
     d.add(
         "COMPONENT",
         dict(
@@ -351,7 +386,7 @@ def put_part(d, p):
         )
 
 
-def make_pcb(plan, identity, copper):
+def make_pcb(plan, identity, copper, *, channels=None):
     """装入本版匹配的走线与地铜框，真实实铜须在专业版重铺并回读。"""
     d = Document(
         "PCB",
@@ -378,10 +413,12 @@ def make_pcb(plan, identity, copper):
     xy = [mil(v) for point in corners for v in point]
     poly(d, 11, [*xy[:2], "L", *xy[2:]], True)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
+    if plan.get("revision") == 2 and (not channels or parts.keys() != channels.keys()):
+        raise ValueError("C8 R02 需要与原理图同一批生成的完整通道编号。")
     for p in parts.values():
-        put_part(d, p)
+        put_part(d, p, channel=channels[p["ref"]] if channels else None)
     if plan["profile"] == CLASSIC:
-        classic_legend(d, parts)
+        classic_legend(d, parts, revision=plan.get("revision", 1))
     else:
         legend(d, parts, mini=plan["profile"] == MINI)
     for net, layer, width, xy in copper["tracks"]:
