@@ -9,6 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .chips import Conflict, chip
+from .eda_cli import validate
+from .eprj import export
 from .layout import dimensions, layout
 from .migrate import example, migrate, read_reference
 
@@ -65,6 +67,7 @@ def parser():
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考设计 JSON，省略时使用目标型号的内置模板")
+    p.add_argument("--eda", help="本机 lceda-pro 可执行文件路径，指定后强制进行严格格式检查")
     p.add_argument("-o", "--out", type=Path, required=True, help="新输出目录，拒绝覆盖已有文件")
     return p
 
@@ -78,11 +81,16 @@ def run(args):
     plan.update(schema=1, board=board)
     with new_folder(args.out) as path:
         write_plan(path, reference, plan)
+        index = export(path, plan)
+        relative = index.relative_to(path).as_posix()
+        eda = validate(index, args.eda)
+        write_json(path / "verification.json", {"format": eda, "client_reopened": False,
+                                                "native_netlist": False, "drc": False})
     return {"ok": True, "stage": "placement", "routed": False,
             "source": plan["source"], "target": target.name, "size_mm": size,
             "parts": len(board["parts"]), "nets": len(board["nets"]),
             "connected_pins": sum(len(group) for group in board["nets"].values()),
-            "output": str(args.out)}
+            "output": str(args.out), "project": relative, "format_checked": eda["executed"]}
 
 
 def main(argv=None):

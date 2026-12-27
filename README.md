@@ -34,7 +34,20 @@ python -m unittest discover -v
 
 **后两条命令有意触发拒绝，不会创建结果目录。** 正常生成返回码 0。参考 JSON 无法读取或内容冲突返回 2，输出文件系统出错返回 3。程序向标准输出写入一行 UTF-8 JSON。参数语法错误由命令行解析器提示。
 
+### 使用嘉立创 EDA CLI
+
+安装并启动嘉立创 EDA 专业版桌面客户端。以下命令假设 `lceda-pro` 已加入 PATH，也可以将它换成加引号的可执行文件完整路径。已在 Windows 上用 4.1.140.8cc86230 测试。
+
+```shell
+python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size 25x40 --eda lceda-pro -o outputs/checked
+```
+
+指定 `--eda` 后，工具对新文件分别执行 `lceda-pro format validate --file`，检查进程状态、两级成功标志、错误数量和问题列表。任一文件校验失败时保留错误信息，取消生成。全程不打开编辑窗口。未传入时写出同样的工程，记录未执行 CLI 检查。
+
 ### 核对输出
+
+- 保留整个 `MinBoard-型号/` 文件夹，入口在其中同名的 `.eprj3`。同级 `sch/Main/MCU.esch2` 和 `pcb/Layout.epcb2` 分别包含原理图和 PCB，单独复制索引会丢失设计。
+- `verification.json` 记录真实执行的检查和提示。格式检查不能证明已通过编辑器重开、原生网表或 DRC 验收。
 
 - `plan.json` 包含目标逐脚连接、板框、封装、焊盘绝对坐标和针网分组。坐标单位为 mm，顶视图左下角为原点，Y 向上。
 - `pin-map.csv`、`parts.csv`、`nets.csv` 分别可查脚号迁移、器件位置和各网络全部端点。
@@ -43,3 +56,5 @@ python -m unittest discover -v
 当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。
 
 参考 [ST STM32F103x8/xB 数据手册 DS5319，表 5](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=28)。
+
+工程格式依据 [嘉立创 EDA 命令行文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)和[官方文件夹工程规范](https://github.com/easyeda/easyeda-eprj3-format)。符号和封装由程序按本模板绘制，排针及阻容为通用几何假设，未绑定具体采购料号。

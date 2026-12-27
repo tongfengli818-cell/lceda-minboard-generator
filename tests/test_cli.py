@@ -34,9 +34,13 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(result["connected_pins"], 46)
         self.assertEqual(ref.read_bytes(), before)
         self.command(*args, folder="复测")
-        files = [p.name for p in (self.work / "结果").iterdir()]
-        for name in ("reference.json", "plan.json", "parts.csv", "pin-map.csv", "nets.csv"):
+        base = self.work / "结果"
+        files = [p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()]
+        for name in ("reference.json", "plan.json", "parts.csv", "pin-map.csv", "nets.csv",
+                     "verification.json", result["project"],
+                     "MinBoard-STM32F103C8T6/sch/Main/MCU.esch2", "MinBoard-STM32F103C8T6/pcb/Layout.epcb2"):
             self.assertIn(name, files)
+        self.assertFalse(result["format_checked"])
         for name in files:
             self.assertEqual((self.work / "结果" / name).read_bytes(),
                              (self.work / "复测" / name).read_bytes(), name)
@@ -56,4 +60,9 @@ class CommandTests(unittest.TestCase):
         ]:
             self.assertEqual(self.command(*args, expected=2)["error"]["code"], code)
         self.assertEqual(self.command(size="12x12", expected=2)["error"]["code"], "FIXED_OVERLAP")
+        self.assertFalse(any(self.work.iterdir()))
+
+    def test_failed_native_check_leaves_no_artifact(self):
+        result = self.command("--eda", str(self.work / "缺少客户端.exe"), expected=2)
+        self.assertEqual(result["error"]["code"], "EDA_UNAVAILABLE")
         self.assertFalse(any(self.work.iterdir()))
