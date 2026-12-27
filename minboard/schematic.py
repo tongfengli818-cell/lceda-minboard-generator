@@ -82,7 +82,7 @@ def symbol(obj, plan):
     for n, (x, y, angle) in enumerate(pin_layout(obj), 1):
         pin = doc.add("PIN", {**base(doc), "partId": pid, "display": True,
                       "x": x, "y": y, "length": 15 if kind == "U" else 10,
-                      "rotation": angle, "color": None, "pinShape": "NONE"})
+                      "rotation": angle, "color": None, "pinShape": "NONE"}, uid("pin", pid, n))
         name = plan["pins"][n - 1]["signal"] if kind == "U" else str(n)
         left = x < 0
         inside = ("LEFT" if left else "RIGHT") + "_MIDDLE"
@@ -100,6 +100,8 @@ def symbol(obj, plan):
 def component(doc, obj, x, y):
     """创建实例和跨原理图/PCB 的引用关系。坐标为符号原点。"""
     ref = obj["ref"]
+    # 本模板只有单页。按物理器件实际加入图页的次序分配，不能根据位号或物料表排序。
+    doc.channels[ref] = f"$1I{len(doc.channels) + 1}"
     cid = uid(doc.key, ref)
     settings = {"Symbols": "[]", "Footprints": "[]", "Devices": "[]",
                 "pinClass": {}, "differentialPairClass": {}, **properties(obj)}
@@ -115,6 +117,7 @@ def component(doc, obj, x, y):
     else:
         attr(doc, cid, "Designator", ref, x - 10, y, "RIGHT_MIDDLE")
         attr(doc, cid, "Name", obj["value"], x + 10, y)
+    return cid
 
 
 def wire(doc, net, segments, label_x, label_y, align):
@@ -131,9 +134,12 @@ def wire(doc, net, segments, label_x, label_y, align):
 
 def with_stubs(doc, obj, x, y):
     """引出脚按原针距平行短接，留空脚不画线。"""
-    component(doc, obj, x, y)
+    cid = component(doc, obj, x, y)
     for p, (dx, dy, _) in zip(obj["pads"], pin_layout(obj), strict=True):
         if not p["net"]:
+            # 仅标记经模板核对的留空引脚。真实 PIN 上的原生属性可区分有意留空与误删导线。
+            pin = uid("pin", part_id(obj), p["pad"])
+            attr(doc, cid + "-" + pin, "NO_CONNECT", "yes", x + dx, y + dy, valueVisible=False)
             continue
         side = -1 if dx < 0 else 1
         end = x + dx + 15 * side
@@ -159,6 +165,7 @@ def make_sheet(plan, doc_ids):
     """外框内分主控、数字电源、模拟与启动、接口四区，随封装与接口数量扩展。"""
     doc = Document("SCH_PAGE", doc_ids["sheet"], {"title": "MCU", "schematic": doc_ids["sch"],
                                                   "source": "", "zIndex": 1})
+    doc.channels = {}
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     largest = max(len(p["pads"]) for p in parts.values() if p["ref"].startswith("J"))
     height = max(555, 15 * len(plan["pins"]) // 2 + 160, 450 + 15 * largest)
@@ -179,7 +186,11 @@ def make_sheet(plan, doc_ids):
     text(doc, 30, 32, "无引出线的管脚保留开路，详见逐脚表。", 8)
     digital = [parts[k] for k in ("C1", "C2", "C3", "C4", "C5") if k in parts]
     # 数字电容横向等距，邻近的 C3 和 C5 在物理板上都以 VDD_3 为锚点。
-    xs = [530 + i * (390 // (len(digital) - 1)) for i in range(len(digital))]
+    # R8 有 5 颗，机械地平分 390 会得到 97.5，使四颗电容和母线偏离 5 单位网格。
+    # 间距向下取到 5 的倍数，再对称放回同一中心线上。
+    gaps = len(digital) - 1
+    pitch = 390 // (5 * gaps) * 5
+    xs = [725 - gaps * pitch // 2 + i * pitch for i in range(len(digital))]
     bank(doc, digital, xs, height - 120)
     bank(doc, [parts[k] for k in ("C6", "C7", "C8")], [515, 595, 675], height - 270)
     for ref, x in (("C9", 760), ("R1", 840), ("R2", 925)):

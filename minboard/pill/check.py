@@ -7,7 +7,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..audit import attrs, design, ensure, match, one, stream
-from .design import CLASSIC, MINI, POWER, PROFILE, build, port_map, project_name
+from .design import (
+    CLASSIC,
+    MINI,
+    POWER,
+    PROFILE,
+    build,
+    has_board_link,
+    port_map,
+    project_name,
+)
 from .native import export
 from .template import verified_copper
 
@@ -18,7 +27,7 @@ ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d
 
 def inspect_template(folder: Path, stored):
     """同时核查原生复合键和器件的真实脚号，避免把 NC、定位孔或网络标识算作 IO。"""
-    plan = build(stored["profile"], revision=stored.get("revision", 1))
+    plan = build(stored["profile"], revision=stored.get("revision", 1), schema=stored["schema"])
     profile = plan["profile"]
     # 统计与生成逻辑分离。空脚仅包括 SBU1/2，以及经典版 LDO 的第 4 脚。
     flags_expected, pads_expected, nc_expected = {
@@ -71,8 +80,8 @@ def inspect_template(folder: Path, stored):
         sum(p.get("NO_CONNECT") == "yes" for p in sa.values()) == nc_expected,
         "原生无连接标记数量不符。",
     )
-    if plan.get("revision") == 2:
-        # 独立按原生图页中的物理实例顺序检查，排除 40 个电源标识及 94 个端口。
+    if has_board_link(plan):
+        # 独立按图页中的物理实例顺序检查，排除电源标识及网络端口。
         order = (sa[sid]["Designator"] for sid in sheet["COMPONENT"] if sid in sa and "Designator" in sa[sid])
         for index_no, ref in enumerate(order, 1):
             attrs_pcb = pcb["COMPONENT"][bids[ref]]["attrs"]
@@ -82,6 +91,8 @@ def inspect_template(folder: Path, stored):
         sid, bid = sids[ref], bids[ref]
         a, b = sa[sid], ba[bid]
         instance = pcb["COMPONENT"][bid]
+        if has_board_link(plan):
+            ensure(a["Name"] == b.get("Name", part["value"]), f"{ref} 的跨图示值不符。")
         ensure(
             a["Unique ID"] == instance["attrs"]["Unique ID"],
             f"{ref} 原理图与 PCB 身份不符。",
@@ -131,7 +142,7 @@ def inspect_template(folder: Path, stored):
         replica = export(Path(tmp), plan, copper)
         ensure(meta == json.loads(replica.read_text(encoding="utf-8")), "工程索引已改变。")
         files = ["sch/Main/MCU.esch2", "pcb/Layout.epcb2"]
-        if plan.get("revision") == 2:
+        if has_board_link(plan):
             files.append("sch/Main/Main.ecfg")
         for file in files:
             if file == "sch/Main/MCU.esch2" and original:

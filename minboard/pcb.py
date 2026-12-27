@@ -88,11 +88,11 @@ def footprint(part):
     return doc
 
 
-def add_part(doc, part, identity, mark):
+def add_part(doc, part, identity, mark, channel):
     """以共享 Unique ID 关联原理图；焊盘网络必须按实体焊盘局部 ID 编码。"""
     ref = part["ref"]
     cid = uid(identity["pcb"], ref)
-    attrs = {"Unique ID": uid("instance", ref), "Devices": "[]", "Footprints": "[]",
+    attrs = {"Channel ID": channel, "Unique ID": uid("instance", ref), "Devices": "[]", "Footprints": "[]",
              "DeviceName": properties(part)["DeviceName"]}
     doc.add("COMPONENT", {"partitionId": "", "groupId": "", "layerId": 1, "locked": False, "zIndex": -1,
             "x": mil(part["x"]), "y": mil(part["y"]), "angle": part["angle"],
@@ -114,7 +114,7 @@ def add_part(doc, part, identity, mark):
                   {"partitionId": "", "padNet": pad["net"] or "", "padLen": 0, "attrsMap": {}})
 
 
-def make_pcb(plan, doc_ids):
+def make_pcb(plan, doc_ids, *, channels):
     board = plan["board"]
     doc = Document("PCB", doc_ids["pcb"], {"title": "Layout", "parent": "", "source": "",
                                           "board": doc_ids["board"], "zIndex": None})
@@ -125,7 +125,7 @@ def make_pcb(plan, doc_ids):
     poly(doc, 11, ["R", 0, h, w, h, 0, 0], outline=True)
     labels, notes = silk(board)
     for part in board["parts"]:
-        add_part(doc, part, doc_ids, labels.get(part["ref"]))
+        add_part(doc, part, doc_ids, labels.get(part["ref"]), channels[part["ref"]])
     for mark in notes:
         doc.add("STRING", {"partitionId": "", "groupId": "", "layerId": 3,
                 "text": mark.text, "x": mil(mark.x), "y": mil(mark.y), "angle": mark.angle,

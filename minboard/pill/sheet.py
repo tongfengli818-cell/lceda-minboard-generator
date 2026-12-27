@@ -2,7 +2,7 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..schematic import attr, base, box, part_id, text, wire
-from .design import CLASSIC, MINI, POWER
+from .design import CLASSIC, MINI, POWER, has_board_link
 from .symbols import marker, pin_table
 
 
@@ -15,6 +15,7 @@ class Sheet:
             identity["sheet"],
             {"title": "MCU", "schematic": identity["sch"], "source": "", "zIndex": 1},
         )
+        self.linked = has_board_link(plan)
         self.classic = plan["profile"] == CLASSIC
         self.mini = plan["profile"] in (MINI, CLASSIC)
         self.parts = {p["ref"]: p for p in plan["board"]["parts"]}
@@ -62,7 +63,10 @@ class Sheet:
             attr(d, cid, "Add into BOM", "no")
         # 未装配仍转 PCB，否则选装元件的焊盘会在下一次 ECO 时消失。
         attr(d, cid, "Convert to PCB", "yes")
-        value = p["value"] + (" DNP" if not p["fit"] and r not in ("P4", "SB1") else "")
+        # PCB 的原生 Name 按元件数值求值，附加 DNP 会触发导入变更。
+        # 关联版把装配说明移到图注，原理图和 PCB 均在实例属性中保留 Add into BOM=no。
+        legacy_dnp = not self.linked and not p["fit"] and r not in ("P4", "SB1")
+        value = p["value"] + (" DNP" if legacy_dnp else "")
         if align == "above":
             loc = (x, y + 42, x, y + 28, "CENTER_MIDDLE")
         elif align == "right":
@@ -326,6 +330,8 @@ def controls(s):
     switch("SW1", 280, y, "NRST", "GND")
     if not s.mini:
         s.at("R2", 125, 335, align="right")
+        if s.linked:
+            text(s.doc, 205, 335, "R2 默认不装。", 9)
     s.at("C2", 125, y - 10, align="right")
     if not s.mini:
         s.path("+3V3", (125, 355), (125, 360))

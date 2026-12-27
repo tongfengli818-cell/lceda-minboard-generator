@@ -122,7 +122,7 @@ def run(args):
     data, origin = reference(args.reference, target)
     plan = migrate(data, target)
     board = layout(plan, size)
-    plan.update(schema=1, board=board)
+    plan.update(schema=3, board=board)
     with new_folder(args.out) as path:
         write_plan(path, data, plan)
         index = export(path, plan)

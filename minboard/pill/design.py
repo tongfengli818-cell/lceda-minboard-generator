@@ -27,6 +27,11 @@ def project_name(plan):
     return PROJECT_NAMES[plan["profile"]]
 
 
+def has_board_link(plan):
+    """区分有显式工程关联的结果与仅有旧索引的存档板。"""
+    return plan["schema"] == 3 or plan.get("revision") == 2
+
+
 def board_size(profile):
     """不同机械版本单独校验板框，不能把完整布线缩放套用。"""
     return CLASSIC_SIZE if profile == CLASSIC else SIZE
@@ -152,7 +157,7 @@ def outline(package):
     return [land(-spacing, 0, w, h), land(spacing, 0, w, h)]
 
 
-def build(profile=PROFILE, *, revision=None):
+def build(profile=PROFILE, *, revision=None, schema=None):
     """建立完整的元件针网，原理图与 PCB 使用同一份有序的物理脚表。"""
     if profile not in PROJECT_NAMES:
         raise Conflict("PROFILE_CONSTRAINT", "未知的核心板模板。")
@@ -160,6 +165,12 @@ def build(profile=PROFILE, *, revision=None):
         revision = 2 if profile == CLASSIC else 1
     if type(revision) is not int or revision not in ((1, 2) if profile == CLASSIC else (1,)):
         raise Conflict("PROFILE_REVISION", "未支持的模板修订。")
+    # 版本 3 在 Mini / Plus 上补齐原理图归属和器件通道，不改变既有版图。
+    # 经典版 R02 在 schema=2 时已有此能力，保留该版文件和摘要。
+    if schema is None:
+        schema = 2 if profile == CLASSIC else 3
+    if type(schema) is not int or schema not in ((2,) if profile == CLASSIC else (2, 3)):
+        raise Conflict("PROFILE_SCHEMA", "未支持的工程格式。")
     mini = profile == MINI
     parts = []
 
@@ -320,7 +331,9 @@ def build(profile=PROFILE, *, revision=None):
     res(9, "5.1k", "CC2 GND", 8.55, 7.65, 270)
     res(10, "10k", "PA4 +3V3", 20.92, 15.44, 270, bottom=True, fit=False)
 
-    return assemble(profile, parts)
+    plan = assemble(profile, parts)
+    plan["schema"] = schema
+    return plan
 
 
 def assemble(profile, parts):

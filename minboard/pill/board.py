@@ -2,7 +2,7 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..pcb import add_net, layers, local_pad, mil, poly
-from .design import CLASSIC, MINI
+from .design import CLASSIC, MINI, has_board_link
 
 
 def trace(doc, layer, points, width=0.13):
@@ -413,7 +413,7 @@ def make_pcb(plan, identity, copper, *, channels=None):
     xy = [mil(v) for point in corners for v in point]
     poly(d, 11, [*xy[:2], "L", *xy[2:]], True)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
-    if plan.get("revision") == 2 and (not channels or parts.keys() != channels.keys()):
+    if has_board_link(plan) and (not channels or parts.keys() != channels.keys()):
         raise ValueError("C8 R02 需要与原理图同一批生成的完整通道编号。")
     for p in parts.values():
         put_part(d, p, channel=channels[p["ref"]] if channels else None)

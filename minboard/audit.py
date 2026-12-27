@@ -51,6 +51,19 @@ def stream(path):
     return docs
 
 
+def check_schematic_config(path, owner, board):
+    """从工程的原理图实体独立核对归属。ecfg 末条没有图元流的终止竖线。"""
+    ensure(path.is_file(), "缺少原理图归属配置 Main.ecfg。")
+    rows = path.read_text(encoding="utf-8").splitlines()
+    ensure(len(rows) == 2 and rows[0].endswith("|"), "原理图归属配置格式不符。")
+    head, raw = rows[0][:-1].split("||", 1)
+    key, body = rows[1].split("||", 1)
+    doc, meta = json.loads(raw), json.loads(body)
+    ensure(json.loads(head)["type"] == "DOCHEAD" and doc["docType"] == "SCH"
+           and doc["uuid"] == owner and json.loads(key)["type"] == "META"
+           and meta["title"] == "Main" and meta["board"] == board, "原理图与 PCB 归属不同。")
+
+
 def attrs(doc):
     table = defaultdict(dict)
     for row in doc["ATTR"].values():
@@ -137,11 +150,12 @@ def touches(point, edge):
     return all(min(a, b) <= coord <= max(a, b) for coord, a, b in zip(point, *edge))
 
 
-def check_sheet(sheet, items, labels):
+def check_sheet(sheet, items, labels, *, require_nc=False):
     """用实际 PIN 外端点识别针网。线条中部意外穿过其他引脚也应阻断。"""
     nodes, lines = wires(sheet)
     claims, used, pins = {}, set(), {}
-    for ref, (_, inst, _, sym, _) in items.items():
+    open_pins = {}
+    for ref, (cid, inst, _, sym, _) in items.items():
         names = attrs(sym)
         for key, pin in sym["PIN"].items():
             number = int(names[key]["Pin Number"])
@@ -158,6 +172,8 @@ def check_sheet(sheet, items, labels):
             wid, net = nodes.get(pos, (None, None))
             if wid:
                 used.add(wid)
+            else:
+                open_pins[f"{cid}-{key}"] = pos
             pins[tag] = net
     ensure(set(lines) == used, "存在没有接到任何引脚的导线。")
     for wid, group in lines.items():
@@ -166,6 +182,13 @@ def check_sheet(sheet, items, labels):
                 ensure(not touches(pos, edge) or pos in edge, f"导线从 {tag} 中部穿过。")
             for other, (oid, _) in nodes.items():
                 ensure(wid == oid or not touches(other, edge), "两组导线发生意外搭接。")
+    # 老模板没有 NC 属性；新模板要求每个未接 PIN 恰有一个原生 NC，已接脚不得出现 NC。
+    marks = [p for p in sheet["ATTR"].values() if p["key"] == "NO_CONNECT"]
+    if require_nc or marks:
+        observed = {p["parentId"]: (p["x"], p["y"]) for p in marks}
+        ensure(len(marks) == len(observed) and observed == open_pins
+               and all(p["value"] == "yes" and not p["valueVisible"] for p in marks),
+               "原理图无连接标记与实际未接引脚不一致。")
     return pins
 
 
@@ -246,10 +269,21 @@ def inspect(index, plan):
     parts = {obj["ref"]: obj for obj in board["parts"]}
     sch_items = components(sheet, sch_files, parts, True)
     pcb_items = components(pcb, pcb_files, parts, False)
+    owner_file = index.parent / "sch/Main/Main.ecfg"
+    if plan["schema"] == 3:
+        check_schematic_config(owner_file, sch_key, board_key)
+        # 回读实际实例顺序。只比较原理图和 PCB 的 Unique ID 会遗漏通道号失配。
+        for seq, ref in enumerate(sch_items, 1):
+            instance = pcb_items[ref][1]
+            ensure(instance["attrs"].get("Channel ID") == f"$1I{seq}", f"{ref} 的器件通道号不符。")
+    else:
+        # 只兼容原始的旧输出。新工程缺配置时，不允许把版本号调低绕过关联检查。
+        ensure(not owner_file.exists() and all("Channel ID" not in t[1]["attrs"] for t in pcb_items.values()),
+               "旧版格式与实际工程关联字段不一致。")
     for ref in parts:
         ensure(sch_items[ref][2] == pcb_items[ref][2], f"{ref} 跨文档器件身份不符。")
     labels = {p["pad"]: p["signal"] for p in plan["pins"]}
-    actual_sch = check_sheet(sheet, sch_items, labels)
+    actual_sch = check_sheet(sheet, sch_items, labels, require_nc=plan["schema"] == 3)
     actual_pcb = check_pcb(pcb, pcb_items, parts, board)
     for ref, part in parts.items():
         for p in part["pads"]:
@@ -278,7 +312,9 @@ def audit(folder: Path):
         board = stored["board"]
         size = dimensions(f"{board['width_mm']}x{board['height_mm']}")
         plan = migrate(read_reference(folder / "reference.json"), target)
-        plan.update(schema=1, board=layout(plan, size))
+        schema = stored["schema"]
+        ensure(type(schema) is int and schema in (1, 3), "不支持的预布局工程格式。")
+        plan.update(schema=schema, board=layout(plan, size))
         ensure(plan == stored, "保存的计划与参考输入复算不符。")
         name = "MinBoard-" + target.name
         return inspect(folder / name / (name + ".eprj3"), plan)

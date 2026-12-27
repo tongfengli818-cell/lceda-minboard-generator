@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from .audit import attrs, check_sheet, components, design, ensure, one, stream
+from .audit import attrs, check_schematic_config, check_sheet, components, design, ensure, one, stream
 from .chips import PROFILE, Conflict, chip, required
 from .layout import passives
 from .migrate import example, read_reference, validate
@@ -39,6 +39,13 @@ def page_from_index(index):
            "当前仅支持 Main / MCU 单页原理图，请先核对模板。")
     page = index.parent / "sch/Main/MCU.esch2"
     ensure(page.resolve().is_relative_to(index.parent.resolve()), "参考图页超出工程目录。")
+    owner_file = page.with_name("Main.ecfg")
+    # 兼容只有索引和图页的早期输入。一旦提供了实体配置，就必须与索引一致。
+    if owner_file.exists() or owner_file.is_symlink():
+        ensure(owner_file.resolve().is_relative_to(index.parent.resolve()), "原理图配置超出工程目录。")
+        board = one(profile["boards"], "参考板")
+        ensure(profile["schematics"][parent]["board"] == board, "参考原理图的板标识不符。")
+        check_schematic_config(owner_file, parent, board)
     return page, key, parent
 
 

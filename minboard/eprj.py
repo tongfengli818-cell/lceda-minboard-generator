@@ -98,6 +98,19 @@ def project_index(name, doc):
             "config": {"defaultSheet": "", "settings": {}}}
 
 
+def schematic_config(who):
+    """记录原理图实体到 Board 的归属，不能把图页 UUID 当作原理图 UUID。
+
+    缺少 Main.ecfg 时，专业版可能补出 board 为空的 SCH。单独打开的两张图
+    仍可通过网表检查，但工程树内会失去关联。末条不加竖线，与客户端的 ecfg 一致。
+    """
+    header = compact({"type": "DOCHEAD", "ticket": 1})
+    doc = compact({"docType": "SCH", "client": uid("client"), "uuid": who["sch"]})
+    key = compact({"type": "META", "ticket": 1, "id": "META"})
+    meta = compact({"title": "Main", "source": "", "board": who["board"], "zIndex": None})
+    return f"{header}||{doc}|\n{key}||{meta}"
+
+
 def write_stream(file: Path, documents):
     """严格使用 UTF-8、LF、逐条结束符。避免 Windows 默认换行增加多余字符。"""
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -123,8 +136,10 @@ def export(path: Path, plan):
     lib = [symbol(p, plan) for p in types.values()]
     lib += [footprint(p) for p in types.values()]
     lib += [device(p) for p in devices.values()]
-    write_stream(root / "sch" / "Main" / "MCU.esch2", [*lib, make_sheet(plan, doc)])
-    write_stream(root / "pcb" / "Layout.epcb2", [*lib, make_pcb(plan, doc)])
+    sheet = make_sheet(plan, doc)
+    write_stream(root / "sch/Main/MCU.esch2", [*lib, sheet])
+    (root / "sch/Main/Main.ecfg").write_text(schematic_config(doc), encoding="utf-8", newline="\n")
+    write_stream(root / "pcb/Layout.epcb2", [*lib, make_pcb(plan, doc, channels=sheet.channels)])
     index = root / (name + ".eprj3")
     index.write_text(json.dumps(project_index(name, doc), indent=2) + "\n", encoding="utf-8", newline="\n")
     return index
