@@ -1,0 +1,390 @@
+"""C8 Plus 原生双面 PCB。所有形状先以毫米描述，落盘时统一转 mil。"""
+
+from ..eprj import Document, ids, properties, uid
+from ..pcb import add_net, layers, local_pad, mil, poly
+from .design import SIZE
+
+
+def trace(doc, layer, points, width=0.13):
+    """本体轮廓只上丝印或装配层，不能用无网络铜线代替。"""
+    path = []
+    for i, (x, y) in enumerate(points):
+        if i == 1:
+            path.append("L")
+        path.extend((mil(x), mil(y)))
+    doc.add(
+        "POLY",
+        dict(
+            partitionId="",
+            groupId="",
+            netName="",
+            layerId=layer,
+            width=mil(width),
+            path=path,
+            locked=False,
+            zIndex=-1,
+            polyType="NORMAL",
+        ),
+    )
+
+
+def rectangle(doc, x, y, w, h, layer=3):
+    a, b, c, d = x - w / 2, y + h / 2, x + w / 2, y - h / 2
+    trace(doc, layer, [(a, b), (c, b), (c, d), (a, d), (a, b)])
+
+
+def footprint(p):
+    """独立封装内以未旋转局部坐标定义所有焊盘和孔，避免将实例变换重复两次。"""
+    pkg = p["package"]
+    d = Document("FOOTPRINT", ids(p)["Footprint"], dict(title=pkg, description="", tags=[], source=""))
+    layers(d)
+    add_net(d, "")
+    for pad in p["pads"]:
+        i = pad["pad"]
+        npth = pad["npth"]
+        shape = dict(padType=pad["shape"], width=mil(pad["w"]), height=mil(pad["h"]))
+        if pad["shape"] == "RECT":
+            shape["radius"] = 0
+        hole = None
+        if pad["drill"]:
+            hole = dict(
+                holeType="SLOT" if pad["slot"] else "ROUND",
+                width=mil(pad["slot"] or pad["drill"]),
+                height=mil(pad["drill"]),
+                cornerRadius=0,
+            )
+        test = pkg == "TP3-P2.54"
+        # 手焊点、开路跳线和定位孔不印锡膏。实体测试点必须保留有网络的盘和阻焊开窗。
+        dry = test or pkg == "SJ-OPEN"
+        paste = mil(-0.62) if dry else None
+        d.add(
+            "PAD",
+            dict(
+                groupId="",
+                layerId=12 if hole else 1,
+                locked=False,
+                zIndex=i,
+                netName="",
+                num="" if npth else str(i),
+                centerX=mil(pad["dx"]),
+                centerY=mil(pad["dy"]),
+                padAngle=pad["local_angle"],
+                hole=hole,
+                defaultPad=shape,
+                specialPad=[],
+                padOffsetX=0,
+                padOffsetY=0,
+                relativeAngle=0,
+                plated=not npth,
+                padType="TEST" if test else "NORMAL",
+                topSolderExpansion=None,
+                bottomSolderExpansion=None,
+                topPasteExpansion=paste,
+                bottomPasteExpansion=paste,
+                connectMode="DIRECT" if not npth else None,
+                spokeWidth=None,
+                spokeSpace=None,
+                spokeAngle=None,
+                padLen=0,
+            ),
+            local_pad(pkg, i),
+        )
+    if pkg == "LQFP48":
+        trace(
+            d,
+            3,
+            [(-3.43, 2.80), (-2.80, 3.43), (3.43, 3.43), (3.43, -3.43), (-3.43, -3.43), (-3.43, 2.80)],
+            0.12,
+        )
+        # 再加一个位于本体之外的 1 脚圆点，装好芯片仍能辨认方向。
+        trace(d, 3, [(-4.85, 3.27), (-4.85, 3.31)], 0.36)
+        rectangle(d, 0, 0, 7, 7, 9)
+    elif pkg.startswith("HDR"):
+        n = len(p["pads"])
+        y = -3.3 if n == 4 else 0
+        rectangle(d, 0, 0, n * 2.54 - 0.12, 2.36, 9)
+        if n == 4:
+            # 弯排针翻到竖排后，塑壳在插针孔的右侧。
+            rectangle(d, 0, y, 10.05, 2.48)
+            for i in range(4):
+                x = 2.54 * (i - 1.5)
+                trace(d, 3, [(x, -1.16), (x, -2.03)])
+        else:
+            # 仅外侧连续标线，内侧需给斜放 MCU 及电容的焊盘让位。
+            pass
+    elif pkg == "USB4105":
+        rectangle(d, 3.675, 0, 7.35, 8.94, 9)
+        for s in (1, -1):
+            trace(d, 3, [(0.5, 4.47 * s), (1.38, 4.47 * s)])
+            trace(d, 3, [(3.77, 4.47 * s), (5.42, 4.47 * s)])
+    elif pkg == "SKRP":
+        rectangle(d, 0, 0, 4.2, 3.2, 9)
+        rectangle(d, 0, 0, 2.55, 2.48)
+        trace(d, 3, [(-0.30, 0), (0.30, 0)], 0.64)
+    elif pkg == "SOIC8-208":
+        rectangle(d, 0, 0, 5.28, 5.28, 9)
+        trace(
+            d, 3, [(-1.67, 1.78), (-1.37, 2.08), (1.66, 2.08), (1.66, -1.96), (-1.67, -1.96), (-1.67, 1.78)]
+        )
+        trace(d, 3, [(-1.21, 1.32), (-1.21, 1.46)], 0.32)
+    elif pkg.startswith("SOT23"):
+        rectangle(d, 0, 0, 2.95, 1.5, 9)
+        trace(d, 3, [(-1.45, 0.8), (-1.45, 0), (-0.65, 0)])
+        trace(d, 3, [(1.32, 0.66), (1.32, 0.15)])
+    elif pkg in ("LED0603", "D-SOD323"):
+        x = 0.16 if pkg == "LED0603" else 0.50
+        trace(d, 3, [(-x, -0.46), (-x, 0.46)], 0.16)
+        trace(d, 3, [(x, -0.36), (-x, 0), (x, 0.36)], 0.12)
+        rectangle(d, 0, 0, 1.6 if pkg == "LED0603" else 1.8, 0.8 if pkg == "LED0603" else 1.25, 9)
+    elif pkg == "X3225":
+        rectangle(d, 0, 0, 3.2, 2.5, 9)
+        trace(d, 3, [(-0.16, -0.57), (-0.16, 0.45)])
+        trace(d, 3, [(0.16, -0.57), (0.16, 0.45)])
+        trace(d, 3, [(-1.55, 0), (-0.65, 0)])
+    elif pkg == "X3215":
+        rectangle(d, 0, 0, 3.2, 1.5, 9)
+        rectangle(d, 0, 0, 0.85, 0.48)
+    elif pkg not in ("TP3-P2.54", "SJ-OPEN"):
+        size = (1.6, 0.8) if pkg == "C0603" else (1.0, 0.5)
+        rectangle(d, 0, 0, *size, 9)
+    return d
+
+
+def label(d, string, x, y, size, angle=0, bottom=False, stroke=0.12):
+    """PCB 字符高度为实际字高标称值，专业版底层制版已自动翻面，不再添加第二次镜像。"""
+    d.add(
+        "STRING",
+        dict(
+            partitionId="",
+            groupId="",
+            layerId=4 if bottom else 3,
+            text=string,
+            x=mil(x),
+            y=mil(y),
+            angle=angle,
+            fontSize=mil(size),
+            fontFamily="Arial",
+            strokeWidth=mil(stroke),
+            bold=False,
+            italic=False,
+            origin="CENTER_MIDDLE",
+            reverse=False,
+            expansion=0,
+            mirror=False,
+            locked=False,
+            zIndex=-1,
+        ),
+    )
+
+
+def compact_name(s):
+    return {"+5V": "5V", "+3V3": "3V3", "GND": "GND", "NRST": "RST"}.get(
+        s, s[1:] if s.startswith("P") else s
+    )
+
+
+def legend(doc, parts):
+    """每个侧针的丝印都直接取自身针网，不能另存一份自由文字表。"""
+    for y_line in (19.20, 1.58):
+        trace(doc, 3, [(0.28, y_line), (50.84, y_line)])
+    for key, y in (("P1", 20.02), ("P2", 0.76)):
+        for p in parts[key]["pads"]:
+            s = compact_name(p["net"])
+            for back in (False, True):
+                label(doc, s, p["x"], y, 0.78 if len(s) <= 2 else 0.73, bottom=back, stroke=0.115)
+    for p, s in zip(parts["P3"]["pads"], ("3V3", "DIO", "CLK", "GND"), strict=True):
+        label(doc, s, 51.56, p["y"], 0.73)
+        label(doc, s, 49.10, p["y"], 0.84, bottom=True)
+    for p, s in zip(parts["P4"]["pads"], ("B2", "D1", "D0"), strict=True):
+        label(doc, s, p["x"], p["y"] + 1.25, 0.7, bottom=True)
+    for s, x, y, h in [
+        ("RST", 15.35, 16.0, 0.81),
+        ("BOOT", 15.4, 4.92, 0.72),
+        ("KEY", 40.78, 10.50, 0.67),
+        ("B2", 37.80, 14.35, 0.67),
+        ("PWR", 37.45, 5.18, 0.65),
+        ("C8", 26.3, 10.98, 1.10),
+        ("PLUS", 26.3, 10.09, 0.57),
+    ]:
+        label(doc, s, x, y, h, 0)
+    for s, x, y, h in [
+        ("STM32F103C8T6", 14.10, 9.94, 0.91),
+        ("C8 PLUS  /  01", 14.10, 8.39, 0.72),
+        ("FLASH", parts["U3"]["x"], parts["U3"]["y"], 0.72),
+        ("SB1", 7.63, 15.95, 0.66),
+        ("P4", 25.72, 15.34, 0.68),
+        ("SWD", 49.1, 4.62, 0.68),
+    ]:
+        label(doc, s, x, y, h, bottom=True)
+
+
+def put_part(d, p):
+    """用与原理图一致的 Unique ID 绑定器件，并给每个有编号焊盘写 PAD_NET。"""
+    r = p["ref"]
+    cid = uid(d.key, r)
+    attrs = {
+        "Unique ID": uid("instance", r),
+        "Devices": "[]",
+        "Footprints": "[]",
+        "DeviceName": properties(p)["DeviceName"],
+    }
+    d.add(
+        "COMPONENT",
+        dict(
+            partitionId="",
+            groupId="",
+            layerId=p["layer"],
+            locked=False,
+            zIndex=-1,
+            x=mil(p["x"]),
+            y=mil(p["y"]),
+            angle=p["angle"],
+            attrs=attrs,
+            footprintPrimitives=True,
+            pinSwap=False,
+            pinSwapInfo={},
+        ),
+        cid,
+    )
+    # 同数值器件可能同时有已装和未装位，按实例覆盖 BOM，不能改共享库默认值。
+    fields = {"Device": ids(p)["Device"], "Footprint": ids(p)["Footprint"], "Designator": r}
+    if not p["fit"]:
+        fields["Add into BOM"] = "no"
+    for key, value in fields.items():
+        # 高密度核心板优先给用户能接触的接口留字，内部完整位号由装配图和属性保留。
+        assembly = key == "Designator"
+        d.add(
+            "ATTR",
+            dict(
+                partitionId="",
+                groupId="",
+                parentId=cid,
+                layerId=8 + p["layer"] if assembly else p["layer"] + 2,
+                x=mil(3.68 if r == "J1" else p["x"]) if assembly else None,
+                y=mil(p["y"]) if assembly else None,
+                key=key,
+                value=value,
+                keyVisible=False,
+                valueVisible=assembly,
+                fontFamily="default",
+                fontSize=mil(0.48),
+                strokeWidth=mil(0.09),
+                bold=False,
+                italic=False,
+                origin="CENTER_MIDDLE",
+                angle=0,
+                reverse=False,
+                expansion=0,
+                mirror=False,
+                locked=False,
+                zIndex=-1,
+            ),
+        )
+    for pad in p["pads"]:
+        if pad["npth"]:
+            continue
+        num = pad["pad"]
+        d.keyed(
+            "PAD_NET",
+            [cid, str(num), local_pad(p["package"], num)],
+            dict(partitionId="", padNet=pad["net"], padLen=0, attrsMap={}),
+        )
+
+
+def make_pcb(plan, identity, copper):
+    """装入本版匹配的走线与地铜框，真实实铜须在专业版重铺并回读。"""
+    d = Document(
+        "PCB",
+        identity["pcb"],
+        dict(title="Layout", parent="", source="", board=identity["board"], zIndex=None),
+    )
+    # 双面都有排针标注，初次打开时隐藏背面文字，避免顶视图重叠。导出仍保留底面丝印。
+    layers(d, show_bottom_silk=False)
+    for net in ("", *plan["board"]["nets"]):
+        add_net(d, net)
+    w, h = SIZE
+    cut = 0.4
+    corners = [
+        (0, cut),
+        (cut, 0),
+        (w - cut, 0),
+        (w, cut),
+        (w, h - cut),
+        (w - cut, h),
+        (cut, h),
+        (0, h - cut),
+        (0, cut),
+    ]
+    xy = [mil(v) for point in corners for v in point]
+    poly(d, 11, [*xy[:2], "L", *xy[2:]], True)
+    parts = {p["ref"]: p for p in plan["board"]["parts"]}
+    for p in parts.values():
+        put_part(d, p)
+    legend(d, parts)
+    for net, layer, width, xy in copper["tracks"]:
+        for (x1, y1), (x2, y2) in zip(xy, xy[1:]):
+            d.add(
+                "LINE",
+                dict(
+                    partitionId="",
+                    groupId=0,
+                    netName=net,
+                    layerId=layer,
+                    startX=mil(x1),
+                    startY=mil(y1),
+                    endX=mil(x2),
+                    endY=mil(y2),
+                    width=mil(width),
+                    locked=False,
+                    zIndex=-1,
+                ),
+            )
+    for net, x, y, drill, outer in copper["vias"]:
+        d.add(
+            "VIA",
+            dict(
+                partitionId="",
+                groupId=0,
+                netName=net,
+                ruleName="",
+                centerX=mil(x),
+                centerY=mil(y),
+                holeDiameter=mil(drill),
+                viaDiameter=mil(outer),
+                viaType="NORMAL",
+                topSolderExpansion=None,
+                bottomSolderExpansion=None,
+                locked=False,
+                unusedInnerLayers=[],
+                propagationDelay=0,
+            ),
+        )
+    pours = {}
+    for layer in (1, 2):
+        pours[layer] = d.add(
+            "POUR",
+            dict(
+                partitionId="",
+                groupId=0,
+                netName="GND",
+                layerId=layer,
+                width=0.2,
+                name="GND_" + str(layer),
+                order=1,
+                path=[["R", 0, mil(h), mil(w), mil(h), 0, 0]],
+                pourType={"pourType": "SOLID", "fineness": 8},
+                keepIsland=False,
+                locked=False,
+                zIndex=-1,
+            ),
+        )
+    # 这两面实铜由同一布线在专业版离线重铺得到，固定模板可在打开时直接显示。
+    # 图形使用原生 POURED 路径坐标系，不能按焊盘 mil 再换算一次。
+    for layer, regions in copper.get("filled", {}).items():
+        target = pours[int(layer)]
+        fills = [
+            dict(strokeWidth=0, fill=True, path=path, id=uid("copper", target, k))
+            for k, path in enumerate(regions)
+        ]
+        d.keyed("POURED", [target], {"pourFill": fills})
+    return d

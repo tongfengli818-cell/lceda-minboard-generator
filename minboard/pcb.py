@@ -9,7 +9,7 @@ def mil(mm):
     return round(mm / 0.0254, 6)
 
 
-def layers(doc):
+def layers(doc, *, show_bottom_silk=True):
     """注册需要的层，只有 TOP / BOTTOM 两个走线层。未指定制造叠层与阻抗。"""
     active = ["TOP", "BOTTOM", "TOP_SILK", "BOT_SILK", "TOP_SOLDER_MASK",
               "BOT_SOLDER_MASK", "TOP_PASTE_MASK", "BOT_PASTE_MASK",
@@ -20,7 +20,7 @@ def layers(doc):
         color = colors.get(num, "#a8b6c0")
         doc.keyed("LAYER", [num], {"layerId": num, "layerType": kind,
                   "layerName": kind.replace("_", " ").title(), "use": True,
-                  "show": num in (1, 2, 3, 4, 11, 12, 47), "locked": False,
+                  "show": num in (1, 2, 3, 11, 12, 47) or (num == 4 and show_bottom_silk), "locked": False,
                   "activeColor": color, "activateTransparency": 1,
                   "inactiveColor": "#636b74", "inactiveTransparency": 1})
     doc.add("ACTIVE_LAYER", {"layerId": 1}, "ACTIVE_LAYER")

@@ -8,6 +8,19 @@
 
 以 STM32F103R8T6 换 STM32F103C8T6 为例，前者的 8 脚是 PC0，后者的 8 脚是 VSSA。照搬脚号会把信号接到模拟地。这个工具从功能和电气连接出发，逐脚核对目标封装，遇到不能保留的连接就指出原因。
 
+## 已布线样例 · C8 Plus
+
+用 Python 3.10 或更高版本在仓库根目录运行下面两条命令。结果写到新目录，保留旧工程。
+
+```powershell
+python -m minboard --profile c8-plus --chip STM32F103C8T6 --size 52.81x20.78 -o outputs/c8-plus
+python -m minboard.audit outputs/c8-plus
+```
+
+在专业版打开 `outputs/c8-plus/C8-Plus-STM32F103C8T6/C8-Plus-STM32F103C8T6.eprj3`。保留整个工程文件夹。在浏览器打开同级输出的 `index.html` 可按接口查找芯片脚号、复用和默认装配状态。
+
+固定模板基于市售双排针核心板的接口独立设计，含原理图、双面布线和实铜。两排针引出 32 路 IO，SWD 占 2 路，背面另补 3 路焊点。改尺寸、换封装或迁移参考图时，使用下面的 `core` 流程。当前只有这一套固定板经过完整布线复核。[查看实图、设计依据和专业版检查](docs/c8-plus.md)
+
 ## 首个可复现样例
 
 从一张 30 × 40 mm R8 参考板的原理图生成 25 × 40 mm C8 工程。保留供电、SWD 和串口引出，重新安排 3 对数字电源的去耦。生成结果含原理图、未布线的 PCB 预布局、逐脚对照和检查记录。
@@ -77,7 +90,7 @@ python -m minboard.audit outputs/c8
 - `pin-map.csv`、`parts.csv`、`nets.csv` 分别可查脚号迁移、器件位置和各网络全部端点。
 - `reference.json` 是本次使用的参考输入。可以编辑副本并用 `--reference` 重新生成。
 
-当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。可查看[故障注入案例](docs/checks.md)了解两类检查各自的作用。
+默认 core 模式输出电路连接方案和 PCB 预布局，尚未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。可查看[故障注入案例](docs/checks.md)了解两类检查各自的作用。
 
 ### 可选的原图预览
 

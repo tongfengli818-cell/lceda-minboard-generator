@@ -68,6 +68,8 @@ def write_plan(path: Path, reference: dict, plan: dict):
 
 def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器")
+    p.add_argument("--profile", choices=["core", "c8-plus"], default="core",
+                   help="core 为自定义迁移与预布局，c8-plus 为固定尺寸双排针布线模板")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
@@ -77,9 +79,46 @@ def parser():
     return p
 
 
+def generate_plus(args, target, size):
+    """固定板也走新目录、静态检查和可选 CLI 检查，保留 core 入口的行为。"""
+    from .pill.design import build, port_map
+    from .pill.native import export as export_plus
+    from .pill.template import require_profile, verified_copper
+    from .pill.guide import guide
+
+    require_profile(target, size, args.reference)
+    plan = build()
+    ports = port_map(plan)
+    copper = verified_copper(plan)
+    board = plan["board"]
+    with new_folder(args.out) as path:
+        write_json(path / "plan.json", plan)
+        write_csv(path / "pin-map.csv", ["GPIO", "LQFP48脚号", "引出位置", "端子号", "使用条件"],
+                  ([p["gpio"], p["mcu"], p["port"], p["number"], p["note"]] for p in ports))
+        write_csv(path / "parts.csv", ["位号", "型号或数值", "封装", "默认装配", "用途", "层", "X_mm", "Y_mm", "角度_deg"],
+                  ([p["ref"], p["value"], p["package"], "装配" if p["fit"] else "不装料", p["role"],
+                    "顶" if p["layer"] == 1 else "底", p["x"], p["y"], p["angle"]] for p in board["parts"]))
+        write_csv(path / "nets.csv", ["网络", "全部端点"],
+                  ([name, " ".join(nodes)] for name, nodes in board["nets"].items()))
+        index = export_plus(path, plan, copper)
+        relative = index.relative_to(path).as_posix()
+        static = audit(path)
+        eda = validate(index, args.eda)
+        images = export_images(index, args.viewer_export)
+        write_json(path / "verification.json", {
+            "input": plan["profile"], "static": static, "format": eda,
+            "viewer_exported": bool(images), "native_checks": "not_run_by_generator",
+        })
+        guide(path, ports, relative, static, images)
+    return {**static, "stage": "routed_template", "routed": True, "target": target.name,
+            "size_mm": size, "output": str(args.out), "project": relative, "format_checked": eda["executed"]}
+
+
 def run(args):
     target = chip(args.chip)
     size = dimensions(args.size)
+    if getattr(args, "profile", "core") == "c8-plus":
+        return generate_plus(args, target, size)
     data, origin = reference(args.reference, target)
     plan = migrate(data, target)
     board = layout(plan, size)

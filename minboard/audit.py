@@ -271,6 +271,9 @@ def audit(folder: Path):
     """从保存的参考和目标重新编译，防止拿已损坏的 plan.json 当成正确答案。"""
     try:
         stored = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        if stored.get("profile") == "c8-plus":
+            from .pill.check import inspect_template
+            return inspect_template(folder, stored)
         target = chip(stored["target"])
         board = stored["board"]
         size = dimensions(f"{board['width_mm']}x{board['height_mm']}")
