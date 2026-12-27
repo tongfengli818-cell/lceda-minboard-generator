@@ -1,0 +1,81 @@
+// 由 python -m minboard.readback 在单独的无头离线副本中调用。
+// Python 只注入工程名称、内部 ID、器件数和是否已布线，不把用户文字当作代码执行。
+const expected = __MINBOARD_INPUT__;
+const editor = eda.dmt_EditorControl;
+// 无头进程已存活时，当前工程仍可能是启动页。等到名称匹配后才读板和图页。
+let project;
+for (let attempt = 0; attempt < 50; attempt++) {
+  project = await eda.dmt_Project.getCurrentProjectInfo();
+  if (project?.friendlyName === expected.name) break;
+  await new Promise(resolve => setTimeout(resolve, 300));
+}
+if (project?.friendlyName !== expected.name) throw Error("工程名称不一致");
+await eda.dmt_Project.waitForReady();
+
+async function openDocument(id) {
+  const tab = await editor.openDocument(id);
+  if (tab !== id + "@" + project.uuid) throw Error("文档与工程不符");
+  await editor.activateDocument(tab);
+  if (!await editor.waitForDocumentReady(tab, 15000)) throw Error("文档加载超时");
+  return (await eda.dmt_Board.getCurrentBoardInfo())?.uuid;
+}
+
+const boards = await eda.dmt_Board.getAllBoardsInfo();
+const fromSheet = await openDocument(expected.sheet);
+const ready = await eda.sch_Document.waitForAllDocsConsistent();
+if (!ready?.ok) throw Error("图页尚未同步");
+
+// 首次打开时库加载有时晚于图页。只轮询数量，不存储无关的器件扩展属性。
+let schematic;
+for (let attempt = 0; attempt < 20; attempt++) {
+  schematic = JSON.parse(await eda.sch_Netlist.getNetlist("JLCEDA")).components;
+  if (Object.keys(schematic || {}).length === expected.parts) break;
+  await new Promise(resolve => setTimeout(resolve, 300));
+}
+const schIssues = await eda.sch_Drc.check(true, false, true);
+const overlap = await eda.sch_Document.checkComponentOverlaps();
+const fromPcb = await openDocument(expected.pcb);
+const pcb = JSON.parse(await eda.pcb_Net.getNetlist("JLCEDA")).components;
+
+// 直接回读实际焊盘，避免原理图与 PCB 报告相同却漏查物理连接。
+const refs = (await eda.pcb_PrimitiveComponent.getAll()).map(c => ({
+  id: c.getState_PrimitiveId(), ref: c.getState_Designator()
+}));
+const pads = (await eda.pcb_PrimitivePad.getAll()).map(p => ({
+  id: p.getState_PrimitiveId(), number: p.getState_PadNumber(), net: p.getState_Net(),
+  x: p.getState_X(), y: p.getState_Y(), layer: p.getState_Layer()
+}));
+
+function collect(components) {
+  return Object.values(components).map(c => ({
+    ref: c.props.Designator, channel: c.props["Channel ID"],
+    name: c.props.Name, value: c.props.Value, fit: c.props["Add into BOM"],
+    device: c.props.Device, footprint: c.props.Footprint, unique: c.props["Unique ID"],
+    pins: Object.entries(c.pinInfoMap).map(([n, pin]) => [n, pin.net])
+  }));
+}
+
+async function measure() {
+  const drc = await eda.pcb_Drc.checkDetailed();
+  const rats = await eda.pcb_Document.getRatlines({limit: 500});
+  return {
+    state: drc.state, count: drc.totalCount,
+    violations: drc.violations.map(v => v.errorType), rats: rats.total
+  };
+}
+
+const before = await measure();
+let after = null;
+if (expected.routed) {
+  // 仅重铺临时工程，绝不保存、导入变更或修改用户文件。
+  await eda.pcb_PrimitivePour.rebuildAllCopperRegions();
+  after = await measure();
+}
+return {
+  fromSheet, fromPcb,
+  boards: boards.map(b => [b.uuid, b.schematic?.uuid, b.pcb?.uuid, b.schematic?.page?.map(p => p.uuid)]),
+  sch: collect(schematic), pcb: collect(pcb), refs, pads,
+  schIssues: schIssues.map(p => p.rule),
+  checked: overlap.checkedCount, overlaps: overlap.overlaps.length,
+  skipped: overlap.uncheckedComponents.length, before, after
+};

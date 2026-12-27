@@ -39,17 +39,23 @@ def checked_result(proc, name):
                    counts=counts, problems=problems[:5])
 
 
-def validate(index: Path, exe):
-    """按实际工程的两个文件逐项检查。保留提示，明确区别于 ERC、DRC 与客户端重开。"""
-    if not exe:
-        return {"executed": False, "files": []}
+def cli_version(exe):
+    """取实际安装的 CLI 版本，供文件检查及编辑器回读共用。"""
     version = invoke(exe, "--help")
     match = re.search(rb"(?:JLCEDA|EasyEDA) Pro ([0-9a-zA-Z.\-]+)", version.stdout)
     if version.returncode or not match:
         raise Conflict("EDA_VERSION", "未能确认嘉立创 EDA CLI 的版本。")
+    return match.group(1).decode("ascii")
+
+
+def validate(index: Path, exe):
+    """按实际工程的两个文件逐项检查。保留提示，明确区别于 ERC、DRC 与客户端重开。"""
+    if not exe:
+        return {"executed": False, "files": []}
+    version = cli_version(exe)
     reports = []
     for relative in ("sch/Main/MCU.esch2", "pcb/Layout.epcb2"):
         file = index.parent / relative
         response = invoke(exe, "format", "validate", "--file", str(file.resolve()))
         reports.append(checked_result(response, relative))
-    return {"executed": True, "version": match.group(1).decode("ascii"), "files": reports}
+    return {"executed": True, "version": version, "files": reports}
