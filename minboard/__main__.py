@@ -15,6 +15,8 @@ from .eprj import export
 from .importer import reference
 from .layout import dimensions, layout
 from .migrate import migrate
+from .report import report
+from .viewer import export_images
 
 
 @contextmanager
@@ -70,6 +72,7 @@ def parser():
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
     p.add_argument("--eda", help="本机 lceda-pro 可执行文件路径，指定后强制进行严格格式检查")
+    p.add_argument("--viewer-export", type=Path, help="可选，可信的 EasyEDA Viewer scripts/export.mjs 路径")
     p.add_argument("-o", "--out", type=Path, required=True, help="新输出目录，拒绝覆盖已有文件")
     return p
 
@@ -87,9 +90,11 @@ def run(args):
         relative = index.relative_to(path).as_posix()
         static = audit(path)
         eda = validate(index, args.eda)
-        write_json(path / "verification.json", {"input": origin, "static": static, "format": eda,
-                                                "client_reopened": False, "native_netlist": False,
-                                                "drc": False})
+        images = export_images(index, args.viewer_export)
+        checks = {"input": origin, "static": static, "format": eda, "viewer_exported": bool(images),
+                  "client_reopened": False, "native_netlist": False, "drc": False}
+        write_json(path / "verification.json", checks)
+        report(path, plan, checks, images)
     return {"ok": True, "stage": "placement", "routed": False,
             "source": plan["source"], "input": origin, "target": target.name, "size_mm": size,
             "parts": len(board["parts"]), "nets": len(board["nets"]),

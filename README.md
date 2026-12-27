@@ -60,6 +60,7 @@ python -m minboard.audit outputs/c8
 
 ### 核对输出
 
+- **先打开 `report.html`**。按管脚、脚号或网络筛选迁移表，再查网络端点和器件位置。报告无需联网，原始数据链接指向同目录文件。
 - 保留整个 `MinBoard-型号/` 文件夹，入口在其中同名的 `.eprj3`。同级 `sch/Main/MCU.esch2` 和 `pcb/Layout.epcb2` 分别包含原理图和 PCB，单独复制索引会丢失设计。
 - `verification.json` 记录真实执行的检查和提示。格式检查不能证明已通过编辑器重开、原生网表或 DRC 验收。
 - 工具在发布结果之前，从落盘文件检查图页、板子、嵌入符号、封装、物理焊盘和目标网络。可以在原始生成目录中运行 `python -m minboard.audit outputs/migrate` 重新核对。它仅理解本工具的文件结构，编辑器重新保存后的任意工程不在适用范围内。
@@ -69,6 +70,12 @@ python -m minboard.audit outputs/c8
 - `reference.json` 是本次使用的参考输入。可以编辑副本并用 `--reference` 重新生成。
 
 当前结果为电路连接方案和预布局，未布线。矩形包络检查仅用于粗筛碰撞，不能用于投板。请先看[参考电路与适用条件](docs/circuit.md)，再按[验收计划](docs/acceptance.md)复核。可查看[故障注入案例](docs/checks.md)了解两类检查各自的作用。
+
+### 可选的原图预览
+
+默认报告只含核对数据。若希望把工程实图一同嵌入报告，可按[官方 EasyEDA Viewer](https://github.com/easyeda/easyeda-viewer/tree/v0.7.17)说明准备本地 `scripts/export.mjs`、`dist/index.html`、Node.js、puppeteer-core 和 Chrome 或 Edge。把 `--viewer-export ../easyeda-viewer/scripts/export.mjs` 加到生成命令里。脚本会在本机执行，请仅指向已核对来源的版本。
+
+该选项让只读查看器打开本次工程副本，并把原理图、PCB 两张原始 PNG 写入核对单。若导出失败会报错，不会生成替代图。此步不代替专业版客户端重开或电气验收。
 
 参考 [ST STM32F103x8/xB 数据手册 DS5319，表 5](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=28)。
 
