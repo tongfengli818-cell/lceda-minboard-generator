@@ -9,7 +9,7 @@ from pathlib import Path
 from minboard.__main__ import parser, run
 from minboard.audit import audit, stream
 from minboard.chips import Conflict
-from minboard.pill.design import NAME, build, port_map
+from minboard.pill.design import MINI, NAME, PROJECT_NAMES, build, port_map
 from minboard.pill.native import export
 from minboard.pill.template import verified_copper
 
@@ -151,6 +151,65 @@ class PillTests(unittest.TestCase):
             path.write_text(changed, encoding="utf-8", newline="\n")
             with self.assertRaises(Conflict):
                 audit(self.dest)
+
+    def test_mini_retains_every_gpio_and_removes_unused_branches(self):
+        """精简支路必须从双端同时删除；针序、防倒灌和必要的上下拉不能随之丢失。"""
+        args = self.args()
+        args.profile = MINI
+        result = run(args)
+        self.assertEqual(result["profile"], MINI)
+        self.assertTrue(result["routed"])
+        self.assertEqual(
+            [result[k] for k in ("gpio", "parts", "fitted", "numbered_pads", "nc")], [37, 35, 34, 177, 2]
+        )
+        self.assertEqual(
+            [result[k] for k in ("power_flags", "ground_flags", "segments", "vias")], [41, 18, 345, 64]
+        )
+        plan = build(MINI)
+        nets = plan["board"]["nets"]
+        parts = {p["ref"]: p for p in plan["board"]["parts"]}
+        self.assertEqual(
+            {p["ref"] for p in build()["board"]["parts"]} - parts.keys(),
+            {"R1", "R2", "R4", "R10", "SW2", "D1", "SB1", "C13", "U3"},
+        )
+        self.assertEqual([p for p in parts if not parts[p]["fit"]], ["P4"])
+        self.assertFalse({"KEY", "LED_B"}.intersection(nets))
+        self.assertEqual(set(nets["VBUS"]), {"J1.2", "J1.11", "D4.2"})
+        self.assertIn("D4.1", nets["+5V"])
+        self.assertIn("U2.3", nets["+5V"])
+        self.assertEqual(set(nets["PB2"]), {"U1.20", "P4.1", "R6.1"})
+        self.assertIn("R6.2", nets["GND"])
+        for gpio in ("PA0", "PA4", "PA5", "PA6", "PA7"):
+            self.assertEqual(len(nets[gpio]), 2)
+
+        def physical(p):
+            return {(r["gpio"], r["mcu"], r["port"], r["number"]) for r in port_map(p)}
+
+        self.assertEqual(physical(plan), physical(build()))
+        index = (self.dest / "index.html").read_text(encoding="utf-8")
+        self.assertIn("C8 MINI", index)
+        self.assertFalse(any(token in index for token in ("@@", "KEY", "Flash", "SB1", "蓝灯")))
+        (pcb,) = (
+            data
+            for kind, data in stream(self.dest / PROJECT_NAMES[MINI] / "pcb/Layout.epcb2").values()
+            if kind == "PCB"
+        )
+        silk = {t["text"] for t in pcb["STRING"].values()}
+        self.assertIn("C8 MINI", silk)
+        self.assertFalse(silk.intersection({"FLASH", "SB1", "KEY", "PLUS"}))
+        self.assertEqual(audit(self.dest)["wire_net_labels"], "hidden")
+
+    def test_mini_cannot_borrow_plus_copper(self):
+        for plan, other in ((build(MINI), build()), (build(), build(MINI))):
+            with self.assertRaises(Conflict):
+                export(self.dest, plan, verified_copper(other))
+            self.assertFalse(self.dest.exists())
+        args = self.args()
+        args.profile = MINI
+        args.size = "52.81x19"
+        with self.assertRaises(Conflict):
+            run(args)
+        self.assertFalse(self.dest.exists())
 
     def test_reject_stale_copper(self):
         plan = build()

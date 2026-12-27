@@ -1,8 +1,8 @@
-"""C8 Plus 原生双面 PCB。所有形状先以毫米描述，落盘时统一转 mil。"""
+"""C8 Plus 和 Mini 原生双面 PCB。所有形状先以毫米描述，落盘时统一转 mil。"""
 
 from ..eprj import Document, ids, properties, uid
 from ..pcb import add_net, layers, local_pad, mil, poly
-from .design import SIZE
+from .design import MINI, SIZE
 
 
 def trace(doc, layer, points, width=0.13):
@@ -183,38 +183,42 @@ def compact_name(s):
     )
 
 
-def legend(doc, parts):
+def legend(doc, parts, *, mini=False):
     """每个侧针的丝印都直接取自身针网，不能另存一份自由文字表。"""
     for y_line in (19.20, 1.58):
         trace(doc, 3, [(0.28, y_line), (50.84, y_line)])
     for key, y in (("P1", 20.02), ("P2", 0.76)):
         for p in parts[key]["pads"]:
             s = compact_name(p["net"])
-            for back in (False, True):
-                label(doc, s, p["x"], y, 0.78 if len(s) <= 2 else 0.73, bottom=back, stroke=0.115)
+            for is_back in (False, True):
+                label(doc, s, p["x"], y, 0.78 if len(s) <= 2 else 0.73, bottom=is_back, stroke=0.115)
     for p, s in zip(parts["P3"]["pads"], ("3V3", "DIO", "CLK", "GND"), strict=True):
         label(doc, s, 51.56, p["y"], 0.73)
         label(doc, s, 49.10, p["y"], 0.84, bottom=True)
     for p, s in zip(parts["P4"]["pads"], ("B2", "D1", "D0"), strict=True):
         label(doc, s, p["x"], p["y"] + 1.25, 0.7, bottom=True)
-    for s, x, y, h in [
-        ("RST", 15.35, 16.0, 0.81),
-        ("BOOT", 15.4, 4.92, 0.72),
-        ("KEY", 40.78, 10.50, 0.67),
-        ("B2", 37.80, 14.35, 0.67),
-        ("PWR", 37.45, 5.18, 0.65),
-        ("C8", 26.3, 10.98, 1.10),
-        ("PLUS", 26.3, 10.09, 0.57),
-    ]:
-        label(doc, s, x, y, h, 0)
-    for s, x, y, h in [
-        ("STM32F103C8T6", 14.10, 9.94, 0.91),
-        ("C8 PLUS  /  01", 14.10, 8.39, 0.72),
-        ("FLASH", parts["U3"]["x"], parts["U3"]["y"], 0.72),
-        ("SB1", 7.63, 15.95, 0.66),
-        ("P4", 25.72, 15.34, 0.68),
-        ("SWD", 49.1, 4.62, 0.68),
-    ]:
+    # 精简版把板名放在原用户键附近。删掉的按键、焊桥和 Flash 不留下丝印。
+    top = [("RST", 15.35, 16.0, 0.81), ("BOOT", 15.4, 4.92, 0.72)]
+    back = [("STM32F103C8T6", 14.10, 9.94, 0.91)]
+    if mini:
+        top.append(("C8 MINI", 40.8, 8.52, 0.98))
+        back.append(("C8 MINI  /  01", 14.10, 8.39, 0.72))
+    else:
+        top.extend([("KEY", 40.78, 10.50, 0.67), ("B2", 37.80, 14.35, 0.67)])
+        back.extend(
+            [
+                ("C8 PLUS  /  01", 14.10, 8.39, 0.72),
+                ("FLASH", parts["U3"]["x"], parts["U3"]["y"], 0.72),
+                ("SB1", 7.63, 15.95, 0.66),
+            ]
+        )
+    top.append(("PWR", 37.45, 5.18, 0.65))
+    if not mini:
+        top.extend([("C8", 26.3, 10.98, 1.10), ("PLUS", 26.3, 10.09, 0.57)])
+    back.extend([("P4", 25.72, 15.34, 0.68), ("SWD", 49.1, 4.62, 0.68)])
+    for s, x, y, h in top:
+        label(doc, s, x, y, h)
+    for s, x, y, h in back:
         label(doc, s, x, y, h, bottom=True)
 
 
@@ -320,7 +324,7 @@ def make_pcb(plan, identity, copper):
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     for p in parts.values():
         put_part(d, p)
-    legend(d, parts)
+    legend(d, parts, mini=plan["profile"] == MINI)
     for net, layer, width, xy in copper["tracks"]:
         for (x1, y1), (x2, y2) in zip(xy, xy[1:]):
             d.add(

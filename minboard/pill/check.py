@@ -1,4 +1,4 @@
-"""只读核对刚生成的 C8 Plus 原生工程。改板后应以编辑器实际网表和检查结果为准。"""
+"""只读核对刚生成的 C8 固定板原生工程。改板后应以编辑器实际网表和检查结果为准。"""
 
 import json
 from collections import Counter
@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..audit import attrs, design, ensure, match, one, stream
-from .design import NAME, POWER, build, port_map
+from .design import MINI, POWER, PROJECT_NAMES, build, port_map
 from .native import export
 from .template import verified_copper
 
@@ -18,23 +18,32 @@ ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d
 
 def inspect_template(folder: Path, stored):
     """同时核查原生复合键和器件的真实脚号，避免把 NC、定位孔或网络标识算作 IO。"""
-    plan = build()
-    ensure(plan == stored, "C8 Plus 方案与内置模板不同。")
+    plan = build(stored["profile"])
+    mini = plan["profile"] == MINI
+    name = PROJECT_NAMES[plan["profile"]]
+    ensure(plan == stored, "C8 方案与内置模板不同。")
     copper = verified_copper(plan)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
-    directory = folder / NAME
-    index = directory / (NAME + ".eprj3")
+    directory = folder / name
+    index = directory / (name + ".eprj3")
     meta = json.loads(index.read_text(encoding="utf-8"))
     sch = stream(directory / "sch/Main/MCU.esch2")
     board = stream(directory / "pcb/Layout.epcb2")
     sheet = design(sch, one(meta["profile"]["sheets"], "原理图页"), "SCH_PAGE")
     pcb = design(board, one(meta["profile"]["pcbs"], "板图"), "PCB")
     sa, ba = attrs(sheet), attrs(pcb)
-    original = sha256((directory / "sch/Main/MCU.esch2").read_bytes()).hexdigest() == ORIGINAL_PLUS_SHEET
+    original = (
+        not mini
+        and sha256((directory / "sch/Main/MCU.esch2").read_bytes()).hexdigest() == ORIGINAL_PLUS_SHEET
+    )
     wire_labels = [
         a for a in sheet["ATTR"].values() if a["key"] == "NET" and a["parentId"] in sheet["WIRE"]
     ]
-    ensure(len(wire_labels) == len(sheet["WIRE"]), "每段导线须保留所属网络。")
+    ensure(
+        Counter(a["parentId"] for a in wire_labels) == Counter(sheet["WIRE"].keys()),
+        "每段导线须保留唯一的所属网络。",
+    )
+    ensure(not any(a["key"] == "_NETLABEL_" for a in sheet["ATTR"].values()), "模板不应额外绘制网络文字。")
     ensure(
         all(a["value"] in plan["board"]["nets"] for a in wire_labels),
         "出现未定义或空网名。",
@@ -49,7 +58,7 @@ def inspect_template(folder: Path, stored):
     ensure(parts.keys() == sids.keys() == bids.keys(), "双端位号不符。")
     flags = Counter(p["Global Net Name"] for p in sa.values() if "Global Net Name" in p)
     ensure(
-        set(flags) == POWER and flags.total() == 54 and flags["GND"] == 23,
+        set(flags) == POWER and (flags.total(), flags["GND"]) == ((41, 18) if mini else (54, 23)),
         "原生电源或 GND 标识缺失。",
     )
     ensure(
@@ -95,7 +104,7 @@ def inspect_template(folder: Path, stored):
             pads += 1
             connected += bool(pad["net"])
     ensure(
-        pads == len(pcb["PAD_NET"]) == 203 and connected == 201 and holes == 2,
+        pads == len(pcb["PAD_NET"]) == (177 if mini else 203) and connected == pads - 2 and holes == 2,
         "物理脚总数不符。",
     )
     ensure(

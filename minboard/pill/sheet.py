@@ -2,7 +2,7 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..schematic import attr, base, box, part_id, text, wire
-from .design import POWER
+from .design import MINI, POWER
 from .symbols import marker, pin_table
 
 
@@ -15,6 +15,7 @@ class Sheet:
             identity["sheet"],
             {"title": "MCU", "schematic": identity["sch"], "source": "", "zIndex": 1},
         )
+        self.mini = plan["profile"] == MINI
         self.parts = {p["ref"]: p for p in plan["board"]["parts"]}
         self.ends = {}
         self.used = set()
@@ -194,13 +195,19 @@ def usb(s):
             s.mark("GND", xx, y - 40)
         else:
             s.stub("J1", i, "Left" if x < 1100 else "Right", 20)
-    s.at("D4", 1360, 1015, align="horizontal")
-    s.at("SB1", 1360, 960, align="horizontal")
-    for t, n in ((-1, "VBUS"), (1, "+5V")):
-        xx = 1360 + 45 * t
-        s.path(n, (1360 + 20 * t, 960), (xx, 960), (xx, 1030))
-        s.path(n, (1360 + 20 * t, 1015), (xx, 1015))
-        s.mark(n, xx, 1030)
+    s.at("D4", 1400 if s.mini else 1360, 1015, align="horizontal")
+    if s.mini:
+        # 电流路径从左到右，稳压器的输入电容和 D4 共用一个 +5V 标识。
+        s.path("VBUS", (1315, 1030), (1315, 1015), s.ends["D4", 2])
+        s.mark("VBUS", 1315, 1030)
+        s.path("+5V", s.ends["D4", 1], (1480, 1015))
+    else:
+        s.at("SB1", 1360, 960, align="horizontal")
+        for t, n in ((-1, "VBUS"), (1, "+5V")):
+            xx = 1360 + 45 * t
+            s.path(n, (1360 + 20 * t, 960), (xx, 960), (xx, 1030))
+            s.path(n, (1360 + 20 * t, 1015), (xx, 1015))
+            s.mark(n, xx, 1030)
     s.at("U2", 1590, 1015)
     for cap, x, n, px in (("C11", 1480, "+5V", 1530), ("C12", 1700, "+3V3", 1650)):
         s.at(cap, x, 975, align="right")
@@ -208,10 +215,23 @@ def usb(s):
         s.path(n, (x, 1030), (x, 995))
         s.mark(n, x, 1030)
         s.path("GND", (x, 955), (x, 940))
-        s.mark("GND", x, 940)
+        if not s.mini:
+            s.mark("GND", x, 940)
     s.path("GND", (1590, 970), (1590, 940))
-    s.mark("GND", 1590, 940)
+    if s.mini:
+        s.path("GND", (1480, 940), (1700, 940))
+        s.path("GND", (1590, 940), (1590, 930))
+        s.mark("GND", 1590, 930)
+    else:
+        s.mark("GND", 1590, 940)
     for r, x, n in (("R8", 1320, "CC1"), ("R9", 1410, "CC2"), ("R7", 1500, "PA12")):
+        if s.mini and r == "R7":
+            s.at(r, x, 870, angle=180, align="right")
+            s.path("+3V3", (x, 890), (x, 900))
+            s.mark("+3V3", x, 900)
+            s.path("PA12", (x, 850), (x, 835), (x - 15, 835))
+            s.mark("PA12", x - 15, 835)
+            continue
         s.at(r, x, 870, align="right")
         s.path(n, (x, 890), (x, 900), (x - 15, 900))
         s.mark(n, x - 15, 900)
@@ -221,13 +241,19 @@ def usb(s):
         else:
             s.path("GND", (x, 850), (x, 835))
             s.mark("GND", x, 835)
+    if s.mini:
+        text(s.doc, 1580, 873, "PA11  /  USB D−", 10)
+        text(s.doc, 1580, 846, "PA12  /  USB D+", 10)
+        return
     text(s.doc, 1580, 890, "SB1 默认开路，保留防倒灌。", 9)
     text(s.doc, 1580, 863, "PA11 为 D−，PA12 为 D+。", 9)
     text(s.doc, 1580, 836, "断开 USB 后再复用这两脚。", 9)
 
 
 def crystals(s):
-    s.area(915, 785, 1395, 600, "04    外部时钟   /   HSE 与 LSE")
+    # 留出地符号下方名称与模块边框之间的空隙。
+    divider = 590 if s.mini else 600
+    s.area(915, 785, 1395, divider, "04    外部时钟   /   HSE 与 LSE")
     for x, r, caps, nets in (
         (1035, "X1", ("C3", "C5"), ("PD0", "PD1")),
         (1275, "X2", ("C4", "C6"), ("PC14", "PC15")),
@@ -246,7 +272,7 @@ def crystals(s):
                 s.path("GND", (x + dx, 670), (x + dx, 630))
         s.path("GND", (x, 630), (x, 625))
         s.mark("GND", x, 625)
-    s.area(1405, 785, 1765, 600, "05    RTC 后备供电")
+    s.area(1405, 785, 1765, divider, "05    RTC 后备供电")
     s.at("D3", 1575, 685)
     for i in (1, 2):
         s.stub("D3", i, length=75 if i == 1 else 35)
@@ -257,7 +283,7 @@ def crystals(s):
     s.path("GND", (1680, 630), (1680, 625))
     s.mark("GND", 1680, 625)
     text(s.doc, 1420, 626, "VB 经双肖特基管隔离。", 9)
-    s.area(915, 590, 1765, 415, "06    数字去耦与模拟电源滤波")
+    s.area(915, divider - 10, 1765, 415, "06    数字去耦与模拟电源滤波")
     s.bank(["C7", "C8", "C9", "C15"], [970, 1060, 1150, 1240], 500, 1105)
     s.bank(["C10", "C14"], [1540, 1660], 500, 1600, net="VDDA")
     s.at("FB1", 1455, 530, align="horizontal")
@@ -278,19 +304,24 @@ def controls(s):
                 n, (x - 15, y + k * 25), (x - 15, y + k * 30), (x + 15, y + k * 30), (x + 15, y + k * 25)
             )
 
-    s.area(15, 405, 365, 205, "07    复位")
-    switch("SW1", 280, 285, "NRST", "GND")
-    s.at("R2", 125, 335, align="right")
-    s.at("C2", 125, 275, align="right")
-    s.path("+3V3", (125, 355), (125, 360))
-    s.mark("+3V3", 125, 360)
-    s.path("NRST", (95, 315), (265, 315))
-    s.mark("NRST", 95, 315)
-    s.path("NRST", (125, 315), (125, 295))
-    s.path("GND", (125, 255), (265, 255))
-    s.path("GND", (200, 255), (200, 240))
-    s.mark("GND", 200, 240)
-    s.area(375, 405, 730, 205, "08    BOOT0 与 BOOT1")
+    bottom = 195 if s.mini else 205
+    s.area(15, 405, 365, bottom, "07    复位")
+    # 去掉预留上拉后，C2 与复位键并联，整组向上居中。
+    y = 305 if s.mini else 285
+    switch("SW1", 280, y, "NRST", "GND")
+    if not s.mini:
+        s.at("R2", 125, 335, align="right")
+    s.at("C2", 125, y - 10, align="right")
+    if not s.mini:
+        s.path("+3V3", (125, 355), (125, 360))
+        s.mark("+3V3", 125, 360)
+    s.path("NRST", (95, y + 30), (265, y + 30))
+    s.mark("NRST", 95, y + 30)
+    s.path("NRST", (125, y + 30), (125, y + 10))
+    s.path("GND", (125, y - 30), (265, y - 30))
+    s.path("GND", (200, y - 30), (200, y - 45))
+    s.mark("GND", 200, y - 45)
+    s.area(375, 405, 730, bottom, "08    BOOT0 与 BOOT1")
     switch("SW3", 460, 305, "+3V3", "BOOT0")
     s.path("+3V3", (460, 335), (460, 350))
     s.mark("+3V3", 460, 350)
@@ -305,6 +336,16 @@ def controls(s):
     s.path("GND", (655, 265), (655, 230))
     s.mark("GND", 655, 230)
     text(s.doc, 393, 240, "按下拉高", 9)
+    if s.mini:
+        s.area(740, 405, 970, bottom, "09    电源指示")
+        s.at("R5", 835, 325, align="right")
+        s.at("D2", 835, 275, align="right")
+        s.path("+3V3", (835, 345), (835, 355))
+        s.mark("+3V3", 835, 355)
+        s.path("LED_P", (835, 305), (835, 295))
+        s.path("GND", (835, 255), (835, 240))
+        s.mark("GND", 835, 240)
+        return
     s.area(15, 195, 365, 15, "09    用户按键")
     switch("SW2", 120, 100, "+3V3", "KEY")
     s.path("+3V3", (120, 130), (120, 145))
@@ -327,6 +368,20 @@ def controls(s):
         s.path(n, (x, 100), (x, 90))
         s.path("GND", (x, 50), (x, 45))
         s.mark("GND", x, 45)
+
+
+def compact_ports(s):
+    """调试口与背面引出均是实际焊盘，不能因不计入 BOM 而删掉 P4。"""
+    s.area(980, 405, 1765, 195, "10    SWD 与背面焊点")
+    for r, x in (("P3", 1200), ("P4", 1530)):
+        s.at(r, x, 330)
+        for i in range(1, len(s.parts[r]["pads"]) + 1):
+            s.stub(r, i)
+    for label, y in (("SWDIO", 305), ("SWCLK", 280)):
+        text(s.doc, 1240, y, label, 9)
+    for label, y in (("BOOT1", 330), ("OSC_OUT", 305), ("OSC_IN", 280)):
+        text(s.doc, 1570, y, label, 9)
+    text(s.doc, 1415, 235, "PD0、PD1 与 X1 共用。", 9)
 
 
 def options(s):
@@ -363,8 +418,9 @@ def options(s):
 def make_sheet(plan, identity):
     """所有网络都由带针号的器件、原生端口和电气线段组成。"""
     s = Sheet(plan, identity)
-    box(s.doc, 0, 1160, 1780, 0, color="#30566C")
-    text(s.doc, 23, 1131, "C8 PLUS     /     STM32F103C8T6    最小系统板", 17, "#1C4058")
+    box(s.doc, 0, 1160, 1780, 180 if s.mini else 0, color="#30566C")
+    title = "C8 MINI" if s.mini else "C8 PLUS"
+    text(s.doc, 23, 1131, title + "     /     STM32F103C8T6    最小系统板", 17, "#1C4058")
     text(
         s.doc,
         1140,
@@ -376,5 +432,8 @@ def make_sheet(plan, identity):
     usb(s)
     crystals(s)
     controls(s)
-    options(s)
+    if s.mini:
+        compact_ports(s)
+    else:
+        options(s)
     return s.finish()

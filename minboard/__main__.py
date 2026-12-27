@@ -68,8 +68,8 @@ def write_plan(path: Path, reference: dict, plan: dict):
 
 def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器")
-    p.add_argument("--profile", choices=["core", "c8-plus"], default="core",
-                   help="core 为自定义迁移与预布局，c8-plus 为固定尺寸双排针布线模板")
+    p.add_argument("--profile", choices=["core", "c8-mini", "c8-plus"], default="core",
+                   help="core 自定义迁移与预布局，c8-mini 精简双排针板，c8-plus 带扩展的双排针板")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
@@ -79,15 +79,15 @@ def parser():
     return p
 
 
-def generate_plus(args, target, size):
+def generate_pill(args, target, size):
     """固定板也走新目录、静态检查和可选 CLI 检查，保留 core 入口的行为。"""
     from .pill.design import build, port_map
-    from .pill.native import export as export_plus
+    from .pill.native import export as export_pill
     from .pill.template import require_profile, verified_copper
     from .pill.guide import guide
 
-    require_profile(target, size, args.reference)
-    plan = build()
+    require_profile(target, size, args.reference, args.profile)
+    plan = build(args.profile)
     ports = port_map(plan)
     copper = verified_copper(plan)
     board = plan["board"]
@@ -100,7 +100,7 @@ def generate_plus(args, target, size):
                     "顶" if p["layer"] == 1 else "底", p["x"], p["y"], p["angle"]] for p in board["parts"]))
         write_csv(path / "nets.csv", ["网络", "全部端点"],
                   ([name, " ".join(nodes)] for name, nodes in board["nets"].items()))
-        index = export_plus(path, plan, copper)
+        index = export_pill(path, plan, copper)
         relative = index.relative_to(path).as_posix()
         static = audit(path)
         eda = validate(index, args.eda)
@@ -117,8 +117,8 @@ def generate_plus(args, target, size):
 def run(args):
     target = chip(args.chip)
     size = dimensions(args.size)
-    if getattr(args, "profile", "core") == "c8-plus":
-        return generate_plus(args, target, size)
+    if getattr(args, "profile", "core") in ("c8-mini", "c8-plus"):
+        return generate_pill(args, target, size)
     data, origin = reference(args.reference, target)
     plan = migrate(data, target)
     board = layout(plan, size)

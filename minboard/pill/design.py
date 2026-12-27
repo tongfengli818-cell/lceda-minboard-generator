@@ -13,6 +13,10 @@ from ..eprj import uid
 SIZE = 52.81, 20.78
 NAME = "C8-Plus-STM32F103C8T6"
 PROFILE = "c8-plus"
+MINI = "c8-mini"
+PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6"}
+# 精简版沿用原有位号和针序，去掉支路本身，不能只从 BOM 隐藏器件。
+MINI_OMIT = frozenset({"SB1", "U3", "C13", "R10", "R2", "SW2", "R4", "D1", "R1"})
 # 端子顺序来自 HDK/BluePillPlus_V11 Board Shape。两侧从 USB 端开始计数。
 P1 = "+5V GND +3V3 NRST PB11 PB10 PB1 PB0 PA7 PA6 PA5 PA4 PA3 PA2 PA1 PA0 PC15 PC14 PC13 VB".split()
 P2 = "PB12 PB13 PB14 PB15 PA8 PA9 PA10 PA11 PA12 PA15 PB3 PB4 PB5 PB6 PB7 PB8 PB9 +5V GND +3V3".split()
@@ -109,11 +113,16 @@ def outline(package):
     return [land(-spacing, 0, w, h), land(spacing, 0, w, h)]
 
 
-def build():
+def build(profile=PROFILE):
     """建立完整的元件针网，原理图与 PCB 使用同一份有序的物理脚表。"""
+    if profile not in PROJECT_NAMES:
+        raise Conflict("PROFILE_CONSTRAINT", "未知的核心板模板。")
+    mini = profile == MINI
     parts = []
 
     def add(ref, value, pkg, nets, x, y, angle, role, *, bottom=False, fit=True):
+        if mini and ref in MINI_OMIT:
+            return
         pins = nets.split() if isinstance(nets, str) else nets
         pads = []
         for i, p in enumerate(outline(pkg), 1):
@@ -216,7 +225,7 @@ def build():
     cap(12, "10u", "+3V3", 12.25, 15.72, 0, "0603")
     cap(13, "100n", "+3V3", 11.26, 15.44, 270, "0402", True, False)
     cap(14, "1u", "VDDA", 26.42, 11.74, 270, bottom=True)
-    cap(15, "4.7u", "+3V3", 22.80, 12.34, 180, "0603", True)
+    cap(15, "4.7u", "+3V3", 22.80, 13.12 if mini else 12.34, 180, "0603", True)
 
     def res(n, value, nets, x, y, angle=0, *, bottom=False, fit=True):
         add(
@@ -249,7 +258,11 @@ def build():
     res(3, "10k", "BOOT0 GND", 18.98, 7.32, 270)
     res(4, "330R", "PA0 KEY", 37.58, 7.08, 270)
     res(5, "5.1k", "+3V3 LED_P", 39.3, 5.18, 0)
-    res(6, "10k", "PB2 GND", 38.80, 13.63, 270)
+    if mini:
+        # 去掉 PB2 指示灯后，BOOT1 下拉直接靠近 MCU 的引出孔，避免保留通往旧灯位的支路。
+        res(6, "10k", "PB2 GND", 25.40, 13.40, 180, bottom=True)
+    else:
+        res(6, "10k", "PB2 GND", 38.80, 13.63, 270)
     res(7, "1.5k", "PA12 +3V3", 9.80, 8.75, 270)
     res(8, "5.1k", "CC1 GND", 8.46, 12.13, 90)
     res(9, "5.1k", "CC2 GND", 8.55, 7.65, 270)
@@ -261,13 +274,18 @@ def build():
             if pad["net"]:
                 nets[pad["net"]].append(f"{part['ref']}.{pad['pad']}")
     board = dict(width_mm=SIZE[0], height_mm=SIZE[1], parts=parts, nets=dict(sorted(nets.items())))
-    return dict(schema=2, profile=PROFILE, target=C8.name, package=C8.package, board=board)
+    return dict(schema=2, profile=profile, target=C8.name, package=C8.package, board=board)
 
 
 def port_map(plan):
     """双向核对 37 路，防止同名丝印、重复 IO 或漏脚冒充全引出。"""
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     pins = {p["net"]: p["pad"] for p in parts["U1"]["pads"]}
+    conditions = CONDITIONS.copy()
+    if plan["profile"] == MINI:
+        for signal in ("PA0", "PA4", "PA5", "PA6", "PA7"):
+            conditions.pop(signal)
+        conditions["PB2"] = "BOOT1 默认由 R6 下拉，复位采样时不得误拉高"
     pins_expected = {f"P{bank}{i}" for bank in "AB" for i in range(16)}
     pins_expected.update(("PC13", "PC14", "PC15", "PD0", "PD1"))
     ports = {}
@@ -285,7 +303,7 @@ def port_map(plan):
                     mcu=pins[net],
                     port=ref,
                     number=pad["pad"],
-                    note=CONDITIONS.get(net, "普通引出，查复用表"),
+                    note=conditions.get(net, "普通引出，查复用表"),
                 )
     if ports.keys() != pins_expected:
         raise Conflict("GPIO_MISSING", "必须覆盖 37 个 GPIO")

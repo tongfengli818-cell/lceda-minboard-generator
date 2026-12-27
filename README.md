@@ -8,9 +8,24 @@
 
 以 STM32F103R8T6 换 STM32F103C8T6 为例，前者的 8 脚是 PC0，后者的 8 脚是 VSSA。照搬脚号会把信号接到模拟地。这个工具从功能和电气连接出发，逐脚核对目标封装，遇到不能保留的连接就指出原因。
 
-## 已布线样例 · C8 Plus
+## 已布线样例 · C8 Mini 与 C8 Plus
 
-用 Python 3.10 或更高版本在仓库根目录运行下面两条命令。结果写到新目录，保留旧工程。
+两种板型均为 52.81 × 20.78 mm 的 STM32F103C8T6 双层板，保留相同的接口位置和 37 个 GPIO 物理接点。用 Python 3.10 或更高版本在仓库根目录生成到新目录。
+
+### C8 Mini 精简版
+
+保留 Type-C、供电及防倒灌、双晶振、复位、启动、电源灯、SWD 和 IO 引出。[查看 Mini 原理图、PCB 和复核记录](docs/c8-mini.md)
+
+```powershell
+python -m minboard --profile c8-mini --chip STM32F103C8T6 --size 52.81x20.78 -o outputs/c8-mini
+python -m minboard.audit outputs/c8-mini
+```
+
+专业版打开 `outputs/c8-mini/C8-Mini-STM32F103C8T6/C8-Mini-STM32F103C8T6.eprj3`，保留同目录下的 sch 和 pcb。打开 `outputs/c8-mini/index.html` 查看引脚复用表。
+
+### C8 Plus 扩展版
+
+需要用户键、蓝灯、焊桥和选装 SPI Flash 焊盘时可使用 Plus。
 
 ```powershell
 python -m minboard --profile c8-plus --chip STM32F103C8T6 --size 52.81x20.78 -o outputs/c8-plus
@@ -19,7 +34,7 @@ python -m minboard.audit outputs/c8-plus
 
 在专业版打开 `outputs/c8-plus/C8-Plus-STM32F103C8T6/C8-Plus-STM32F103C8T6.eprj3`。保留整个工程文件夹。在浏览器打开同级输出的 `index.html` 可按接口查找芯片脚号、复用和默认装配状态。
 
-固定模板基于市售双排针核心板的接口独立设计，含原理图、双面布线和实铜。两排针引出 32 路 IO，SWD 占 2 路，背面另补 3 路焊点。改尺寸、换封装或迁移参考图时，使用下面的 `core` 流程。当前只有这一套固定板经过完整布线复核。[查看实图、设计依据和专业版检查](docs/c8-plus.md)
+固定模板基于市售双排针核心板的接口独立设计，含原理图、双面布线和实铜。两排针引出 32 路 IO，SWD 占 2 路，背面另补 3 路焊点。改尺寸、换封装或迁移参考图时，使用下面的 `core` 流程。两套固定板型分别保存了对应的布线与地铜，不能缩放套用。[查看实图、设计依据和专业版检查](docs/c8-plus.md)
 
 ## 首个可复现样例
 
