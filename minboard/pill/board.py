@@ -2,7 +2,7 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..pcb import add_net, layers, local_pad, mil, poly
-from .design import CLASSIC, MINI, has_board_link
+from .design import AUTO, CLASSIC, MINI, has_board_link
 
 
 def trace(doc, layer, points, width=0.13):
@@ -89,7 +89,14 @@ def footprint(p, *, revision=1):
             ),
             local_pad(pkg, i),
         )
-    if pkg == "LQFP48":
+    if pkg == "LQFP64":
+        # LQFP64 本体为 10 mm 正方形。1 脚保留倒角和圆点，四边中段让开扇出。
+        for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
+            corner = [(-4.93, 4.3), (-4.3, 4.93)] if (x, y)==(-1, 1) else [(4.93*x, 4.93*y)]
+            trace(d, 3, [(4.93*x, 2.8*y), *corner, (2.8*x, 4.93*y)], .12)
+        trace(d, 3, [(-6.35, 4.27), (-6.35, 4.31)], .36)
+        rectangle(d, 0, 0, 10, 10, 9)
+    elif pkg == "LQFP48":
         if revision == 2:
             # 仅在四角画出等长定位线，保留 1 脚倒角。中段让开扇出孔，装配层保留完整本体。
             for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
@@ -311,6 +318,39 @@ def classic_legend(d, parts, *, revision):
     label(d, "C8  /  TYPE-C", 12.8, 11.33, 0.85, bottom=True)
 
 
+def auto_legend(doc, parts, width, height):
+    """针序标注取自焊盘。P1、P2 随排距移动，型号位于双晶体与指示灯之间。"""
+    mid = height/2
+    names = {"GND":"G", "+3V3":"3.3", "NRST":"R"}
+    for ref, sign in (("P1",1), ("P2",-1)):
+        part = parts[ref]
+        count = len(part["pads"])
+        x, y = part["x"], part["y"]
+        rectangle(doc, x, y, count*2.54, 2.48)
+        for i in range(1, count):
+            edge = x+(i-count/2)*2.54
+            trace(doc, 3, [(edge,y-1.24), (edge,y+1.24)], .12)
+        for pad in part["pads"]:
+            name = names.get(pad["net"], compact_name(pad["net"]))
+            for bottom in (False, True):
+                label(doc, name, pad["x"], y+sign*2.53, .84 if len(name)<3 else .74, bottom=bottom)
+    for pad, name in zip(parts["P3"]["pads"], ("3V3","SWDIO","SWCLK","GND"), strict=True):
+        label(doc, name, width-2.48, pad["y"], .84, bottom=True)
+    for pad in parts["P4"]["pads"]:
+        label(doc, compact_name(pad["net"]), pad["x"], pad["y"]+1.09, .68, bottom=True)
+    for i in (0, 1):
+        label(doc, f"BOOT{i}", 18.90, parts["JP1"]["pads"][i]["y"], .68)
+    for name, pin in (("0",5), ("1",1)):
+        label(doc, name, parts["JP1"]["pads"][pin-1]["x"], mid, .82)
+    mark = (parts["X2"]["x"]+parts["D1"]["x"])/2+.38
+    kind = parts["U1"]["value"]
+    for name,x,y,size in (("RESET",18.90, parts["SW1"]["y"],.78), ("STM32",mark,mid+1.2,1.05),
+                          (kind[5:],mark,mid-.08,.73), ("PWR",width-8.59,mid+5.42,.72),
+                          ("PC13",width-8.59,mid-5.42,.72)):
+        label(doc, name, x, y, size)
+    label(doc, kind[9:11]+"  /  CLASSIC", 13.50, mid, .72, bottom=True)
+
+
 def put_part(d, p, *, channel=None):
     """用与原理图一致的 Unique ID 绑定器件，并给每个有编号焊盘写 PAD_NET。"""
     r = p["ref"]
@@ -417,10 +457,17 @@ def make_pcb(plan, identity, copper, *, channels=None):
         raise ValueError("C8 R02 需要与原理图同一批生成的完整通道编号。")
     for p in parts.values():
         put_part(d, p, channel=channels[p["ref"]] if channels else None)
-    if plan["profile"] == CLASSIC:
+    if plan["profile"] == AUTO:
+        auto_legend(d, parts, w, h)
+    elif plan["profile"] == CLASSIC:
         classic_legend(d, parts, revision=plan.get("revision", 1))
     else:
         legend(d, parts, mini=plan["profile"] == MINI)
+    return add_copper(d, w, h, copper)
+
+
+def add_copper(d, w, h, copper):
+    """将毫米走线、过孔和双层地铜写入同一 PCB 文档。"""
     for net, layer, width, xy in copper["tracks"]:
         for (x1, y1), (x2, y2) in zip(xy, xy[1:]):
             d.add(

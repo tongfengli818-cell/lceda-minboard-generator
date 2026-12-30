@@ -1,5 +1,7 @@
 # 多封装芯片最小系统板生成器 · 目标验收表
 
+可调尺寸、双排针的 C8 / R8 工程请先看 [Classic R02 可调版及其原生验收](classic-auto.md)。[画板规则接口](board-rules.md)说明如何复现几何检查与原生复验。下面保留基础迁移流程在原版本上的实跑记录，表中预布局结论只针对当时的命令。
+
 代码版本 [1304c91](https://github.com/tongfengli818-cell/lceda-minboard-generator/commit/1304c914292212a7b0779a264f4a8087c698e9e2) · 2026-12-27 UTC · Windows · Python 3.12.14 · 嘉立创 EDA 专业版 4.1.140.8cc86230
 
 [安装和运行](../README.md) · [命令、退出码、原生文件 SHA-256 与回读数据](replay.json) · [输入约束](circuit.md) · [错误注入](checks.md)

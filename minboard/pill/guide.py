@@ -3,10 +3,11 @@
 from html import escape
 from pathlib import Path
 
-from .design import CLASSIC, MINI, board_size, headers
+from ..chips import C8, chip
+from .design import AUTO, CLASSIC, MINI, board_size, headers
 
 
-def guide(folder: Path, ports, relative: str, stats: dict, images):
+def guide(folder: Path, ports, relative: str, stats: dict, images, *, plan=None):
     """引脚表只用通过双向核对的端子数据，板载功能和释放条件不能省略。"""
     # 保留原图，不把重新画的示意图用作工程实图。
     preview = []
@@ -17,8 +18,17 @@ def guide(folder: Path, ports, relative: str, stats: dict, images):
     port_names = {row["gpio"] for row in ports}
     rows = []
     profile = stats["profile"]
-    classic = profile == CLASSIC
-    for ref, nets in zip(("P1", "P2", "P3", "P4"), headers(profile), strict=True):
+    auto = profile == AUTO
+    classic = profile in (CLASSIC, AUTO)
+    if auto:
+        from .flex import connector_nets
+        cpu = chip(plan["target"])
+        table = connector_nets(cpu)
+    else:
+        cpu = C8
+        table = dict(zip(("P1", "P2", "P3", "P4"), headers(profile), strict=True))
+    count = len(table["P1"])
+    for ref, nets in table.items():
         cells = []
         # 来料编号以方盘为 1，显示顺序始终与顶视图一致。
         pins = list(enumerate(nets, 1))
@@ -60,11 +70,29 @@ def guide(folder: Path, ports, relative: str, stats: dict, images):
             "正常启动两只都靠 USB，短接 3–5 和 4–6。进入系统存储器时仅将 BOOT0 移向主控，短接 1–3，BOOT1 保持 4–6。"
             "重新上电或复位后采样。Type-C 数据线接 PA11、PA12，不能据此推定支持 USB 引导下载。"
         )
-    width, height = board_size(profile)
+    if auto:
+        width, height = plan["board"]["width_mm"], plan["board"]["height_mm"]
+        pitch = plan["board"]["row_pitch_mm"]
+        title = f"{cpu.name[9:11]} Classic Type-C 可调版"
+        ordering = f"SWD 一端为 1 脚，向 USB 方向编号，两排中心距为 {pitch:g} mm。"
+        source = "Classic R02，本板的具体针序以本页与板上标识为准"
+        state = '专业版初开和重铺后均为零飞线、DRC 零项，可查看<a href="verification.json">本次检查记录</a>。'
+    else:
+        width, height = board_size(profile)
+        state = "生成器只做模板核对与可选格式检查。"
     text = (
         Path(__file__)
         .with_name("guide.html")
         .read_text(encoding="utf-8")
+        .replace("@@CPU@@",cpu.name)
+        .replace("@@KIND@@","本板" if auto else "固定版本")
+        .replace("@@DATASHEET@@",cpu.name[:-2].lower())
+        .replace("@@STATE@@",state)
+        .replace("@@GPIO@@",str(len(ports)))
+        .replace("@@MAIN@@",str(sum(p["port"] in ("P1","P2") for p in ports)))
+        .replace("@@COUNT@@",str(count))
+        .replace("@@MINWIDTH@@",str(40+count*47.5))
+        .replace("@@MAXWIDTH@@",str(1220+max(0,count-20)*43))
         .replace("@@SIZE@@", f"{width:g} × {height:g}")
         .replace("@@SOURCE@@", source)
         .replace("@@BOOT@@", boot)

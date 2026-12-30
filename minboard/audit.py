@@ -199,7 +199,11 @@ def check_pcb(doc, items, expected, board):
     ensure(shape == "R" and x == a == b == 0 and y == height and outline["layerId"] == 11
            and match(width * 0.0254, board["width_mm"]) and match(height * 0.0254, board["height_mm"]),
            "板框尺寸、原点或所在层错误。")
-    ensure(not doc["LINE"] and not doc["VIA"] and not doc["POUR"], "预布局出现意外铜图元。")
+    if board["routed"]:
+        ensure(doc["LINE"] and doc["VIA"] and len(doc["POUR"]) == len(doc["POURED"]) == 2,
+               "布线或双面实铜缺失。")
+    else:
+        ensure(not any(doc[k] for k in ("LINE", "VIA", "POUR", "POURED")), "预布局出现意外铜图元。")
     layers = {v["layerId"] for v in doc["LAYER"].values() if v["use"] and
               v["layerType"] in ("TOP", "BOTTOM", "SIGNAL")}
     ensure(layers == {1, 2}, "铜层定义与双层预布局不符。")
@@ -305,7 +309,7 @@ def audit(folder: Path):
     """从保存的参考和目标重新编译，防止拿已损坏的 plan.json 当成正确答案。"""
     try:
         stored = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
-        if stored.get("profile") in ("c8-plus", "c8-mini", "c8-classic"):
+        if stored.get("profile") in ("c8-plus", "c8-mini", "c8-classic", "classic-auto"):
             from .pill.check import inspect_template
             return inspect_template(folder, stored)
         target = chip(stored["target"])
@@ -315,6 +319,20 @@ def audit(folder: Path):
         schema = stored["schema"]
         ensure(type(schema) is int and schema in (1, 3), "不支持的预布局工程格式。")
         plan.update(schema=schema, board=layout(plan, size))
+        if board.get("routed"):
+            from .routing import arrange, check_fill
+            from .eprj import identity
+            from .pcb import make_pcb
+            ensure(schema == 3, "自动布线要求当前工程格式。")
+            arrange(plan)
+            check_fill(stored["filled"])
+            plan["filled"] = stored["filled"]
+            # 从参考针网重新求路径。填充取生成时的快照，客户端另行独立重铺。
+            from .schematic import make_sheet
+            channels = make_sheet(plan, identity(plan)).channels
+            doc = make_pcb(plan, identity(plan), channels=channels)
+            pcb_file = folder / ("MinBoard-" + target.name) / "pcb/Layout.epcb2"
+            ensure(pcb_file.read_bytes().endswith("".join(doc.lines).encode()), "布线或铺铜与复算不符。")
         ensure(plan == stored, "保存的计划与参考输入复算不符。")
         name = "MinBoard-" + target.name
         return inspect(folder / name / (name + ".eprj3"), plan)

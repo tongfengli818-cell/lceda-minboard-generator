@@ -74,7 +74,13 @@ def report(path: Path, plan, checks, images):
              for p in board["parts"])
     nets = ((k, len(v), "　".join(v)) for k, v in board["nets"].items())
     origin = {"esch2": "原理图图页", "eprj3": "工程索引", "json": "参考针脚表", "template": "内置模板"}
+    routed = board["routed"] and checks["drc"]
     rendered = template.substitute(
+        routing_status="已布线　双面铺地" if routed else "预布局　未布线",
+        layout_title="布局" if routed else "预布局",
+        verification_note=("已核对原生网表，重开及重铺后均为零飞线、DRC 通过。尚未打样验证。" if routed
+                           else "尚未通过编辑器重开、原生网表和 DRC 验收，不能直接投板。"),
+        net_note="实铜、飞线及 DRC 结果见检查详情。" if routed else "布铜和走线尚未完成。",
         title=html(target), action="按模板起板" if same else "换封装",
         source=html(source), source_package=chip(source).package, package=plan["package"],
         origin=origin[checks["input"]], size=f'{board["width_mm"]:g} × {board["height_mm"]:g}',

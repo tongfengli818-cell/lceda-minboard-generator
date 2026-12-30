@@ -72,7 +72,7 @@ def footprint(part):
                 "padAngle": 0, "hole": hole, "defaultPad": shape, "specialPad": [],
                 "padOffsetX": 0, "padOffsetY": 0, "relativeAngle": 0, "plated": True,
                 "padType": "NORMAL", "topSolderExpansion": None, "bottomSolderExpansion": None,
-                "topPasteExpansion": None, "bottomPasteExpansion": None, "connectMode": None,
+                "topPasteExpansion": None, "bottomPasteExpansion": None, "connectMode": "DIRECT" if part.get("solid") else None,
                 "spokeSpace": None, "spokeWidth": None, "spokeAngle": None, "padLen": 0},
                 local_pad(package, n))
     # 仅画避开焊盘的定位图形。U1 左上角带倒角，排针以方盘标记 1 脚。
@@ -132,4 +132,8 @@ def make_pcb(plan, doc_ids, *, channels):
                 "fontSize": mil(mark.height), "fontFamily": "Arial", "strokeWidth": mil(0.11),
                 "bold": False, "italic": False, "origin": "CENTER_MIDDLE",
                 "reverse": False, "expansion": 0, "mirror": False, "locked": False, "zIndex": -1})
+    if board["routed"]:
+        from .pill.board import add_copper
+        from .routing import copper
+        add_copper(doc, board["width_mm"], board["height_mm"], copper(plan))
     return doc

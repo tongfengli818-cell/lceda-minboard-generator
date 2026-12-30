@@ -51,8 +51,10 @@ class Document:
 def ids(part):
     """同规格共享符号和封装，不同数值的电容使用各自的器件属性。"""
     package = part["package"]
-    return {"Symbol": uid("symbol", package), "Footprint": uid("footprint", package),
-            "Device": uid("device", package, part["value"])}
+    # 实体封装相同也可能使用不同针距的原理图符号。独立编号防止导入旧项目时复用错版本。
+    symbol = [package, part["symbol_pitch"]] if "symbol_pitch" in part else package
+    return {"Symbol": uid("symbol", symbol), "Footprint": uid("footprint", package),
+            "Device": uid("device", symbol, part["value"])}
 
 
 def properties(part):

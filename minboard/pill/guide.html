@@ -1,35 +1,35 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@@TITLE@@ · 37 路 IO 速查</title>
+<title>@@TITLE@@ · @@GPIO@@ 路 IO 速查</title>
 <style>
 *{box-sizing:border-box}html{background:#eef3f1;color:#163735;font:16px/1.7 "Microsoft YaHei",sans-serif}
-body{margin:0 auto;max-width:1220px;padding:36px 28px}a{color:#016f65;font-weight:600;text-underline-offset:4px}
+body{margin:0 auto;max-width:@@MAXWIDTH@@px;padding:36px 28px}a{color:#016f65;font-weight:600;text-underline-offset:4px}
 header{border-top:5px solid #0c8276;padding:17px 0 12px}h1{font-size:clamp(25px,3.2vw,41px);line-height:1.25;letter-spacing:-.03em;margin:8px 0}
 h2{font-size:20px;margin:0 0 10px}p{margin:6px 0 12px}header b,small,code,td:first-child{font-family:Consolas,monospace}
 header b{letter-spacing:1.7px;color:#007268}code{overflow-wrap:anywhere}nav{display:flex;gap:10px 24px;flex-wrap:wrap;margin:14px 0}
 section{padding:22px 24px;background:white;border:1px solid #d7e4df;border-radius:11px;margin:15px 0}
-.ports{overflow-x:auto;padding:8px 0}.strip{display:grid;min-width:990px;grid-template-columns:40px repeat(20,1fr);gap:3px;align-items:center;margin-bottom:4px}
+.ports{overflow-x:auto;padding:8px 0}.strip{display:grid;min-width:@@MINWIDTH@@px;grid-template-columns:40px repeat(@@COUNT@@,1fr);gap:3px;align-items:center;margin-bottom:4px}
 .strip a{font:600 15px/1.5 Consolas,monospace;text-decoration:none;text-align:center;background:#e2f3ed;border-radius:4px;padding:5px 0}
 .strip a[href]:hover,.strip a[href]:focus{background:#086e62;color:white}.strip small{display:block;font-size:12px;opacity:.72}.strip .supply{background:#fff0d5;color:#735025}
 table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px 10px;border-bottom:1px solid #e3ece9}td:nth-child(-n+3){white-space:nowrap;font-family:Consolas,monospace;font-weight:600}
 tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;color:#fff}tr{scroll-margin-top:65px}
 .note{border-left:4px solid #d58b20;padding:0 14px;background:#fff8e9}footer{font-size:14px;color:#4e6864;margin:20px 0}li{margin:5px 0}
 @media(max-width:650px){body{padding:15px 9px}section{padding:15px 12px}td,th{font-size:13px;padding:7px 4px}}
-@media print{html{background:white}body{padding:0}section{padding:5px;border:0}.strip{min-width:0;grid-template-columns:25px repeat(20,1fr)}.strip a,.strip small{font-size:8px}tr{break-inside:avoid}thead{position:static}}
+@media print{html{background:white}body{padding:0}section{padding:5px;border:0}.strip{min-width:0;grid-template-columns:25px repeat(@@COUNT@@,1fr)}.strip a,.strip small{font-size:8px}tr{break-inside:avoid}thead{position:static}}
 </style>
 <header id="start">
-<b>@@MODEL@@　/　STM32F103C8T6</b>
-<h1>37 路 IO 引出与复用条件</h1>
+<b>@@MODEL@@　/　@@CPU@@</b>
+<h1>@@GPIO@@ 路 IO 引出与复用条件</h1>
 <p>@@SIZE@@ mm　·　双层　·　USB Type-C　·　SWD　·　8 MHz 与 32.768 kHz</p>
 <nav>@@PICTURES@@<a href="pin-map.csv">引脚表</a><a href="parts.csv">装配清单</a><a href="nets.csv">逐网端点</a><a href="#pins">查使用条件</a></nav>
 </header>
 <section>
 <h2>从元件面看，USB 朝左</h2>
-<p>两排各 20 针，间距 2.54 mm。P1 在上、P2 在下，@@ORDER@@P3 是右侧弯针，从下往上编号。P4 是背面焊点，表中按顶视投影从左到右排列。点绿色信号名可跳转。</p>
+<p>两排各 @@COUNT@@ 针，间距 2.54 mm。P1 在上、P2 在下，@@ORDER@@P3 是右侧弯针，从下往上编号。P4 是背面焊点，表中按顶视投影从左到右排列。点绿色信号名可跳转。</p>
 <div class="ports">@@HEADERS@@</div>
-<p>两排针引出 32 路，P3 含 PA13 和 PA14，P4 补出 PB2、PD1、PD0。翻到背面、保持上边不变时，P4 丝印从左到右读作 D0、D1、B2。</p>
-<p class="note">37 路指物理上均能接触。板载晶振、USB、调试口和启动电平会占用部分引脚。不能把它们同时当成独立 GPIO 使用。</p>
+<p>两排针引出 @@MAIN@@ 路，P3 含 PA13 和 PA14，P4 补出 PB2、PD1、PD0。翻到背面、保持上边不变时，P4 丝印从左到右读作 D0、D1、B2。</p>
+<p class="note">@@GPIO@@ 路指物理上均能接触。板载晶振、USB、调试口和启动电平会占用部分引脚。不能把它们同时当成独立 GPIO 使用。</p>
 </section>
 <section><h2>打开与使用</h2>
 <p>请保留完整文件夹，在嘉立创 EDA 专业版打开 <code>@@FILE@@</code>。原理图位于 Main / MCU，板图位于 Layout。初次查看正面时，背面丝印可在图层面板切换。</p>
@@ -43,6 +43,6 @@ tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;colo
 <section id="pins"><h2>按主控物理脚号查询</h2>
 <table><thead><tr><th>GPIO</th><th>脚号</th><th>端子</th><th>复用与限制</th></tr></thead><tbody>@@ROWS@@</tbody></table><p><a href="#start">回到接口表 ↑</a></p>
 </section>
-<footer>固定版本含 @@SEGMENTS@@ 段走线、@@VIAS@@ 个过孔和双面 GND 实铜。生成器只做模板核对与可选格式检查，改图后请重铺并在专业版重新检查。送板前还须复核具体订料封装、晶振负载、USB 叠层和实物配合。<br>
-接口参考 @@SOURCE@@，芯片请查 <a href="https://www.st.com/resource/en/datasheet/stm32f103c8.pdf">ST DS5319</a> 和 <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">RM0008</a>。本板独立绘制，包含额外 IO 焊点。</footer>
+<footer>@@KIND@@含 @@SEGMENTS@@ 段走线、@@VIAS@@ 个过孔和双面 GND 实铜。@@STATE@@改图后请重铺并在专业版重新检查。送板前还须复核具体订料封装、晶振负载、USB 叠层和实物配合。<br>
+接口参考 @@SOURCE@@，芯片请查 <a href="https://www.st.com/resource/en/datasheet/@@DATASHEET@@.pdf">ST DS5319</a> 和 <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">RM0008</a>。本板独立绘制，包含额外 IO 焊点。</footer>
 </html>

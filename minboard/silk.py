@@ -47,6 +47,16 @@ def candidates(obj):
     x, y, w, h = (obj[k] for k in ("x", "y", "w", "h"))
     ref = obj["ref"]
     height = 0.68 if ref[0] == "J" else 0.6
+    if obj.get("solid"):
+        # 布线版在成组的去耦旁留同向位号，避开相邻的地孔。
+        if ref in ("C3", "C5"):
+            yield Mark(ref, x-2.35, y+0.35, height)
+        if ref in ("C1", "C4", "C6", "C7"):
+            yield Mark(ref, x, y-h/2-1.55, height)
+        if ref in ("C8", "C9"):
+            yield Mark(ref, x-2.05, y, height, 90)
+        if ref == "R1":
+            yield Mark(ref, x, y+2.85, height)
     if ref.startswith("J"):
         if obj["angle"] == 270:
             yield Mark(ref, x, y + h / 2 + 0.9, height)

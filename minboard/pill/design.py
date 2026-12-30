@@ -15,6 +15,7 @@ NAME = "C8-Plus-STM32F103C8T6"
 PROFILE = "c8-plus"
 MINI = "c8-mini"
 CLASSIC = "c8-classic"
+AUTO = "classic-auto"
 CLASSIC_SIZE = 53.34, 22.86
 CLASSIC_R1_NAME = "C8-Classic-TypeC-STM32F103C8T6"
 PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6", CLASSIC: "C8-Classic-TypeC-R02-STM32F103C8T6"}
@@ -22,6 +23,9 @@ PROJECT_NAMES = {PROFILE: NAME, MINI: "C8-Mini-STM32F103C8T6", CLASSIC: "C8-Clas
 
 def project_name(plan):
     """旧交付件没有 revision 字段，审计旧件时沿用原项目名和完整文件。"""
+    if plan["profile"] == AUTO:
+        board = plan["board"]
+        return f'Classic-{plan["target"]}-{board["width_mm"]:g}x{board["height_mm"]:g}'
     if plan["profile"] == CLASSIC and "revision" not in plan:
         return CLASSIC_R1_NAME
     return PROJECT_NAMES[plan["profile"]]
@@ -95,8 +99,15 @@ def outline(package):
             for edge in range(4)
             for i in range(12)
         ]
+    if package == "LQFP64":
+        # DS5319 LQFP64 焊区，四排各 16 脚，0.5 mm 脚距，1 脚在左上。
+        return [
+            land(*rotate(-5.75, 3.75 - 0.5 * i, edge * 90), 1.2, 0.30, angle=edge * 90)
+            for edge in range(4)
+            for i in range(16)
+        ]
     if package.startswith("HDR"):
-        n = 20 if "20" in package else 4
+        n = int(package[3:].split("-")[0])
         return [
             land(round((i - (n - 1) / 2) * 2.54, 4), 0, 1.7, 1.7, 1, shape="RECT" if not i else "ELLIPSE")
             for i in range(n)
@@ -157,6 +168,40 @@ def outline(package):
     return [land(-spacing, 0, w, h), land(spacing, 0, w, h)]
 
 
+def placed_part(ref, value, pkg, nets, x, y, angle, role, *, bottom=False, fit=True):
+    """先按实际安装面镜像，再计算板级坐标。焊盘、孔和引脚编号不随板框缩放。"""
+    pins = nets.split() if isinstance(nets, str) else nets
+    pads = []
+    for i, p in enumerate(outline(pkg), 1):
+        # 底面元件按嘉立创从顶视图翻面，先映射局部坐标再按安装角旋转。
+        dx, dy = rotate(p["dx"], -p["dy"] if bottom else p["dy"], angle)
+        net = "" if p["npth"] else pins[i - 1]
+        pads.append(
+            dict(
+                p,
+                pad=i,
+                net=net if net != "-" else "",
+                x=round(x + dx, 7),
+                y=round(y + dy, 7),
+                a=(angle + p["local_angle"]) % 180,
+            )
+        )
+    if len(pins) != sum(not p["npth"] for p in pads):
+        raise Conflict("PAD_COUNT", f"{ref} 的物理脚数与封装不匹配")
+    return dict(
+            ref=ref,
+            value=value,
+            package=pkg,
+            x=x,
+            y=y,
+            angle=angle,
+            layer=2 if bottom else 1,
+            role=role,
+            fit=fit,
+            pads=pads,
+        )
+
+
 def build(profile=PROFILE, *, revision=None, schema=None):
     """建立完整的元件针网，原理图与 PCB 使用同一份有序的物理脚表。"""
     if profile not in PROJECT_NAMES:
@@ -177,38 +222,7 @@ def build(profile=PROFILE, *, revision=None, schema=None):
     def add(ref, value, pkg, nets, x, y, angle, role, *, bottom=False, fit=True):
         if mini and ref in MINI_OMIT:
             return
-        pins = nets.split() if isinstance(nets, str) else nets
-        pads = []
-        for i, p in enumerate(outline(pkg), 1):
-            # 底面元件按嘉立创从顶视图翻面，先映射局部坐标再按安装角旋转。
-            dx, dy = rotate(p["dx"], -p["dy"] if bottom else p["dy"], angle)
-            net = "" if p["npth"] else pins[i - 1]
-            pads.append(
-                dict(
-                    p,
-                    pad=i,
-                    net=net if net != "-" else "",
-                    x=round(x + dx, 7),
-                    y=round(y + dy, 7),
-                    a=(angle + p["local_angle"]) % 180,
-                )
-            )
-        if len(pins) != sum(not p["npth"] for p in pads):
-            raise Conflict("PAD_COUNT", f"{ref} 的物理脚数与封装不匹配")
-        parts.append(
-            dict(
-                ref=ref,
-                value=value,
-                package=pkg,
-                x=x,
-                y=y,
-                angle=angle,
-                layer=2 if bottom else 1,
-                role=role,
-                fit=fit,
-                pads=pads,
-            )
-        )
+        parts.append(placed_part(ref, value, pkg, nets, x, y, angle, role, bottom=bottom, fit=fit))
 
     if profile == CLASSIC:
         from .classic import populate
@@ -350,6 +364,9 @@ def assemble(profile, parts):
 
 def port_map(plan):
     """双向核对 37 路，防止同名丝印、重复 IO 或漏脚冒充全引出。"""
+    if plan["profile"] == AUTO:
+        from .flex import ports
+        return ports(plan)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     pins = {p["net"]: p["pad"] for p in parts["U1"]["pads"]}
     conditions = CONDITIONS.copy()

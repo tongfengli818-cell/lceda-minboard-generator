@@ -1,0 +1,16 @@
+{
+  "units": "mm",
+  "min_gap_mm": 0.154,
+  "via_pad_mm": 0.115,
+  "tracks": [
+    {"net":"PB1","layer":1,"width_mm":0.16,"points_mm":[[25.8,20],[25.95,20],[29.6,16.35],[29.6,16.25],[30.65,15.2]]},
+    {"net":"PB0","layer":1,"width_mm":0.16,"points_mm":[[28.35,20.0],[28.35,18.2],[31.0,15.55]]}
+  ],
+  "pads": [
+    {"net":"PB1","layer":3,"xy_mm":[25.8195,19.9855],"shape":"circle","size_mm":[1.7,1.7],"drill_mm":1},
+    {"net":"PB1","layer":1,"xy_mm":[30.6575195,15.1939271],"shape":"rect","size_mm":[1.2,0.3],"angle_deg":135}
+  ],
+  "vias": [
+    {"net":"PB2","xy_mm":[27.65,17.55],"drill_mm":0.3,"outer_mm":0.55}
+  ]
+}

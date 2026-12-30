@@ -3,6 +3,7 @@
 from ..eprj import Document, compact, ids, uid
 from ..schematic import attr, base, box, line, part_id
 from .design import C8
+from ..chips import R8
 
 
 # 每项为引脚外端点、朝器件的方向、标注。U1 按端口重组，不能把排列序号当物理针号。
@@ -32,8 +33,64 @@ def io_functions():
     }
 
 
+# 四边芯片从方框到真实电气端点为四格，导线从端点起另计。
+QUAD_PIN = 20
+
+
+def quad_pins(part):
+    """按 DS5319 顶视图从左上角 1 脚逆时针编号。单位为 10 mil，线端间隔两格。"""
+    cpu = R8 if part["package"] == "LQFP64" else C8
+    count = len(cpu.pins) // 4
+    pitch = part["symbol_pitch"]
+    span = (count - 1) * pitch // 2
+    outer = span + 50
+    positions = []
+    for index, name in enumerate(cpu.pins):
+        side, offset = divmod(index, count)
+        t = span - offset * pitch
+        # rotation 是从引脚电气端点朝向本体的方向。
+        point = ((-outer, t, 0), (-t, -outer, 90), (outer, -t, 180), (t, outer, 270))[side]
+        positions.append((*point, name))
+    return positions
+
+
+def quad_pin(doc, pid, number, where):
+    """四面同一排距。竖向针名随针脚旋转，引脚号留在本体以外，型号放在方框中间。"""
+    x, y, angle, name = where
+    pin = doc.add(
+        "PIN",
+        {**base(doc), "partId": pid, "display": True, "x": x, "y": y, "length": QUAD_PIN,
+         "rotation": angle, "color": None, "pinShape": "NONE"},
+        uid("pin", pid, number),
+    )
+    dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[angle]
+    turn = 90 if dy else 0
+    inside, outside = ("LEFT", "RIGHT") if dx + dy > 0 else ("RIGHT", "LEFT")
+    attr(doc, pin, "Pin Name", name, x + dx * (QUAD_PIN + 3), y + dy * (QUAD_PIN + 3), inside + "_MIDDLE", 7,
+         partId=pid, rotation=turn)
+    attr(doc, pin, "Pin Number", number, x + dx * (QUAD_PIN - 2) - bool(dy), y + dy * (QUAD_PIN - 2) + bool(dx),
+         outside + "_BOTTOM", 6, partId=pid, rotation=turn)
+    attr(doc, pin, "Pin Type", "Undefined", partId=pid)
+
+
 def pin_table(p):
     pkg = p["package"]
+    if pkg in ("LQFP48", "LQFP64") and p.get("symbol_pitch") == 10:
+        return quad_pins(p)
+    if pkg == "LQFP64":
+        # 显示顺序按端口分组，返回顺序始终严格跟随 chips.R8 的物理脚表。
+        group = {f"PA{i}": (-120, -i * 20, 0) for i in range(16)}
+        group.update({f"PC{i}": (-120, -340 - i * 20, 0) for i in range(13)})
+        group.update({f"PB{i}": (120, -i * 20, 180) for i in range(16)})
+        for key, y in zip(("PC13", "PC14", "PC15", "PD2"), (-340, -360, -380, -400), strict=True):
+            group[key] = (120, y, 180)
+        for key, y in zip(("OSC_IN", "OSC_OUT", "NRST", "BOOT0"), (-620, -640, -680, -715), strict=True):
+            group[key] = (-120, y, 0)
+        rails = ("VBAT", "VDDA", "VDD_1", "VDD_2", "VDD_3", "VDD_4", "VSSA", "VSS_1", "VSS_2", "VSS_3", "VSS_4")
+        for key, y in zip(rails, (-445, -480, -515, -530, -545, -560, -600, -615, -630, -645, -660), strict=True):
+            group[key] = (120, y, 180)
+        names = io_functions()
+        return [(*group[k], names.get(k, k)) for k in R8.pins]
     if pkg == "LQFP48":
         group = {f"PA{i}": (-120, -i * 20, 0) for i in range(16)}
         group.update({f"PB{i}": (120, -i * 20, 180) for i in range(16)})
@@ -52,7 +109,7 @@ def pin_table(p):
         names = io_functions()
         return [(*group[k], names.get(k, k)) for k in C8.pins]
     if pkg.startswith("HDR") or pkg == "TP3-P2.54":
-        return [(-25, -25 * i, 0, str(i + 1)) for i in range(len(p["pads"]))]
+        return [(-25, -p.get("symbol_pitch",25) * i, 0, str(i + 1)) for i in range(len(p["pads"]))]
     if pkg == "USB4105":
         # 顶视口焊盘序，不把 Type-C 连接器内部成对的 VBUS/GND 触点重复拆盘。
         rows = [
@@ -83,9 +140,10 @@ def pin_table(p):
             (60, 0, 180, "OUT"),
         ]
     if pkg == "JP2X3":
+        pitch = p.get("symbol_pitch",25)
         return [
             (x, y, 0 if x < 0 else 180, str(i * 2 + j + 1))
-            for i, y in enumerate((25, 0, -25))
+            for i, y in enumerate((pitch, 0, -pitch))
             for j, x in enumerate((-30, 30))
         ]
     if pkg == "SOT23-LDO":
@@ -96,6 +154,8 @@ def pin_table(p):
         return [(-65, -i * 25, 0, name) for i, name in enumerate(("/CS", "DO", "/WP", "GND"))] + [
             (65, -75 + i * 25, 180, name) for i, name in enumerate(("DI", "CLK", "/HOLD", "VCC"))
         ]
+    if pkg == "SKRP" and p.get("symbol_pitch") == 10:
+        return [(-25, 5, 0, "1"), (-25, -5, 0, "2"), (25, 5, 180, "3"), (25, -5, 180, "4")]
     if pkg == "SKRP":
         return [(-15, 25, 270, "1"), (15, 25, 270, "2"), (-15, -25, 90, "3"), (15, -25, 90, "4")]
     if pkg in ("X3225", "X3225-YSX321SL", "X3215", "X3215-FC135"):
@@ -188,14 +248,24 @@ def symbol(p):
     def rect(*xy):
         box(d, *xy, partId=pid)
 
-    named = pkg in ("LQFP48", "USB4105", "SOIC8-208", "SOT23-LDO", "SOT23-5")
+    named = pkg in ("LQFP48", "LQFP64", "USB4105", "SOIC8-208", "SOT23-LDO", "SOT23-5")
+    pitch = p.get("symbol_pitch",25)
     head = pkg.startswith("HDR") or pkg == "TP3-P2.54"
-    if pkg == "LQFP48":
+    quad = pkg in ("LQFP48", "LQFP64") and pitch == 10
+    if quad:
+        half = -quad_pins(p)[0][0] - QUAD_PIN
+        rect(-half, half, half, -half)
+        # 1 脚标记放在本体内部，四条外边保持等长。
+        wire((-half + 4, half - 14), (-half + 14, half - 4))
+    elif pkg == "LQFP48":
         rect(-105, 15, 105, -530)
+    elif pkg == "LQFP64":
+        rect(-105, 15, 105, -730)
     elif head:
-        rect(-10, 12, 10, -25 * (len(p["pads"]) - 1) - 12)
+        margin = 6 if pitch==10 else 12
+        rect(-10, margin, 10, -pitch * (len(p["pads"]) - 1) - margin)
         for i in range(len(p["pads"])):
-            k = -25 * i
+            k = -pitch * i
             rect(-3, k + 3, 3, k - 3)
     elif pkg == "USB4105":
         rect(-70, 15, 70, -165)
@@ -210,10 +280,19 @@ def symbol(p):
             wire((3, y + 7), (3, y - 7))
             wire((3, y), (15, y), (15, 0), (30, 0))
     elif pkg == "JP2X3":
-        rect(-15, 36, 15, -36)
+        end = 16 if pitch==10 else 36
+        rect(-15, end, 15, -end)
         for x in (-7, 7):
-            for y in (-25, 0, 25):
+            for y in (-pitch, 0, pitch):
                 rect(x - 3, y + 3, x + 3, y - 3)
+    elif pkg == "SKRP" and pitch == 10:
+        for side in (-1, 1):
+            wire((side*15,-5),(side*15,5))
+            wire((side*15,0),(side*10,0))
+            rect(side*9-1,1,side*9+1,-1)
+        wire((-11,6),(11,6))
+        wire((0,6),(0,16))
+        wire((-5,16),(5,16))
     elif pkg == "SKRP":
         wire((-15, 15), (15, 15))
         wire((-15, -15), (15, -15))
@@ -254,6 +333,9 @@ def symbol(p):
     else:
         raise ValueError(pkg)
     for n, pos in enumerate(pin_table(p), 1):
+        if quad:
+            quad_pin(d, pid, n, pos)
+            continue
         draw_pin(
             d,
             pid,
@@ -317,9 +399,14 @@ def net_symbol(tag):
     )
 
 
-def marker(doc, tag, net, x, y):
+def marker(doc, tag, net, x, y, *, label_x=None, radial=None):
     """实例名与电源全局网络名一致。文字绕开锚点，使用常规读图方向。"""
     pid, key, dev = markers(tag)
+    rotation = 0
+    if radial is not None:
+        # 原生端口沿所在边朝外。只旋转符号，不旋转网络和物理引脚的关联。
+        direction, label_x, label_y, anchor = radial
+        rotation = (direction - {"Left": 180, "Right": 0, "Power": 90, "Ground": 270}[tag]) % 360
     cid = doc.add(
         "COMPONENT",
         {
@@ -327,7 +414,7 @@ def marker(doc, tag, net, x, y):
             "partId": pid,
             "x": x,
             "y": y,
-            "rotation": 0,
+            "rotation": rotation,
             "isMirror": False,
             "attrs": {"Devices": "[]", "Footprints": "[]"},
         },
@@ -340,7 +427,14 @@ def marker(doc, tag, net, x, y):
         "Power": (0, 7, "CENTER_BOTTOM"),
         "Ground": (0, -13, "CENTER_TOP"),
     }[tag]
-    attr(doc, cid, "Name", net, x + dx, y + dy, align, 8)
+    if radial is not None:
+        # 两排竖向网名都自下而上读。上排锚首字，下排锚末字。左右横排仍以首字对齐。
+        attr(doc, cid, "Name", net, label_x, label_y, anchor, 7, rotation=direction % 180)
+    elif label_x is not None:
+        # 密排端子采用原生左锚点，电源和地的文字也与同列信号同高，给相邻针留足间隙。
+        attr(doc, cid, "Name", net, label_x, y, "LEFT_MIDDLE", 7)
+    else:
+        attr(doc, cid, "Name", net, x + dx, y + dy, align, 8)
     if tag in ("Power", "Ground"):
         attr(doc, cid, "Global Net Name", net)
     return cid

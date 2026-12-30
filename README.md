@@ -8,18 +8,38 @@
 
 以 STM32F103R8T6 换 STM32F103C8T6 为例，前者的 8 脚是 PC0，后者的 8 脚是 VSSA。照搬脚号会把信号接到模拟地。这个工具从功能和电气连接出发，逐脚核对目标封装，遇到不能保留的连接就指出原因。
 
-[目标验收表与实跑步骤](docs/acceptance.md) · [原始命令与返回值](docs/replay.json) · [故障注入验证](docs/checks.md) · [C8 经典版正反面](docs/c8-classic.md)
+[可调 Classic 双排针板](docs/classic-auto.md) · [画板规则 CLI](docs/board-rules.md) · [目标验收表与实跑步骤](docs/acceptance.md) · [原始命令与返回值](docs/replay.json) · [故障注入验证](docs/checks.md) · [C8 经典版正反面](docs/c8-classic.md)
 
 | 想做什么 | 选择 | 能拿到什么 |
 |---|---|---|
+| **按 Classic R02 做可调尺寸的 C8 / R8** | `classic-auto` 或 `New-Classic.ps1` | 双排针、Type-C、双跳帽、双晶体、全 IO 接点。按尺寸计算布局布线、重铺双面地铜并在专业版回读 |
+| **让脚本或模型直接检查铜形和回流** | `python -m minboard rules list` 或 `Get-BoardRules.ps1` | 查询预接、回流带和输入格式，按违规坐标试算入盘修整，取回 JSON 补丁并复验 |
 | 调整尺寸、在 R8 与 C8 之间换封装 | `core`，默认 | 可编辑的原理图、PCB 预布局、逐脚迁移表、冲突说明。布线需另做 |
+| 默认尺寸核心板自动布线 | `core --route` | C8 25 × 40 mm 或 R8 30 × 40 mm，双面 GND 实铜、自动走线及原生回读记录 |
 | 直接打开双排针 C8 板 | `c8-classic`、`c8-mini`、`c8-plus` | 固定尺寸的原理图、双层走线与地铜、37 路 GPIO 引出表。改板后需重新检查 |
+
+## 可调 Classic · C8 与 R8
+
+在已安装嘉立创 EDA 专业版、`lceda-pro` 和 PowerShell 7.2+ 的 Windows 电脑上，进入含 `New-Classic.ps1` 的源码根目录。按[运行说明](docs/classic-auto.md)准备 Python 3.12 和 Shapely 2。只看已生成的工程时，可直接用专业版打开文件夹内的 `.eprj3`。
+
+```powershell
+pwsh -File .\New-Classic.ps1 C8
+pwsh -File .\New-Classic.ps1 R8
+pwsh -File .\New-Classic.ps1 C8 60x27.94 -Out outputs/C8-wide
+pwsh -File .\New-Classic.ps1 R8 80x35.56 -Out outputs/R8-wide
+```
+
+C8 默认 53.34 × 22.86 mm，37 路 GPIO 可接触。R8 默认 73.66 × 30.48 mm，51 路 GPIO 可接触。两排各 20 针或 28 针，PA13/PA14 走 SWD，PB2/PD1/PD0 另留背面焊点。部分引脚复用晶振、USB、调试和启动电平，使用前查看各自的 `index.html`。
+
+每次生成都要在离线临时副本核对 Classic R02 的生效规则，验证双端网表和物理焊盘。交付工程重开及再次重铺后均须零飞线、DRC 零项。失败不输出半成品。[支持范围和复查步骤](docs/classic-auto.md)
+
+## 固定尺寸模板和基础用法
 
 ![C8 Classic R02 原生 PCB，由 EasyEDA Viewer 读取本工具生成的工程导出](docs/images/c8-classic-pcb.png)
 
 *上图是 C8 Classic R02 的已布线模板。双层板 53.34 × 22.86 mm，使用 Type-C、双跳帽与两颗贴片晶体。尚未打样。*
 
-## 安装和首次运行
+### 运行固定 C8 模板
 
 需要 Python 3.10 或更高版本。下载本仓库的 ZIP 并解压，或用 Git 取得源代码。以下命令可在 Windows PowerShell 运行，若本机命令是 `py -3`，将 `python` 相应替换。
 
@@ -31,6 +51,23 @@ python -m minboard.audit outputs/first
 ```
 
 打开 `outputs/first/index.html` 查接口和复用条件。用嘉立创 EDA 专业版打开子目录内的 `.eprj3` 即可编辑。静态核对会返回 `ok: true`，37 个器件，185 个编号脚，51 个网络。需要验证实际连通时，按下文运行 `minboard.readback`。
+
+## 默认尺寸核心板自动布线
+
+在已启动嘉立创 EDA 专业版、`lceda-pro --help` 可用的环境中运行。可通过 `--eda` 指定 CLI 路径。每次使用新输出目录。
+
+```powershell
+python -m minboard --route --chip STM32F103C8T6 --size 25x40 -o outputs/core-c8
+python -m minboard --route --chip STM32F103R8T6 --size 30x40 -o outputs/core-r8
+python -m minboard.readback outputs/core-c8
+python -m minboard.readback outputs/core-r8
+```
+
+只支持默认 3.3 V、HSI、SWD、PA9/PA10 UART 电路及上述两组尺寸。接受迁移后针网和接口顺序与默认值完全相同的参考输入。其他配置请省略 `--route` 生成预布局。
+
+程序按实际焊盘计算去耦和分支路径。长线走顶层，UART 用两组过孔短距离从底层越过上侧引脚。地焊盘采用直接连接，密脚 VSS/VSSA 另有就近接地短线。首个无头离线副本用于生成双面实铜，只取回铺铜轮廓。程序再用独立副本重开成品并重铺，核对网表、焊盘、飞线和 DRC。两次检查均须零飞线、零违规，失败时不发布输出目录。
+
+成功时返回 `routed_core`，结果见 `verification.json` 的 `readback`。保留整个文件夹工程，打开其中的 `.eprj3`。只做软件验证，改图后需重新检查。原有[验收记录](docs/acceptance.md)对应不带 `--route` 的旧版流程。
 
 ## 四个测试案例
 
@@ -140,7 +177,7 @@ python -m minboard.audit outputs/c8-plus
 
 在专业版打开 `outputs/c8-plus/C8-Plus-STM32F103C8T6/C8-Plus-STM32F103C8T6.eprj3`。保留整个工程文件夹。在浏览器打开同级输出的 `index.html` 可按接口查找芯片脚号、复用和默认装配状态。
 
-固定模板基于市售双排针核心板的接口独立设计，含原理图、双面布线和实铜。两排针引出 32 路 IO，SWD 占 2 路，背面另补 3 路焊点。改尺寸、换封装或迁移参考图时，使用下面的 `core` 流程。各固定板型分别保存了对应的布线与地铜，不能缩放套用。[查看实图、设计依据和专业版检查](docs/c8-plus.md)
+固定模板基于市售双排针核心板的接口独立设计，含原理图、双面布线和实铜。两排针引出 32 路 IO，SWD 占 2 路，背面另补 3 路焊点。需要改尺寸并保留 Classic 功能时使用 `classic-auto`，迁移自定义参考电路时使用 `core`。各固定板型分别保存了对应的布线与地铜，不能缩放套用。[查看实图、设计依据和专业版检查](docs/c8-plus.md)
 
 ## 核对默认模式的输出
 

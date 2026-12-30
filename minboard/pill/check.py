@@ -1,4 +1,4 @@
-"""只读核对刚生成的 C8 固定板原生工程。改板后应以编辑器实际网表和检查结果为准。"""
+"""只读核对刚生成的排针板原生工程。改板后应以编辑器实际网表和检查结果为准。"""
 
 import json
 from collections import Counter
@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from ..audit import attrs, design, ensure, match, one, stream
 from .design import (
+    AUTO,
     CLASSIC,
     MINI,
     POWER,
@@ -17,7 +18,7 @@ from .design import (
     port_map,
     project_name,
 )
-from .native import export
+from .native import export, write_project
 from .template import verified_copper
 
 # 仓库早期发出的 Plus 版使用默认导线文字颜色。只识别完整的原版文件，
@@ -25,19 +26,34 @@ from .template import verified_copper
 ORIGINAL_PLUS_SHEET = "2f5bdef422135d30cdf9b3dcc461ed921b953f19ab72d9ab160e6428d8f5f6b3"
 
 
-def inspect_template(folder: Path, stored):
+def inspect_template(folder: Path, stored, *, return_geometry=False):
     """同时核查原生复合键和器件的真实脚号，避免把 NC、定位孔或网络标识算作 IO。"""
-    plan = build(stored["profile"], revision=stored.get("revision", 1), schema=stored["schema"])
+    measurements = {}
+    if stored["profile"] == AUTO:
+        from ..chips import chip
+        from ..layout import dimensions
+        from .dynamic import restore
+        from .flex import build as arrange
+
+        b = stored["board"]
+        size = dimensions(f"{b['width_mm']}x{b['height_mm']}")
+        plan = arrange(chip(stored["target"]), size)
+        plan["routing"] = stored["routing"]
+        ensure(plan == stored, "器件、针序或布局与指定型号和板框不符。")
+        copper, measurements = restore(plan, plan["routing"])
+    else:
+        plan = build(stored["profile"], revision=stored.get("revision", 1), schema=stored["schema"])
+        ensure(plan == stored, "C8 方案与内置模板不同。")
+        copper = verified_copper(plan)
     profile = plan["profile"]
     # 统计与生成逻辑分离。空脚仅包括 SBU1/2，以及经典版 LDO 的第 4 脚。
     flags_expected, pads_expected, nc_expected = {
         MINI: ((41, 18), 177, 2),
         PROFILE: ((54, 23), 203, 2),
         CLASSIC: ((40, 17), 185, 3),
+        AUTO: ((50, 23), 219, 3) if plan.get("package") == "LQFP64" else ((45, 20), 185, 3),
     }[profile]
     name = project_name(plan)
-    ensure(plan == stored, "C8 方案与内置模板不同。")
-    copper = verified_copper(plan)
     parts = {p["ref"]: p for p in plan["board"]["parts"]}
     directory = folder / name
     index = directory / (name + ".eprj3")
@@ -139,7 +155,8 @@ def inspect_template(folder: Path, stored):
     # 单独比较图元数量无法发现移动点、删线后补线或改值。
     # 复算目录不写入待审计工程，客户端重新保存的工程也不冒充初始版本。
     with TemporaryDirectory(prefix="verify-c8-", dir=folder.parent) as tmp:
-        replica = export(Path(tmp), plan, copper)
+        serializer = write_project if profile == AUTO else export
+        replica = serializer(Path(tmp), plan, copper)
         ensure(meta == json.loads(replica.read_text(encoding="utf-8")), "工程索引已改变。")
         files = ["sch/Main/MCU.esch2", "pcb/Layout.epcb2"]
         if has_board_link(plan):
@@ -151,6 +168,9 @@ def inspect_template(folder: Path, stored):
                 (directory / file).read_bytes() == (replica.parent / file).read_bytes(),
                 f"{file} 已改变，请用编辑器复核当前版本。",
             )
+    if return_geometry:
+        # 只有全部流文件与复算件匹配后才共享几何，避免对另一份 plan.json 重复求解。
+        return plan, copper
     return dict(
         ok=True,
         profile=plan["profile"],
@@ -169,4 +189,5 @@ def inspect_template(folder: Path, stored):
         segments=len(pcb["LINE"]),
         vias=len(pcb["VIA"]),
         filled_layers=len(pcb["POURED"]),
+        **({"copper": measurements, "row_pitch_mm": plan["board"]["row_pitch_mm"]} if measurements else {}),
     )

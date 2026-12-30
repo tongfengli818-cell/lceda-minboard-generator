@@ -2,8 +2,15 @@
 
 from ..eprj import Document, ids, properties, uid
 from ..schematic import attr, base, box, part_id, text, wire
-from .design import CLASSIC, MINI, POWER, has_board_link
+from .design import AUTO, CLASSIC, MINI, POWER, has_board_link
 from .symbols import marker, pin_table
+
+
+def instance_id(sheet, ref):
+    """给可调版物理器件保留数字开头的混合 ID，避免字母加纯数字被识别为通道前缀。"""
+    # P2 的 a624874816763427 会在专业版被派生为 $1a3，C11 的 cfcda… 也有此现象。
+    # 固定前缀后仍有 14 个十六进制位区分实例，Document.add 继续严格检查重复。
+    return "1c" + uid(sheet, ref)[2:]
 
 
 class Sheet:
@@ -16,10 +23,13 @@ class Sheet:
             {"title": "MCU", "schematic": identity["sch"], "source": "", "zIndex": 1},
         )
         self.linked = has_board_link(plan)
+        self.plan = plan
         self.classic = plan["profile"] == CLASSIC
         self.mini = plan["profile"] in (MINI, CLASSIC)
         self.parts = {p["ref"]: p for p in plan["board"]["parts"]}
         self.ends = {}
+        self.label_columns = {}
+        self.radial = {}
         # 记住图页中物理器件实际的创建次序。网络标识另建，不占用器件通道编号。
         self.channels = {}
         self.links = []
@@ -33,7 +43,7 @@ class Sheet:
         """只允许明确的 0° / 180° 元件方向。元件旋转不改变物理脚号和文字朝向。"""
         p = self.parts[r]
         d = self.doc
-        cid = uid(d.key, r)
+        cid = instance_id(d.key, r) if self.plan["profile"] == AUTO else uid(d.key, r)
         settings = {
             "Symbols": "[]",
             "Footprints": "[]",
@@ -74,7 +84,11 @@ class Sheet:
         elif align == "left":
             loc = (x - 12, y + 6, x - 12, y - 6, "RIGHT_MIDDLE")
         elif align == "horizontal":
-            loc = (x, y + 15, x, y - 16, "CENTER_MIDDLE")
+            # 横接的两端器件把位号和数值分列贴在导线上方。旧输出回读时保留生成时的标注。
+            if self.plan["profile"] == AUTO and ("routing" not in self.plan or "revision" in self.plan["routing"]):
+                loc = (x - (20 if len(r) == 2 else 24), y + 13, x + 3, y + 13, "LEFT_MIDDLE")
+            else:
+                loc = (x, y + 15, x, y - 16, "CENTER_MIDDLE")
         else:
             loc = align
         a, b, c, f, g = loc
@@ -137,7 +151,8 @@ class Sheet:
 
         for tag, n, x, y in self.marks:
             add((x, y), n)
-            marker(self.doc, tag, n, x, y)
+            marker(self.doc, tag, n, x, y, label_x=self.label_columns.get((x, y)),
+                   radial=self.radial.get((x, y)))
         for (r, i), pt in self.ends.items():
             add(pt, self.parts[r]["pads"][i - 1]["net"])
         for n, a, b in self.links:
@@ -474,6 +489,18 @@ def options(s):
 def sheet_and_channels(plan, identity):
     """同一次构图产生图页和通道号，避免按 BOM 顺序推算导致 PCB 导入变更。"""
     s = Sheet(plan, identity)
+    if plan["profile"] == "classic-auto":
+        # 新尺寸模式使用同一电路；固定模板及历史字节输出继续走原分支。
+        if (type(plan["schema"]) is not int or plan["schema"] != 3
+                or type(plan.get("revision")) is not int or plan.get("revision") != 2):
+            raise ValueError("classic-auto 原理图需要 schema=3、revision=2")
+        if plan["package"] == "LQFP64":
+            from .r8_sheet import draw
+        elif plan["package"] == "LQFP48":
+            from .classic_sheet import draw
+        else:
+            raise ValueError("classic-auto 原理图仅支持 LQFP48 / LQFP64")
+        return draw(s), s.channels
     if s.classic and plan.get("revision") == 2:
         from .classic_sheet import draw
 

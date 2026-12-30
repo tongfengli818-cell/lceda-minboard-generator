@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "minboard.rules/v1 · probe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["units", "tracks", "min_gap_mm", "via_pad_mm"],
+  "properties": {
+    "units": {"const": "mm"},
+    "min_gap_mm": {"$ref": "#/$defs/positive"},
+    "via_pad_mm": {"$ref": "#/$defs/positive"},
+    "tracks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/track"}},
+    "pads": {"type": "array", "items": {"$ref": "#/$defs/pad"}},
+    "vias": {"type": "array", "items": {"$ref": "#/$defs/via"}},
+    "group": {"$ref": "#/$defs/group"},
+    "branch": {"$ref": "#/$defs/branch"},
+    "reference": {"$ref": "#/$defs/reference"}
+  },
+  "$defs": {
+    "net": {"type": "string", "minLength": 1, "pattern": "^\\S(?:.*\\S)?$"},
+    "layer": {"type": "integer", "enum": [1, 2]},
+    "index": {"type": "integer", "minimum": 0},
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "ring": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/xy"}},
+    "track": {
+      "type": "object", "additionalProperties": false,
+      "required": ["net", "layer", "width_mm", "points_mm"],
+      "properties": {
+        "net": {"$ref": "#/$defs/net"},
+        "layer": {"$ref": "#/$defs/layer"},
+        "width_mm": {"$ref": "#/$defs/positive"},
+        "points_mm": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/xy"}}
+      }
+    },
+    "pad": {
+      "type": "object", "additionalProperties": false,
+      "required": ["net", "layer", "shape", "xy_mm", "size_mm"],
+      "properties": {
+        "net": {"$ref": "#/$defs/net"},
+        "layer": {"type": "integer", "enum": [1, 2, 3]},
+        "shape": {"enum": ["rect", "circle"]},
+        "xy_mm": {"$ref": "#/$defs/xy"},
+        "size_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/positive"}},
+        "angle_deg": {"type": "number"},
+        "drill_mm": {"$ref": "#/$defs/positive"}
+      },
+      "if": {"properties": {"layer": {"const": 3}}},
+      "then": {"required": ["drill_mm"]},
+      "else": {"not": {"required": ["drill_mm"]}}
+    },
+    "via": {
+      "type": "object", "additionalProperties": false,
+      "required": ["net", "xy_mm", "drill_mm", "outer_mm"],
+      "properties": {
+        "net": {"$ref": "#/$defs/net"},
+        "xy_mm": {"$ref": "#/$defs/xy"},
+        "drill_mm": {"$ref": "#/$defs/positive"},
+        "outer_mm": {"$ref": "#/$defs/positive"}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nets", "layer"],
+      "properties": {
+        "layer": {"$ref": "#/$defs/layer"},
+        "nets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/net"}}
+      }
+    },
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trunk", "via", "outlet"],
+      "properties": {
+        "trunk": {"$ref": "#/$defs/index"},
+        "via": {"$ref": "#/$defs/index"},
+        "outlet": {"$ref": "#/$defs/index"}
+      }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["layer", "tracks", "regions"],
+      "properties": {
+        "layer": {"$ref": "#/$defs/layer"},
+        "tracks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/index"}},
+        "regions": {"type": "array", "items": {"$ref": "#/$defs/region"}}
+      }
+    },
+    "region": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outline_mm"],
+      "properties": {
+        "outline_mm": {"$ref": "#/$defs/ring"},
+        "holes_mm": {"type": "array", "items": {"$ref": "#/$defs/ring"}}
+      }
+    }
+  }
+}

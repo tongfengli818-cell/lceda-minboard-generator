@@ -23,6 +23,11 @@ def export(path, plan, copper):
     canonical = build(plan["profile"], revision=plan.get("revision", 1), schema=plan["schema"])
     if plan != canonical or copper != verified_copper(plan):
         raise Conflict("COPPER_MISMATCH", "板框或器件已改变，拒绝复用当前布线。")
+    return write_project(path, plan, copper)
+
+
+def write_project(path, plan, copper):
+    """共用原生序列化。工作副本仅用于求实铜，正式导出还要走静态复算及原生验收。"""
     who = identity(plan)
     name = project_name(plan)
     root = path / name

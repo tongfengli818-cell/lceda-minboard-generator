@@ -5,6 +5,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from .audit import audit, one
 from .chips import Conflict, chip
 from .eda_cli import cli_version
 from .eprj import compact, export, identity
-from .pill.design import CLASSIC, MINI, PROFILE, has_board_link, project_name
+from .pill.design import AUTO, CLASSIC, MINI, PROFILE, has_board_link, project_name
 
 
 def require(condition, message):
@@ -28,7 +29,9 @@ def require(condition, message):
 def prepare(source, scratch):
     """只取已识别的生成文件，重建比对后打开复本。不复制用户目录中的其他内容。"""
     data = json.loads((source / "plan.json").read_bytes())
-    routed = data.get("profile") in (CLASSIC, MINI, PROFILE)
+    routed = data.get("profile") in (AUTO, CLASSIC, MINI, PROFILE)
+    if data.get("profile") == AUTO:
+        chip(data["target"])  # 先限制在目标料号内，再由它构造临时目录名。
     name = project_name(data) if routed else "MinBoard-" + chip(data["target"]).name
     require(has_board_link(data) if routed else data["schema"] == 3, "旧格式缺少工程关联，请重新生成到新目录。")
     copy = scratch / "copy"
@@ -54,7 +57,9 @@ def prepare(source, scratch):
         for rel in design[1:]:
             require((recreated.parent / rel).read_bytes() == (index.parent / rel).read_bytes(),
                     f"{rel} 已变动，请先核对改图内容。")
-    expected = dict(identity(plan), name=name, parts=static["parts"], routed=routed)
+    expected = dict(identity(plan), name=name, parts=static["parts"], routed=routed or plan["board"]["routed"])
+    if plan.get("profile") == AUTO:
+        expected["captureRules"] = True
     return index, plan, expected
 
 
@@ -91,6 +96,33 @@ def inspect_copy(exe, index, expected):
     finally:
         closed = call(exe, "session", "close", "--session", sid)
         require(closed["sessionId"] == sid and closed["status"] == "closed", "未能确认本次会话已释放。")
+
+
+def rule_evidence(plan, result):
+    """核对 R02 实际生效的规则快照。包含开关、逐网分配、网络对和区域，绝不回写客户端。"""
+    baseline = json.loads(Path(__file__).with_name("pill").joinpath("r02_rules.json").read_bytes())
+    first = result.get("initialRules")
+
+    def canonical(data):
+        # 用 JSON 对比，避免 Python 把布尔开关和数值 0/1 视为同一个设置。
+        return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+    require(isinstance(first, dict) and canonical(first) == canonical(result.get("finalRules")),
+            "未取得完整生效规则，或重铺改变了规则。")
+    for key in ("configuration", "pairs", "regions"):
+        require(canonical(first.get(key)) == canonical(baseline[key]),
+                f"生效规则 {key} 与 Classic R02 不一致，停止验收。请核对客户端版本和规则。")
+    assignments = first.get("nets")
+    nets = set(plan["board"]["nets"])
+    require(isinstance(assignments, list) and len(assignments) == len(nets), "逐网规则数量与板上网络不符。")
+    for row in assignments:
+        name = row.get("name") if isinstance(row, dict) else None
+        require(isinstance(name, str) and name in nets and canonical(row) == canonical(dict(baseline["net"], name=name)),
+                f"网络 {name} 的规则丢失、重复或存在例外。")
+        nets.remove(name)
+    return dict(baseline=baseline["source"], unchanged_on_repour=True, default_nets=len(assignments),
+                net_pair_overrides=0, region_overrides=0,
+                configuration_sha256=hashlib.sha256(canonical(first["configuration"]).encode("utf-8")).hexdigest())
 
 
 def compare(plan, ids, result):
@@ -170,10 +202,17 @@ def compare(plan, ids, result):
         return dict(drc=stage["state"], issues=stage["count"],
                     types=dict(Counter(stage["violations"])), ratlines=stage["rats"])
 
-    return dict(ok=True, board_link=True, channels=len(parts), pins=len(pins), connected=linked,
-                nets=len(board["nets"]), max_delta_mm=round(max(errors), 6), schematic_issues=0,
-                stage="routed_template" if ids["routed"] else "placement",
-                pcb=summary(before), after_repour=summary(after) if after else None)
+    mode = "placement"
+    if ids["routed"]:
+        mode = "routed_core" if plan.get("filled") else "routed_template"
+    if plan.get("profile") == AUTO:
+        mode = "routed_classic"
+    checked = dict(ok=True, board_link=True, channels=len(parts), pins=len(pins), connected=linked,
+                   nets=len(board["nets"]), max_delta_mm=round(max(errors), 6), schematic_issues=0,
+                   stage=mode, pcb=summary(before), after_repour=summary(after) if after else None)
+    if ids.get("captureRules"):
+        checked["rules"] = rule_evidence(plan, result)
+    return checked
 
 
 def verify(folder, exe):

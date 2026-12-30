@@ -1,0 +1,18 @@
+{
+  "units": "mm",
+  "min_gap_mm": 0.18,
+  "via_pad_mm": 0.15,
+  "tracks": [
+    {"net":"CLK","layer":1,"width_mm":0.2,"points_mm":[[0,0],[4,0]]},
+    {"net":"CLK","layer":2,"width_mm":0.2,"points_mm":[[2,0],[2,-1.5]]},
+    {"net":"D0","layer":1,"width_mm":0.2,"points_mm":[[0,2],[4,2],[5,3]]},
+    {"net":"D1","layer":1,"width_mm":0.2,"points_mm":[[0,2.5],[3.8,2.5],[4.8,3.5]]}
+  ],
+  "pads":[{"net":"CLK","layer":1,"xy_mm":[0,0],"shape":"rect","size_mm":[1.2,0.6]}],
+  "vias":[{"net":"CLK","xy_mm":[2,0],"drill_mm":0.3,"outer_mm":0.55}],
+  "branch":{"trunk":0,"via":0,"outlet":1},
+  "group":{"nets":["D0","D1"],"layer":1},
+  "reference":{"tracks":[2,3],"layer":2,"regions":[
+    {"outline_mm":[[-0.5,1],[6,1],[6,4],[-0.5,4]],"holes_mm":[]}
+  ]}
+}

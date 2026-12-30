@@ -57,6 +57,9 @@ def pin_layout(part):
 
 
 def part_id(obj):
+    # 原理图子件与其变体符号共同标识，避免同封装而不同行距的引脚混用。
+    if "symbol_pitch" in obj:
+        return uid("part", obj["package"], obj["symbol_pitch"])
     return uid("part", obj["package"])
 
 

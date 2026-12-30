@@ -64,15 +64,36 @@ async function measure() {
   };
 }
 
+// 可调 Classic 额外留取生效配置及逐网、网络对和区域规则。只调用读取接口，不导入或设置规则。
+async function rules() {
+  if (!expected.captureRules) return null;
+  const api = eda.pcb_Drc;
+  const configuration = await api.getCurrentRuleConfiguration();
+  const nets = await api.getNetRules();
+  const pairs = await api.getNetByNetRules();
+  const regions = await api.getRegionRules();
+  if (!configuration?.config || !Array.isArray(nets) || !pairs || !Array.isArray(regions))
+    throw Error("无法取得当前规则及逐网设置");
+  return {configuration,nets,pairs,regions};
+}
+const initialRules = await rules();
 const before = await measure();
 let after = null;
 if (expected.routed) {
-  // 仅重铺临时工程，绝不保存、导入变更或修改用户文件。
+  // 仅操作临时副本。常规回读不保存，生成时单独留取原生铺铜结果。
   await eda.pcb_PrimitivePour.rebuildAllCopperRegions();
   after = await measure();
+  if (expected.buildCopper) {
+    if (after.state === "passed" && !after.count && !after.rats) {
+      after.saved = await eda.pcb_Document.save();
+    } else {
+      const drc = await eda.pcb_Drc.checkDetailed();
+      after.first = drc.violations[0]?.position;
+    }
+  }
 }
 return {
-  fromSheet, fromPcb,
+  fromSheet, fromPcb, initialRules, finalRules: await rules(),
   boards: boards.map(b => [b.uuid, b.schematic?.uuid, b.pcb?.uuid, b.schematic?.page?.map(p => p.uuid)]),
   sch: collect(schematic), pcb: collect(pcb), refs, pads,
   schIssues: schIssues.map(p => p.rule),

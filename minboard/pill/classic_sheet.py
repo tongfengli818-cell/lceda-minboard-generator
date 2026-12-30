@@ -15,8 +15,109 @@ def panel(s, col, top, bottom, title):
     s.area(left, top, right, bottom, title)
 
 
+def connector_panel(s,top):
+    """可调版按实际板端针号纵向列出两排排针。标签、物理脚号、复用说明各自成列。"""
+    from .symbols import io_functions
+    count=len(s.parts["P1"]["pads"])
+    panel(s,1,top,240,f"02    双排引出    /    2 × {count} · 2.54 mm")
+    mcu = {q["net"]: q["pad"] for q in s.parts["U1"]["pads"]}
+    names = {k:v.partition(" / ")[2] for k,v in io_functions().items()}
+    names.update({"PC13":"LED / TAMPER", "VB":"后备电源", "GND":"公共地",
+                  "+3V3":"稳压输出", "+5V":"5 V 电源", "NRST":"复位输入"})
+    x=535
+    for ref,start in (("P1",top-85), ("P2", top-85-(count*10+100))):
+        s.at(ref,x,start,align=(x-10,start+40,x-10,start+26,"LEFT_MIDDLE"))
+        text(s.doc,430,start+26,"网络",9)
+        text(s.doc,565,start+26,"芯片脚号",9)
+        text(s.doc,620,start+26,"板载或复用功能",9)
+        for pad in s.parts[ref]["pads"]:
+            i,net=pad["pad"],pad["net"]
+            px,py=s.ends[ref,i]
+            pair = count==20 and ref=="P1" and i>=19
+            # 地符号放在相邻线段以外。C8 的 P1.19、P1.20 仍使用 R02 的同一条地母线。
+            end=x-45
+            if net=="GND" and not pair:
+                end=x-(50 if i==count else 75)
+            s.path(net,(px,py),(end,py))
+            if pair and i==19:
+                continue
+            if pair:
+                s.path(net,(end,py+10),(end,py))
+            s.mark(net,end,py)
+            s.label_columns[end,py]=430
+            if net not in ("+3V3","+5V","GND","VB"):
+                text(s.doc,565,py,f"U1.{mcu[net]}",7)
+            if net in names:
+                text(s.doc,620,py,names[net],7)
+    text(s.doc,425,306,"正面朝上，USB 在左，P1 在上，P2 在下。",10)
+    text(s.doc,425,284,"两排均从 SWD 端的方盘开始编号。",10)
+    text(s.doc,425,262,"PA13、PA14 见 P3，PB2、PD1、PD0 见 P4。",10)
+
+
+def quad_panel(s, top):
+    """可调 Classic 使用四面实体脚序。各边与工程其它区域共用真实的网络标识。"""
+    from ..chips import C8, R8
+    from .symbols import QUAD_PIN, quad_pins
+
+    part = s.parts["U1"]
+    cpu = R8 if part["package"] == "LQFP64" else C8
+    panel(s, 0, top, 240, "01    主控    /    " + part["package"] + "    ·    顶视图")
+    cx, cy = 205, top - (335 if cpu == R8 else 280)
+    # 未寻路的临时工程与本次正式版使用同一方向。只在复算历史工程时还原旧标注。
+    legacy = "routing" in s.plan and s.plan["routing"].get("revision", 1) < 4
+    pins = quad_pins(part)
+    half = -pins[0][0] - QUAD_PIN
+    # 型号锚在矩形几何中心，位号单独放在左上角框外，留出顶部每条竖向引脚。
+    s.at("U1", cx, cy, align=(cx - half + 4, cy + half + 14, cx, cy, "CENTER_MIDDLE"))
+    for pad, (_, _, angle, _) in zip(part["pads"], pins, strict=True):
+        i, net = pad["pad"], pad["net"]
+        x, y = s.ends["U1", i]
+        direction = (angle + 180) % 360
+        dx, dy = {0:(1,0), 90:(0,1), 180:(-1,0), 270:(0,-1)}[direction]
+        # 地的第一条横杠宽于普通端口的尖端，错开 50 mil，避免擦到相邻网络的轮廓。
+        length = (130 if net == "GND" else 135) - max(abs(x-cx),abs(y-cy))
+        end = x + dx * length, y + dy * length
+        s.path(net, (x,y), end)
+        s.mark(net, *end, "Right")
+        # 水平外部网名同列起笔。竖向网名向上读，以靠近芯片的字边对齐，位置与文字长度无关。
+        anchor = "LEFT_MIDDLE"
+        if dx:
+            label = (cx + (160 if dx == 1 else -180), y)
+        elif legacy and dy < 0:
+            label = (x, cy - 185)
+        else:
+            label = (x, cy + 160 * dy)
+            if dy < 0:
+                anchor = "RIGHT_MIDDLE"
+        s.radial[end] = (direction, *label, anchor)
+
+    # 电气关联表取自同一封装的脚号，与板上方位或主控安装角度无关。
+    text(s.doc, 35, top-52, "1 脚在左上，沿左、下、右、上四边逆时针编号。", 10)
+    y = cy - (235 if cpu == R8 else 210)
+    step = 29 if cpu == R8 else 20
+    columns = (35, 110, 190, 260)
+    for x, title in zip(columns, ("供电组","电源脚","地脚","去耦电容"), strict=True):
+        text(s.doc, x, y, title, 10, "#1D4F69")
+    for rail, ground, caps in (
+        ("VDD_1", "VSS_1", "C7"), ("VDD_2", "VSS_2", "C8"), ("VDD_3", "VSS_3", "C9"),
+        ("VDD_4", "VSS_4", "C16"), ("VDDA", "VSSA", "C10  /  C14"), ("VBAT", None, "C1")
+    ):
+        if rail not in cpu.pins:
+            continue
+        y -= step
+        pair = (rail, str(cpu.pins.index(rail)+1), str(cpu.pins.index(ground)+1) if ground else "GND", caps)
+        for x, field in zip(columns, pair, strict=True):
+            text(s.doc, x, y, field, 10)
+    text(s.doc, 35, 284, "PA13、PA14 用于 SWD。", 10)
+    text(s.doc, 35, 262, "PA15、PB3、PB4 默认复用 JTAG。", 10)
+
+
 def main_io(s):
     """两组 GPIO、两列排针及 USB 口共用首脚基线，主控和排针各自等长引出。"""
+    if s.plan["profile"] == "classic-auto":
+        quad_panel(s, 940)
+        connector_panel(s, 940)
+        return
     panel(s, 0, 940, 240, "01    主控    /    LQFP48")
     s.at("U1", 205, 855)
     for p in s.parts["U1"]["pads"]:
@@ -145,7 +246,8 @@ def controls(s):
     """启动选择与复位。JP1 只画真实六脚，跳帽默认状态单独标明。"""
     panel(s, 0, 230, 15, "08    启动选择    /    BOOT0、BOOT1")
     s.at("JP1", 205, 120, align=(205, 194, 205, 181, "CENTER_MIDDLE"))
-    for y, rail, net in ((145, 165, "+3V3"), (95, 70, "GND")):
+    pitch = s.parts["JP1"].get("symbol_pitch",25)
+    for y, rail, net in ((120+pitch, 165, "+3V3"), (120-pitch, 70, "GND")):
         s.path(net, (175, y), (160, y), (160, rail), (250, rail), (250, y), (235, y))
     s.path("+3V3", (250, 165), (270, 165), (270, 175))
     s.mark("+3V3", 270, 175)
@@ -164,12 +266,20 @@ def controls(s):
 
     panel(s, 1, 230, 15, "09    复位    /    NRST")
     s.at("C2", 520, 120, align="right")
-    s.at("SW1", 600, 120, align=(625, 126, 625, 114, "LEFT_MIDDLE"))
-    for sign, net in ((1, "NRST"), (-1, "GND")):
-        rail = 120 + sign * 30
-        for x in (585, 615):
-            s.path(net, (x, 120 + sign * 25), (x, rail))
-        s.path(net, (520, 120 + sign * 20), (520, rail), (615, rail))
+    if s.plan["profile"] == "classic-auto":
+        # 两侧各两只同网端子都接到实际线端，按压杆从上方朝触点下压。
+        s.at("SW1", 590, 115, align=(575, 169, 575, 156, "LEFT_MIDDLE"))
+        for net, x, a, b, rail in (("NRST",555,1,2,150), ("GND",625,3,4,90)):
+            s.path(net, s.ends["SW1",a], (x,120), (x,110), s.ends["SW1",b])
+            s.path(net, (x,120 if a==1 else 110), (x,rail), (520,rail),
+                   (520,140 if a==1 else 100))
+    else:
+        s.at("SW1", 600, 120, align=(625, 126, 625, 114, "LEFT_MIDDLE"))
+        for sign, net in ((1, "NRST"), (-1, "GND")):
+            rail = 120 + sign * 30
+            for x in (585, 615):
+                s.path(net, (x, 120 + sign * 25), (x, rail))
+            s.path(net, (520, 120 + sign * 20), (520, rail), (615, rail))
     s.path("NRST", (495, 150), (520, 150))
     s.mark("NRST", 495, 150)
     s.path("GND", (560, 90), (560, 75))
@@ -195,11 +305,15 @@ def indicators_and_ports(s):
         ("P3", 1220, ("", "SWDIO", "SWCLK", "")),
         ("P4", 1400, ("BOOT1", "OSC_OUT", "OSC_IN")),
     ):
+        pitch=s.parts[ref].get("symbol_pitch",25)
         s.at(ref, x, 145)
         for i, name in enumerate(names, 1):
             s.stub(ref, i, length=20)
+            y=145-(i-1)*pitch
+            if pitch==10:
+                s.label_columns[x-45,y]=x-96
             if name:
-                text(s.doc, x + 20, 145 - (i - 1) * 25, name, 9)
+                text(s.doc, x + 20, y, name, 7 if pitch==10 else 9)
     text(s.doc, 1315, 45, "PD0、PD1 与 X1 共用。", 9)
 
 
@@ -211,7 +325,12 @@ def draw(s):
         s.doc,
         965,
         967,
-        "53.34 × 22.86 mm     ·     USB-C     ·     8 MHz  /  32.768 kHz     ·     37 GPIO      |      REV 02",
+        (
+            f"{s.plan['board']['width_mm']:g} × {s.plan['board']['height_mm']:g} mm"
+            "     ·     USB-C     ·     8 MHz  /  32.768 kHz     ·     37 GPIO      |      REV 02"
+            if s.plan["profile"] == "classic-auto"
+            else "53.34 × 22.86 mm     ·     USB-C     ·     8 MHz  /  32.768 kHz     ·     37 GPIO      |      REV 02"
+        ),
         12,
     )
     main_io(s)
