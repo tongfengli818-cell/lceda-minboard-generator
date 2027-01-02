@@ -1,0 +1,136 @@
+{
+  "input": "template",
+  "static": {
+    "ok": true,
+    "parts": 14,
+    "physical_pads": 79,
+    "net_assigned": 49,
+    "open": 30,
+    "nets": 11,
+    "index_links": true,
+    "hidden_designators": [
+      "C6"
+    ]
+  },
+  "format": {
+    "executed": true,
+    "version": "4.1.148.7025a4ca",
+    "files": [
+      {
+        "file": "sch/Main/MCU.esch2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.schematic=\"0d43fc8b88bf91b1\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      },
+      {
+        "file": "pcb/Layout.epcb2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.board=\"a40f4e126c961054\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      }
+    ]
+  },
+  "viewer_exported": true,
+  "client_reopened": true,
+  "native_netlist": true,
+  "drc": true,
+  "previous_attempts": [
+    {
+      "seed": 7,
+      "drc": 2,
+      "ratlines": 1,
+      "local_pads": [
+        "C1.2"
+      ],
+      "points_mil": [
+        {
+          "x": 701.7716540000001,
+          "y": 602.7559060000001
+        },
+        {
+          "x": 733.2677160000001,
+          "y": 663.7795270000001
+        }
+      ]
+    }
+  ],
+  "readback": {
+    "ok": true,
+    "board_link": true,
+    "channels": 14,
+    "pins": 79,
+    "connected": 49,
+    "nets": 11,
+    "max_delta_mm": 0.00149,
+    "schematic_issues": 0,
+    "stage": "routed_core",
+    "pcb": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "after_repour": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "rules": {
+      "baseline": "Classic R02 / 4.1.148.7025a4ca",
+      "unchanged_on_repour": true,
+      "default_nets": 11,
+      "net_pair_overrides": 0,
+      "region_overrides": 0,
+      "configuration_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7"
+    },
+    "client": "4.1.148.7025a4ca"
+  },
+  "routing_review": {
+    "file": "routing-review.json",
+    "selected": "ordered",
+    "total": {
+      "length_mm": 193.893,
+      "bottom_mm": 50.149,
+      "bends": 28,
+      "vias": 7,
+      "exposed_mm": 165.2756,
+      "covered_mm": 100.6679,
+      "support_pct": 60.9091,
+      "ground_vias": 13,
+      "main_ground_mm2": 1273.2452
+    }
+  },
+  "manufacturing": {
+    "file": "manufacturing-check.json",
+    "view": "inspection.html",
+    "gerber_sha256": "798005401e78660db281ce3c7a219fd4dfc80b62011e763cbccbc02bc8a54cf6",
+    "connectivity": {
+      "nets": 11,
+      "nc": 30,
+      "numbered_pads": 79,
+      "min_clearance_mm": 0.16569,
+      "shorts": 0,
+      "opens": 0,
+      "floating": 0
+    }
+  }
+}

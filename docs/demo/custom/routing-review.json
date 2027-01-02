@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "grid": true,
+  "selected": "ordered",
+  "groups": [
+    [
+      "SWDIO",
+      "SWCLK"
+    ],
+    [
+      "TX",
+      "RX",
+      "SCL",
+      "SDA"
+    ]
+  ],
+  "quality": {
+    "total": {
+      "length_mm": 193.893,
+      "bottom_mm": 50.149,
+      "bends": 28,
+      "vias": 7,
+      "exposed_mm": 165.2756,
+      "covered_mm": 100.6679,
+      "support_pct": 60.9091,
+      "ground_vias": 13,
+      "main_ground_mm2": 1273.2452
+    },
+    "net": {
+      "BOOT0": {
+        "length_mm": 1.9521,
+        "bottom_mm": 0.0,
+        "bends": 0,
+        "vias": 0,
+        "exposed_mm": 0.7283,
+        "covered_mm": 0.7283,
+        "support_pct": 100.0
+      },
+      "BOOT1": {
+        "length_mm": 1.9814,
+        "bottom_mm": 0.0,
+        "bends": 1,
+        "vias": 0,
+        "exposed_mm": 0.7318,
+        "covered_mm": 0.7318,
+        "support_pct": 100.0
+      },
+      "NRST": {
+        "length_mm": 6.5163,
+        "bottom_mm": 4.1556,
+        "bends": 1,
+        "vias": 2,
+        "exposed_mm": 4.1615,
+        "covered_mm": 0.0,
+        "support_pct": 0.0
+      },
+      "RX": {
+        "length_mm": 20.0681,
+        "bottom_mm": 5.0,
+        "bends": 2,
+        "vias": 2,
+        "exposed_mm": 17.4902,
+        "covered_mm": 10.3642,
+        "support_pct": 59.2573
+      },
+      "SCL": {
+        "length_mm": 16.0119,
+        "bottom_mm": 10.7083,
+        "bends": 3,
+        "vias": 1,
+        "exposed_mm": 14.0008,
+        "covered_mm": 3.0745,
+        "support_pct": 21.9592
+      },
+      "SDA": {
+        "length_mm": 17.5681,
+        "bottom_mm": 13.2205,
+        "bends": 2,
+        "vias": 1,
+        "exposed_mm": 15.5498,
+        "covered_mm": 2.634,
+        "support_pct": 16.9392
+      },
+      "SWCLK": {
+        "length_mm": 27.7083,
+        "bottom_mm": 0.0,
+        "bends": 3,
+        "vias": 0,
+        "exposed_mm": 26.6804,
+        "covered_mm": 22.5765,
+        "support_pct": 84.6181
+      },
+      "SWDIO": {
+        "length_mm": 23.561,
+        "bottom_mm": 0.0,
+        "bends": 5,
+        "vias": 0,
+        "exposed_mm": 22.1186,
+        "covered_mm": 20.1157,
+        "support_pct": 90.9447
+      },
+      "TX": {
+        "length_mm": 21.6516,
+        "bottom_mm": 17.0646,
+        "bends": 2,
+        "vias": 1,
+        "exposed_mm": 19.6066,
+        "covered_mm": 3.3505,
+        "support_pct": 17.0886
+      },
+      "VCC3V3": {
+        "length_mm": 56.8742,
+        "bottom_mm": 0.0,
+        "bends": 9,
+        "vias": 0,
+        "exposed_mm": 44.2076,
+        "covered_mm": 37.0925,
+        "support_pct": 83.9051
+      }
+    }
+  },
+  "baseline": {
+    "length_mm": 193.9759,
+    "bottom_mm": 52.7005,
+    "bends": 30,
+    "vias": 7,
+    "exposed_mm": 165.1596,
+    "covered_mm": 97.9037,
+    "support_pct": 59.2782,
+    "ground_vias": 12,
+    "main_ground_mm2": 1271.6715
+  },
+  "trials": [
+    {
+      "method": "ordered",
+      "paths_sha256": "28b141f58cb95850e981336cb13de9665005b9c5c02adf7585b09bdcc2731251",
+      "status": "qualified",
+      "estimate": {
+        "length_mm": 193.893,
+        "bottom_mm": 50.149,
+        "bends": 28,
+        "vias": 7,
+        "exposed_mm": 165.2756,
+        "covered_mm": 100.6709,
+        "support_pct": 60.9109,
+        "ground_vias": 13,
+        "main_ground_mm2": 1273.2554
+      },
+      "measured": {
+        "length_mm": 193.893,
+        "bottom_mm": 50.149,
+        "bends": 28,
+        "vias": 7,
+        "exposed_mm": 165.2756,
+        "covered_mm": 100.6679,
+        "support_pct": 60.9091,
+        "ground_vias": 13,
+        "main_ground_mm2": 1273.2452
+      },
+      "reason": []
+    },
+    {
+      "method": "shorten",
+      "paths_sha256": "00f27df4d318e5ba502ed98bfda466a30f7e33864aeacf41c6dddd0512b42c2f",
+      "status": "predicted",
+      "estimate": {
+        "length_mm": 193.9759,
+        "bottom_mm": 52.7005,
+        "bends": 28,
+        "vias": 7,
+        "exposed_mm": 165.3585,
+        "covered_mm": 98.3888,
+        "support_pct": 59.5003,
+        "ground_vias": 13,
+        "main_ground_mm2": 1271.6278
+      }
+    }
+  ],
+  "pcb_sha256": "30fee5abd3942dac4dd0471d3e276f0ee8d018f4c703922f0eee57f44dc4dc7b",
+  "baseline_net": {
+    "BOOT0": {
+      "length_mm": 1.9521,
+      "bottom_mm": 0.0,
+      "bends": 0,
+      "vias": 0,
+      "exposed_mm": 0.7283,
+      "covered_mm": 0.7283,
+      "support_pct": 100.0
+    },
+    "BOOT1": {
+      "length_mm": 1.9814,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 0.7318,
+      "covered_mm": 0.7318,
+      "support_pct": 100.0
+    },
+    "NRST": {
+      "length_mm": 6.5163,
+      "bottom_mm": 4.1556,
+      "bends": 1,
+      "vias": 2,
+      "exposed_mm": 4.1615,
+      "covered_mm": 0.0,
+      "support_pct": 0.0
+    },
+    "RX": {
+      "length_mm": 20.0681,
+      "bottom_mm": 5.05,
+      "bends": 3,
+      "vias": 2,
+      "exposed_mm": 17.4467,
+      "covered_mm": 9.6509,
+      "support_pct": 55.3162
+    },
+    "SCL": {
+      "length_mm": 16.0119,
+      "bottom_mm": 12.3426,
+      "bends": 3,
+      "vias": 1,
+      "exposed_mm": 13.9594,
+      "covered_mm": 1.6487,
+      "support_pct": 11.811
+    },
+    "SDA": {
+      "length_mm": 17.5681,
+      "bottom_mm": 13.2205,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.5084,
+      "covered_mm": 2.2717,
+      "support_pct": 14.6479
+    },
+    "SWCLK": {
+      "length_mm": 27.7083,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 26.6079,
+      "covered_mm": 22.9438,
+      "support_pct": 86.2293
+    },
+    "SWDIO": {
+      "length_mm": 23.561,
+      "bottom_mm": 0.0,
+      "bends": 5,
+      "vias": 0,
+      "exposed_mm": 22.1186,
+      "covered_mm": 20.1157,
+      "support_pct": 90.9447
+    },
+    "TX": {
+      "length_mm": 21.6516,
+      "bottom_mm": 17.9317,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 19.6066,
+      "covered_mm": 2.4833,
+      "support_pct": 12.6658
+    },
+    "VCC3V3": {
+      "length_mm": 56.9571,
+      "bottom_mm": 0.0,
+      "bends": 9,
+      "vias": 0,
+      "exposed_mm": 44.2905,
+      "covered_mm": 37.3295,
+      "support_pct": 84.2834
+    }
+  },
+  "seed": 7,
+  "baseline_sha256": "751cef056757c1a668e01c0796ff4c5de46996c4c77b63843a6bb997ec8b1c44",
+  "paths_sha256": "28b141f58cb95850e981336cb13de9665005b9c5c02adf7585b09bdcc2731251"
+}

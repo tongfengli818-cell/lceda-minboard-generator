@@ -1,100 +1,54 @@
-# 多封装芯片最小系统板生成器 · 目标验收表
+# MinBoard 1.0.0 目标验收表
 
-可调尺寸、双排针的 C8 / R8 工程请先看 [Classic R02 可调版及其原生验收](classic-auto.md)。[画板规则接口](board-rules.md)说明如何复现几何检查与原生复验。下面保留基础迁移流程在原版本上的实跑记录，表中预布局结论只针对当时的命令。
+#嘉立创EDA AI生态热身赛
 
-代码版本 [1304c91](https://github.com/tongfengli818-cell/lceda-minboard-generator/commit/1304c914292212a7b0779a264f4a8087c698e9e2) · 2026-12-27 UTC · Windows · Python 3.12.14 · 嘉立创 EDA 专业版 4.1.140.8cc86230
+[演示视频与双面样板](https://tongfengli818-cell.github.io/lceda-minboard-generator/) · [安装与使用](guide.md) · [测试脚本](../examples/acceptance.py) · [六例实际读数和文件摘要](cases-v1.json) · [布线改进与未采纳的方案](benchmark.md)
 
-[安装和运行](../README.md) · [命令、退出码、原生文件 SHA-256 与回读数据](replay.json) · [输入约束](circuit.md) · [错误注入](checks.md)
+## 交付范围
 
-## 目标和证据
+适用于 STM32F103C8T6（LQFP48）与 STM32F103R8T6（LQFP64）。在 Windows、Python 3.12.14、PowerShell 7.7、嘉立创 EDA 专业版 4.1.148.7025a4ca 下，使用从 [ffd3e04](https://github.com/tongfengli818-cell/lceda-minboard-generator/commit/ffd3e0477f7754699b83a0e10b0615aac523eb03) 解压的源码复跑，Shapely 2.2.0、NumPy 2.5.5。视频为本机操作实录剪辑，包含生成、迁移、异常与修正，略去部分计算等待。原理图和 PCB 图片由 EasyEDA Viewer 读取本次工程导出，翻面视图使用同批制造层、丝印和钻孔。
 
-| 工程目标 | 通过条件 | 本版实跑结果 | 对应案例 |
-|---|---|---|---|
-| 根据芯片和长宽起板 | 生成含板框、器件与针网的可编辑文件夹工程 | R8 为 30 × 40 mm，C8 为 25 × 40 mm。均完成原理图和 PCB 预布局，尚待布线 | 1、2 |
-| 从参考电路迁移到另一封装 | 按信号保留共用引脚，按电源脚数量安排去耦 | SWDIO 46 → 34，SWCLK 49 → 37，UART_TX 42 → 30，UART_RX 43 → 31。VSSA 12 → 8。去掉第四对数字电源与 C4 | 1 |
-| 判断何时不能复用 | 说明丢失功能或碰撞位置，不能输出错误工程 | PC0 缺失和 J1 / U1 冲突均返回 2，两个输出目录均未创建 | 3、4 |
-| 接入嘉立创 EDA CLI | 检查文件，在独立离线会话验证两端网表和实际焊盘 | 五套原理图和 PCB 共十个文档均为 0 错误、0 警告。五组原生数据见下表 | 1、5 |
-| 输出可检查的双排针板 | 37 路 GPIO 均有接点，固定板型初开和重铺后均无飞线、无 PCB DRC 违规 | Classic、Mini、Plus 均符合。引出脚的时钟、启动、调试等复用限制见各自 `index.html` | 5 |
-| 可复跑且不改参考设计 | 比对四个工程文件和检查前后输入，回归正常与异常分支 | 四种入口生成的 C8 工程文件相同，逆向回到 R8 与原始样例一致。检查前后生成目录内容一致，71 项自动化测试通过 | 2、6 |
+| 目标 | 通过条件 | 本次核验和证据 |
+|---|---|---|
+| 只选型号和尺寸即可生成 | 保持指定板框，原理图、封装与 PCB 在同一原生工程，网表及物理焊盘吻合 | C8 60 × 27.94 mm，[原生记录](demo/c8/verification.json)。R8 80 × 35.56 mm，[原生记录](demo/r8/verification.json) |
+| 允许调整关键接口 | 改供电针序和板边、SWD 针数与 GPIO 顺序后，原理图和实际焊盘都按配置更新 | J1.1 为 GND，J2 变四针。检查 [J3.4 与 U1.43 的 SDA](demo/custom/nets.csv) 和 [11 网制造检查](demo/custom/manufacturing-check.json) |
+| 参考图换封装 | 实际读取图页，核对完整目标脚表，给出逐脚变化和无法保留项，源工程不得被改写 | R8 → C8，PA13 从 46 到 34，PA14 从 49 到 37。[迁移表](demo/migration/pin-map.csv)及[图页来源与实读](demo/migration/verification.json) |
+| 外围变化可人工复核 | 按电源脚数调整去耦，改值应用前核对原值并保留原因 | 移除 C4。C5 从 4.7 µF 改为 10 µF 是示例，须人工复核。[变更表](demo/migration/peripheral-review.csv) |
+| 不把错接、碰撞当成成功 | 非零退出，说明冲突位置或具体脚号，不写结果目录 | 两个拒绝案例均返回 2。[错误对象](cases-v1.json) |
+| 布线、覆铜与 DRC | 初开及再次重铺后均 0 飞线、PCB DRC 0 项，原理图检查零项。生效规则保持不变 | 完整复跑 4 个成板案例通过。另有 [12 组可调板尺寸原生结果](benchmark.json)，其中 1 种板框与六例重合 |
+| 制造层能追溯到 PCB | 核对每份制造包和 PCB 指纹，实铜中无异网短路、断开或未连通的铜 | [C8](demo/c8/manufacturing-check.json) · [R8](demo/r8/manufacturing-check.json) · [迁移](demo/migration/manufacturing-check.json) · [接口定制](demo/custom/manufacturing-check.json) |
+| 人与 Agent 共用 | 工作台调用同一生成器，CLI 的结果为 UTF-8 JSON，提供错误码和独立审计入口 | OpenAI Codex 参与开发与调用验证。没有接入其他模型服务，运行工具无需在线推理 |
 
-## 复现步骤
+## 从空目录复跑
 
-按 [README](../README.md) 取得代码并在仓库根目录打开终端。生成和静态复核只需 Python 3.10 或更高版本，无须安装第三方 Python 包。执行完整流程还需启动嘉立创 EDA 专业版桌面客户端，确保 `lceda-pro --help` 可用。若只验证基础功能，可删去 `--eda lceda-pro` 并跳过所有 `minboard.readback`，此时没有客户端验证结论。请在新目录复现，工具不会覆盖已有输出。
-
-### 1．从实际原理图换封装
-
-```powershell
-python -m minboard --chip STM32F103R8T6 --size 30x40 --eda lceda-pro -o outputs/r8
-python -m minboard --reference outputs/r8/MinBoard-STM32F103R8T6/sch/Main/MCU.esch2 --chip STM32F103C8T6 --size 25x40 --eda lceda-pro -o outputs/c8
-python -m minboard.audit outputs/c8
-python -m minboard.readback outputs/r8
-python -m minboard.readback outputs/c8
-```
-
-打开 `outputs/c8/report.html`，搜索 `SW` 可看到两条调试线的新旧脚号。引脚表另存为 `pin-map.csv`。14 个器件、78 个物理焊盘，其中 46 个接入 9 个网络，另 32 个按模板明确留空。对照[原理图](images/c8-schematic.png)与[待布线的 PCB](images/c8-placement.png)。
-
-### 2．用三种入口交叉核对，再换回原封装
+进入解压后的仓库根目录，用 `pwsh -File .\Setup-MinBoard.ps1` 准备环境。用已有 Python 3.10+ 运行快速模式时可跳过安装。每次指定新的输出目录。
 
 ```powershell
-python -m minboard --chip STM32F103C8T6 --size 25x40 -o outputs/template
-python -m minboard --reference examples/r8-uart.json --chip STM32F103C8T6 --size 25x40 -o outputs/migrate
-python -m minboard --reference outputs/r8/MinBoard-STM32F103R8T6/MinBoard-STM32F103R8T6.eprj3 --chip STM32F103C8T6 --size 25x40 -o outputs/from-index
-python -m minboard --reference outputs/c8/MinBoard-STM32F103C8T6/MinBoard-STM32F103C8T6.eprj3 --chip STM32F103R8T6 --size 30x40 -o outputs/back-to-r8
+$py = ".\.venv\Scripts\python.exe"
+& $py -m minboard doctor --json
+& $py examples/acceptance.py --out outputs/quick
+& $py examples/acceptance.py --out outputs/full --native
+& $py -m minboard.audit outputs/full/migrated-c8
+& $py -m minboard.readback outputs/full/classic-c8
+& $py -m unittest discover -s tests -t . -v
 ```
 
-前三项对照案例 1 的 `c8`，最后一项对照 `r8`。逐字节比较索引、`Main.ecfg`、`MCU.esch2`、`Layout.epcb2`。参考来源、报告和检查记录可能不同。使用下列命令可取得哈希值，对照 [replay.json](replay.json) 中 `cases.c8.sha256` 和 `cases.r8.sha256`。
+快速模式成功时返回 `ok=true`、`cases=5`、`native=false`，前三个成功工程均为预布局，无 DRC 结论。完整模式返回 `ok=true`、`cases=6`、`native=true`。上面两个故意拒绝的子命令应失败，测试脚本只有在正确拦截后才继续。本次复验额外指定了 `--viewer-export`，不传此选项可跳过 PNG 导出。
 
-```powershell
-Get-ChildItem -Path outputs -Recurse -File -Include *.eprj3,*.ecfg,*.esch2,*.epcb2 | Get-FileHash -Algorithm SHA256 | Format-List
-```
+| 运行顺序 | 输入 | 实测结果 |
+|---|---|---|
+| `no-space` | C8 12 × 12 mm | `FIXED_OVERLAP`。J1 中心 (6, 2.27) mm，与 U1 的间隔不足 0.35 mm |
+| `missing-io` | [必须保留 PC0](../examples/r8-require-pc0.json) | `SIGNAL_UNAVAILABLE`。C8 未引出 PC0，8 脚是 VSSA |
+| `reference-r8` | R8 30 × 40 mm | 15 个器件，96 个编号焊盘，50 个有网，9 网 |
+| `migrated-c8` | 上一步的 `MCU.esch2`、[脚表](../examples/pins-c8.csv)、[规则](../examples/c8-peripheral-rules.json) | 14 个器件，78 个编号焊盘，46 个有网，9 网。迁移前后源工程的所有文件摘要相同 |
+| `interfaces-c8` | [四针 SWD 和四路 GPIO](../examples/c8-interfaces.json)，32.75 × 42.22 mm | 14 个器件，79 个编号焊盘，49 个有网，11 网。第一次重铺有 1 条飞线，定位 C1.2 并补同网短线后重铺，成品复核为 0 |
+| `classic-c8` | C8 Classic 60 × 27.94 mm | 37 个器件，185 个编号焊盘，182 个有网，51 网。非地孔 24 个，转弯 171 → 166 |
 
-### 3．必须保留 PC0
+视频中的工作台“封装迁移”用内置 R8 JSON。上述测试脚本直接读取新生成的 R8 原理图，两条途径分别运行。下载实录中的三个工程包后解压，独立运行 `minboard.audit` 均通过。把这些工程分别与命令行生成结果对照，原理图与 PCB 文件摘要相同，正反面制造层图形一致。不同时间导出的 Gerber 头信息和光圈编号可能变化，不能要求两次 ZIP 的哈希相同。对照的是每次工程与自己的制造包，以及实际用到的铜层、丝印、阻焊图形和钻孔。
 
-```powershell
-python -m minboard --reference examples/r8-require-pc0.json --chip STM32F103C8T6 --size 25x40 -o outputs/pc0
-```
+## 当前限制
 
-期望 `SIGNAL_UNAVAILABLE`。R8 第 8 脚的 PC0 在 C8 上没有引出，C8 同号脚为 VSSA。程序不替用户另选 ADC 通道。可对照[输入文件](../examples/r8-require-pc0.json)。
-
-### 4．板框尺寸无法容纳器件
-
-```powershell
-python -m minboard --chip STM32F103C8T6 --size 12x12 -o outputs/small
-```
-
-期望 `FIXED_OVERLAP`，冲突对象为电源接口 J1 与主控 U1。此处是摆放检查，制造净距仍需板级规则验证。
-
-### 5．生成并回读三种已布线模板
-
-```powershell
-python -m minboard --profile c8-classic --chip STM32F103C8T6 --size 53.34x22.86 --eda lceda-pro -o outputs/c8-classic
-python -m minboard --profile c8-mini --chip STM32F103C8T6 --size 52.81x20.78 --eda lceda-pro -o outputs/c8-mini
-python -m minboard --profile c8-plus --chip STM32F103C8T6 --size 52.81x20.78 --eda lceda-pro -o outputs/c8-plus
-python -m minboard.readback outputs/c8-classic
-python -m minboard.readback outputs/c8-mini
-python -m minboard.readback outputs/c8-plus
-```
-
-| 工程 | 器件 | 编号脚 / 接网脚 | 网络 | 初开飞线 | 初开 PCB DRC 违规 | 重铺后飞线 / 违规 |
-|---|---:|---:|---:|---:|---|---|
-| R8 预布局 | 15 | 96 / 50 | 9 | 41 | 50 条未连接 | 未重铺 |
-| C8 预布局 | 14 | 78 / 46 | 9 | 37 | 46 条未连接 | 未重铺 |
-| [C8 Classic R02](c8-classic.md) | 37 | 185 / 182 | 51 | 0 | 0 | 0 / 0 |
-| [C8 Mini](c8-mini.md) | 35 | 177 / 175 | 49 | 0 | 0 | 0 / 0 |
-| [C8 Plus](c8-plus.md) | 44 | 203 / 201 | 51 | 0 | 0 | 0 / 0 |
-
-**读表时请注意**，接网脚指分配了网络的编号脚，不能据此推断铜线已连通。每组的原理图检查结果均为空，无器件重叠。两种预布局仅接受预期的 `No Connection`，其原生 PCB DRC 状态仍为 `failed`。所有测量都来自未编辑生成物的临时副本。程序核对两端网表、物理盘的网络、层与坐标，中心坐标容差 0.003 mm 用于处理 API 舍入。没有放宽板级 DRC 规则。
-
-单文件格式校验各保留 1 条 `REF_UNVERIFIABLE` 提示，表示跨文档关系无法只靠一个文件证明。另用客户端核对所属板与器件通道。[Classic 专项记录](c8-classic.md)说明了本机离线模式下独立比较接口返回空端点的限制。此处使用两侧各自导出的 JLCEDA 网表与实际物理焊盘复查。
-
-### 6．回归测试
-
-```powershell
-python -m unittest discover -v
-```
-
-本版共 71 项。单元测试覆盖 [引脚迁移](../tests/test_migrate.py)、[关联和 NC 标记](../tests/test_board_link.py)、[客户端返回值及会话保护](../tests/test_readback.py)等。单元测试可离线运行，其中的模拟数据与上述客户端实跑分别记录。
-
-## 已知边界
-
-仅适配 STM32F103R8T6 与 STM32F103C8T6 的指定单页参考电路。尚不支持任意 PDF、图片识别或任意外围迁移。可调尺寸模式只做预布局，固定板型使用按本版针网与位置核过的布线数据，不能随板框缩放。硬件未打样，尚无上电、USB、晶体、EMC 或其他实物测试结论。基础 CLI 无模型依赖，未计入任何多厂商模型实测。
+- 本轮自动测试 172 项通过。自动测试、原生重开检查和硬件试验分开记录。工作台及演示页只提供软件验证结果。
+- 仅支持上述两种芯片、指定的单页参考模板、目标脚表与有限的阻容调整。可调范围内也要通过实际求解。外部电源为 3.3 V 的核心板与带 Type-C 的 Classic 使用不同电路。
+- 几何连通、原生 DRC 与覆盖比例不能证明已经能批量生产。尚未验证物料采购、实际装配、上电、USB 信号质量、晶体起振或 EMC。
+- 保存或编辑工程后请重新检查。工具按已核对的客户端输出和规则工作，遇到版本不符应先比对规则。[早期验证记录](previous-acceptance.md)保留独立版本和当时的结论。

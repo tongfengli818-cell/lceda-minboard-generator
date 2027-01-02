@@ -34,7 +34,18 @@ pwsh -NoProfile -File .\New-Classic.ps1 R8 80x35.56 -Out outputs/R8-80x35.56
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
-`classic-auto` 自带布线、重铺和原生检查，不需要另加 `--route`。它使用 Classic R02 的电路、端口分配与封装约定，不接受外部 `--reference`。另有保留的固定模板 `c8-classic`，以及用于自定义参考图迁移的 `core`。后者直接带 `--route` 只生成基础 UART 核心板。
+`classic-auto` 自带布线、重铺和原生检查，不需要另加 `--route`。它使用 Classic R02 的电路、端口分配与封装约定，不接受外部 `--reference`。另有保留的固定模板 `c8-classic`，以及用于自定义参考图迁移的 `core`。后者的 `--route` 可生成基础 UART 核心板，也可按 [配置说明](guide.md) 改接口、尺寸和针序，`--inspect` 增加制造层验证。
+
+## 成组寻优和联查
+
+从 1.0 起，可调 Classic 的默认策略为 `balanced`。程序先生成满足原规则的方案，再从芯片边和两排排针的真实焊盘顺序提取同向信号组。转向反序处会拆组，避免强制交叉。按组协调候选走向后，复核导线、过孔和钻后参考地。任一必要检查未通过的方案不交付。对比方法和保留初解的实例见 [12 组实跑数据](benchmark.md)。
+
+```powershell
+pwsh -File .\New-Classic.ps1 C8 60x27.94 -Search first -Out outputs/control
+pwsh -File .\New-Classic.ps1 C8 60x27.94 -Search balanced -Out outputs/proposal
+```
+
+可选 `thorough` 会让更多候选实际重铺，耗时更长。Python 对应用法为 `--search first`、`--search balanced`、`--search thorough`。在两份 `inspection.html` 中可翻面、开关地铜和丝印、查网络与焊盘。原始读数在 `routing-review.json`。从同一工程导出 Gerber 和钻孔后，对照实铜、端点、焊盘和开窗，记录在 `manufacturing-check.json`。
 
 ## 打开和接线
 

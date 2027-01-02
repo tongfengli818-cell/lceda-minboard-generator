@@ -1,0 +1,152 @@
+{
+  "input": "classic-auto",
+  "static": {
+    "ok": true,
+    "profile": "classic-auto",
+    "revision": 2,
+    "parts": 37,
+    "fitted": 36,
+    "gpio": 37,
+    "wire_net_labels": "hidden",
+    "power_flags": 45,
+    "ground_flags": 20,
+    "numbered_pads": 185,
+    "connected_pins": 182,
+    "nc": 3,
+    "npth": 2,
+    "nets": 51,
+    "segments": 296,
+    "vias": 55,
+    "filled_layers": 2,
+    "copper": {
+      "nets": 51,
+      "min_clearance_mm": 0.16,
+      "assembly": {
+        "bodies": 36,
+        "drilled_pads": 56,
+        "collisions": 0
+      },
+      "usb_reference": {
+        "PA11": {
+          "length_mm": 22.6564,
+          "gap_mm": 0.0
+        },
+        "PA12": {
+          "length_mm": 23.899,
+          "gap_mm": 0.0
+        }
+      },
+      "ground_vias": 31
+    },
+    "row_pitch_mm": 20.32
+  },
+  "format": {
+    "executed": true,
+    "version": "4.1.148.7025a4ca",
+    "files": [
+      {
+        "file": "sch/Main/MCU.esch2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.schematic=\"73c9bc68909c5f9e\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      },
+      {
+        "file": "pcb/Layout.epcb2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.board=\"69c95adb041cbba1\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      }
+    ]
+  },
+  "routing_review": {
+    "file": "routing-review.json",
+    "selected": "ordered",
+    "total": {
+      "length_mm": 870.6928,
+      "bottom_mm": 241.5458,
+      "bends": 166,
+      "vias": 24,
+      "exposed_mm": 754.2383,
+      "covered_mm": 422.6935,
+      "support_pct": 56.0424,
+      "ground_vias": 31,
+      "main_ground_mm2": 1213.8335
+    }
+  },
+  "design_check": {
+    "file": "design-check.json",
+    "passed": 12,
+    "schema": "minboard.rules/v1",
+    "pcb_sha256": "62b669cb8b7d00c30636a442c90a0e674aa14fdcda3d83242e9565bfb4d66b30"
+  },
+  "client_reopened": true,
+  "native_netlist": true,
+  "drc": true,
+  "readback": {
+    "ok": true,
+    "board_link": true,
+    "channels": 37,
+    "pins": 185,
+    "connected": 182,
+    "nets": 51,
+    "max_delta_mm": 0.0015,
+    "schematic_issues": 0,
+    "stage": "routed_classic",
+    "pcb": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "after_repour": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "rules": {
+      "baseline": "Classic R02 / 4.1.148.7025a4ca",
+      "unchanged_on_repour": true,
+      "default_nets": 51,
+      "net_pair_overrides": 0,
+      "region_overrides": 0,
+      "configuration_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7"
+    },
+    "client": "4.1.148.7025a4ca"
+  },
+  "seed": 13,
+  "previous_attempts": [],
+  "manufacturing": {
+    "file": "manufacturing-check.json",
+    "view": "inspection.html",
+    "gerber_sha256": "a80bfe8958d0b2c4f1e3ad002840c98e98e7ef39191f4095822223e62bed702a",
+    "connectivity": {
+      "nets": 51,
+      "nc": 3,
+      "numbered_pads": 185,
+      "min_clearance_mm": 0.16,
+      "shorts": 0,
+      "opens": 0,
+      "floating": 0
+    }
+  },
+  "viewer_exported": true
+}

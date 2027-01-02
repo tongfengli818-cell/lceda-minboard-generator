@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MinBoard 多封装芯片最小系统板生成器。实录改尺寸、换封装、检查冲突和定制接口。#嘉立创EDA AI生态热身赛">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="多封装芯片最小系统板生成器 · MinBoard 1.0">
+<meta property="og:description" content="嘉立创 EDA CLI 工具生态赛道。实录、双面查网、可复现案例与源码。#嘉立创EDA AI生态热身赛">
+<meta property="og:image" content="https://tongfengli818-cell.github.io/lceda-minboard-generator/demo/poster.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' data:;style-src 'unsafe-inline';media-src 'self';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>多封装芯片最小系统板生成器 · MinBoard 1.0</title>
+<style>
+:root{color-scheme:light;--ink:#0c2930;--mute:#4b6368;--line:#cddcd9;--sea:#006d61;--pale:#e0f4ed;--panel:#f2f6f4;--corn:18px;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fcfdfc;font:16px/1.62 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}a{color:var(--sea);text-underline-offset:.23em}a,button{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #e6a135;outline-offset:4px}button:disabled{cursor:default}b,strong,h1,h2,h3{line-height:1.28}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(32px,3.5vw,54px);letter-spacing:-.035em}h2{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.025em}h3{font-size:21px}.shell{max-width:1430px;padding:0 clamp(18px,4.5vw,78px);margin:auto}.line,.links,.brand,.title,.top,.cue{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.top,.title,.line{justify-content:space-between}.top{min-height:74px}.brand{gap:10px;font:bold 25px Arial,sans-serif;color:var(--ink);text-decoration:none}.version{font:14px var(--mono);color:var(--sea)}.top a:not(.brand){text-decoration:none;font-size:15px}.top .links{gap:23px}.top a:hover,.links a:hover{text-decoration:underline}header{background:white;border-bottom:1px solid var(--line)}.tag{font-size:14px;font-weight:600;color:var(--sea);display:flex;align-items:center;gap:10px;margin-bottom:12px}.tag::before{content:"";display:inline-block;width:26px;height:3px;background:var(--sea)}.hero{padding:44px 0 48px}.intro{margin-top:12px;color:var(--mute);font-size:18px}.cta{display:inline-flex;text-decoration:none;background:var(--sea);color:white;padding:12px 21px;border-radius:9px;gap:14px;align-items:center;font-size:16px;font-weight:650}.cta:hover{background:#00584e}section{scroll-margin-top:18px}
+.screen{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(305px,1fr);overflow:hidden;border-radius:var(--corn);margin-top:30px;background:var(--ink);color:white;box-shadow:0 18px 40px -24px #0c29304a}
+.movie{display:flex;align-items:center;background:#0a2830;position:relative;min-width:0}video{width:100%;height:auto;display:block;aspect-ratio:16/9}.movie button{position:absolute;inset:auto auto 14% 5%;border-radius:999px;border:1px solid #fff6;padding:12px 22px;background:#fcfdfc;color:var(--ink);font-weight:700;box-shadow:0 0 0 8px #0002}.movie button:hover{background:#65edcd}.movie button span{font-size:13px;margin-right:6px}.chapters{padding:24px 26px;background:#10363e;display:flex;flex-direction:column;justify-content:center;gap:4px}.chapters h2{font-size:19px;margin-bottom:4px}.chapters .line{gap:6px}.chapters small{font:14px var(--mono);color:#98dcca}.cue{display:flex;width:100%;text-align:left;gap:12px;border:0;border-top:1px solid #ffffff25;background:transparent;padding:14px 1px;border-radius:0;flex-wrap:nowrap}.cue:hover,.cue.on{background:#ffffff0c}.cue>span:first-child{font:15px var(--mono);color:#83e6cc}.cue>span:last-child{color:white}.cue b{font-size:16px}.cue em{color:#c7dfdd;font-size:13px;display:block;font-style:normal;line-height:1.5;margin-top:2px}.note{font-size:14px;color:var(--mute);line-height:1.75}.summary{margin-top:18px;gap:10px}.summary a{font-size:14px}.subtle{font-size:15px;color:var(--mute);margin-top:9px}.paper{padding:54px 0;background:var(--panel);border-block:1px solid var(--line)}
+.switches,.seg{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.switches{justify-content:space-between;margin:26px 0 14px}.seg{gap:5px}.seg button{padding:9px 16px;border-radius:8px;border:1px solid #c2d3d1;background:#fff;font-weight:600;font-size:15px}.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:white}.seg button[aria-pressed=false]:hover{background:var(--pale)}
+.proof{display:grid;grid-template-columns:minmax(0,2fr) minmax(315px,1fr);border:1px solid var(--line);border-radius:var(--corn);overflow:hidden;background:white}.art{display:grid;place-items:center;background-color:#e7eeeb;background-image:radial-gradient(#94afaa55 1px,transparent 1px);background-size:16px 16px;padding:28px;min-height:310px}.art img{display:block;width:100%;height:clamp(288px,26vw,385px);object-fit:contain}.proof figcaption{padding:32px;align-self:center}.spec{font:16px var(--mono);color:var(--sea);margin-bottom:10px}.proof p{margin:14px 0 18px;color:var(--mute)}.proof .links{font-size:14px;margin-top:14px}.badge{color:#056250;background:var(--pale);font-size:14px;font-weight:600;padding:5px 10px;display:inline-block;border-radius:6px}.sources{margin-top:18px}.measure{padding-block:54px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0 20px}.card{background:white;border:1px solid var(--line);padding:26px;border-radius:14px}.card h3{margin-bottom:12px}.card .note span{display:inline-block;white-space:nowrap;margin-right:12px}.card .facts{display:flex;flex-wrap:wrap;gap:16px 36px;margin-top:20px;color:var(--mute);font-size:14px}.facts b{display:block;font:700 25px/1.5 var(--mono);color:var(--ink)}.big{background:var(--ink);color:white;padding:46px 0}.big .note,.big p{color:#c0d8da}.big a{color:#89e6d0;font-weight:650}.big .links{margin-top:20px}.big h2{margin-bottom:12px}pre{font:16px/1.8 var(--mono);overflow-x:auto;padding:20px 24px;color:#f9d69d;border:1px solid #ffffff35;border-radius:12px;margin:20px 0;white-space:pre-wrap;overflow-wrap:anywhere}footer{font-size:14px;color:var(--mute);padding:24px 0 32px}.status{padding-top:6px}.more{font-weight:600}
+@media(max-width:1080px){.screen{grid-template-columns:1fr}.chapters{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:20px}.chapters .line{grid-column:1/-1;margin-bottom:8px}.art{padding:16px}.card .facts{gap:12px 22px}.hero{padding-top:32px}}
+@media(max-width:780px){.hero,.measure,.paper,.big{padding-block:32px}.top{min-height:66px;gap:8px}.top .links{gap:13px}.top .links a:not(:last-child){display:none}.proof,.cols{grid-template-columns:1fr}.title{gap:18px}.intro{font-size:16px}.art{min-height:0}.art img{height:clamp(205px,48vw,300px)}.proof figcaption,.card{padding:21px}.movie button{padding:7px 13px;inset:auto auto 19% 5%;font-size:13px}.links{gap:13px}.cols{gap:14px}.seg button{font-size:14px;padding:8px 12px}.switches{gap:10px}.screen{margin-top:21px}.chapters{padding:16px 18px;grid-template-columns:1fr}.cue{padding:10px 0}.big pre{font-size:14px;padding:16px}.sources{align-items:flex-start}.tag{font-size:13px}.top .brand{font-size:22px}.brand svg{width:32px}.brand .version{font-size:12px}}
+@media(max-width:500px){h1 span{display:block}.title{gap:12px}.title .cta{padding:9px 15px;font-size:15px}.art img[src*="migration"],.art img[src*="custom"]{height:310px}.movie button{bottom:12%;padding:6px 11px}.tag{margin-bottom:9px}.seg{flex-wrap:wrap}.seg button{padding:8px 10px}.card .note span{display:block}.screen{margin-top:18px}.facts b{font-size:21px}.hero{padding-top:23px}.intro{font-size:15px}.badge{font-size:13px}}
+@media(max-width:360px){.brand .version{display:none}.tag::before{display:none}.shell{padding:0 15px}}
+</style>
+</head>
+<body>
+<header><div class="shell top">
+<a class="brand" href="#watch" aria-label="MinBoard 演示"><svg width="37" height="37" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#007567"/><path d="M10 35V13l14 14 14-14v22" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round"/></svg>MinBoard <span class="version">v1.0.0</span></a>
+<nav class="links"><a href="#boards">双面查网</a><a href="#results">实测对照</a><a href="#run">本机复现</a><a class="more" href="https://github.com/tongfengli818-cell/lceda-minboard-generator">GitHub 源码 ↗</a></nav>
+</div></header>
+<main>
+<div class="shell"><section id="watch" class="hero">
+<div class="tag">嘉立创 EDA CLI　/　工具生态赛道</div>
+<div class="title"><h1>多封装芯片<span>最小系统板生成器</span></h1><a class="cta" href="https://github.com/tongfengli818-cell/lceda-minboard-generator/releases/tag/v1.0.0">下载正式版 <span aria-hidden="true">↓</span></a></div>
+<p class="intro">选 STM32F103C8T6 或 R8T6，填入板框尺寸，生成可编辑的原理图、封装和已布线 PCB。</p>
+<div class="screen">
+<div class="movie">
+<video id="video" controls playsinline preload="metadata" poster="demo/poster.png" aria-label="生成、迁移、异常与定制的工作台实录">
+<source src="demo/minboard.mp4" type="video/mp4">
+<track kind="captions" src="demo/minboard.vtt" srclang="zh" label="简体中文">
+<a href="demo/minboard.mp4">观看 MP4 演示</a></video>
+<button type="button" id="play" hidden><span aria-hidden="true">▶</span>播放实录</button>
+</div>
+<aside class="chapters"><div class="line"><h2>演示章节</h2><small>02:23</small></div>
+<button type="button" class="cue" data-at="5.292"><span>00:05</span><span><b>01　改板框</b><em>改成 60 × 27.94 mm，复核铜层</em></span></button>
+<button type="button" class="cue" data-at="50.125"><span>00:50</span><span><b>02　换封装</b><em>从 R8 迁到 C8，查 SWDIO</em></span></button>
+<button type="button" class="cue" data-at="93.958"><span>01:34</span><span><b>03　看冲突</b><em>拦截 PC0 和过小板框</em></span></button>
+<button type="button" class="cue" data-at="108.625"><span>01:49</span><span><b>04　改接口</b><em>改 SWD 和 GPIO，修复地铜断开</em></span></button>
+</aside></div>
+<div class="line summary"><p class="note"><b>#嘉立创EDA AI生态热身赛</b>　工作台实录配中文字幕，已略去部分计算等待。</p><nav class="links"><a href="demo/minboard.mp4">直接观看 MP4</a><a href="demo/minboard.vtt" download>下载字幕</a></nav></div>
+<p class="note status" id="status" role="status" hidden></p>
+</section></div>
+<section class="paper" id="boards"><div class="shell">
+<div class="tag">01　/　交互样板</div><h2>双面查线，定位实际焊盘</h2>
+<p class="subtle">试试切换正反面，再进联查页搜索网络或点焊盘。图层来自本次工程导出的 Gerber 与钻孔文件。</p>
+<div class="switches">
+<div class="seg" id="models" role="group" aria-label="选择样板">
+<button data-model="c8" aria-pressed="true">C8 双排针</button><button data-model="r8" aria-pressed="false">R8 双排针</button><button data-model="migration" aria-pressed="false">换封装</button><button data-model="custom" aria-pressed="false">改接口</button>
+</div>
+<div class="seg" id="sides" role="group" aria-label="选择板面"><button data-side="top" aria-pressed="true">正面</button><button data-side="bottom" aria-pressed="false">背面</button></div>
+</div>
+<figure class="proof"><div class="art"><img id="art" src="demo/c8/top.png" alt="C8 双排针正面制造层，含丝印和开孔"></div>
+<figcaption aria-live="polite">
+<div class="spec" id="spec">60 × 27.94 mm · LQFP48</div>
+<h3 id="chip">STM32F103C8T6</h3>
+<p id="detail">37 个器件，185 个编号焊盘。搜索 PA11，检查 USB D− 到芯片、排针和 Type-C 的 4 个端点。</p>
+<span class="badge">初开、重铺后均为 0 飞线 · DRC 0 项</span>
+<p><a class="cta" id="inspect" href="demo/c8/inspection.html">打开双面联查 ↗</a></p>
+<nav class="links"><a id="sch" href="demo/c8/schematic.png">原理图</a><a id="pins" href="demo/c8/index.html">引脚速查</a><a id="verify" href="demo/c8/verification.json">原生记录</a></nav>
+</figcaption></figure>
+<noscript><p><a href="demo/r8/inspection.html">R8 双排针</a> · <a href="demo/migration/inspection.html">封装迁移</a> · <a href="demo/custom/inspection.html">接口定制</a></p></noscript>
+</div></section>
+<section class="shell measure" id="results">
+<div class="tag">02　/　算法对照</div><h2>成组出线与参考地对照</h2>
+<p class="subtle">在相同原理图、器件位置和生效规则下对比上版。数字含电源，地孔单独统计。</p>
+<div class="cols">
+<article class="card"><h3>C8　53.34 × 22.86 mm</h3><div class="note"><span>底层走线 234.50 mm 不变</span><span>地孔 25 个不变</span></div><div class="facts"><div>转弯<b>194 → 187</b></div><div>非地孔<b>24 不变</b></div><div>地铜覆盖率<b>45.40% → 46.47%</b></div></div></article>
+<article class="card"><h3>R8　73.66 × 30.48 mm</h3><div class="note"><span>底层走线 292.55 → 280.00 mm</span><span>地孔 36 → 34</span></div><div class="facts"><div>转弯<b>199 → 186</b></div><div>非地孔<b>27 → 25</b></div><div>地铜覆盖率<b>62.71% → 65.03%</b></div></div></article>
+</div>
+<div class="line sources"><p class="note">两种电路共 12 组尺寸。8 组与上版同输入对照，4 组追加尺寸与本版首个合格解对照。地铜覆盖是几何指标。</p><a href="https://github.com/tongfengli818-cell/lceda-minboard-generator/blob/v1.0.0/docs/benchmark.md">逐板数据与取舍 ↗</a></div>
+</section>
+<section id="run" class="big"><div class="shell"><h2>在自己的电脑上复现</h2>
+<p>下载源码并解压。准备 Python 3.12、PowerShell 7.2+ 和嘉立创 EDA 专业版 CLI，在源码目录运行。</p>
+<pre><code>pwsh -File .\Setup-MinBoard.ps1
+pwsh -File .\Start-MinBoard.ps1</code></pre>
+<p class="note">安装后也可以双击 Start-MinBoard.cmd。命令行可读取支持的单页参考原理图、目标脚表和外围规则。工具仅支持列出的两种型号。软件验证未覆盖打样、阻抗和上电功能。</p>
+<nav class="links"><a href="https://github.com/tongfengli818-cell/lceda-minboard-generator/releases/tag/v1.0.0">下载 v1.0.0 ↗</a><a href="https://github.com/tongfengli818-cell/lceda-minboard-generator/blob/v1.0.0/docs/guide.md">使用手册</a><a href="https://github.com/tongfengli818-cell/lceda-minboard-generator/blob/v1.0.0/docs/acceptance.md">目标验收表</a><a href="https://github.com/tongfengli818-cell/lceda-minboard-generator/blob/v1.0.0/examples/acceptance.py">运行测试案例</a></nav>
+</div></section>
+</main>
+<footer><div class="shell line"><span>MinBoard　/　#嘉立创EDA AI生态热身赛</span><a href="#watch">回到视频 ↑</a></div></footer>
+<script>
+'use strict';
+// 播放位置来自本片剪辑记录，章节跳转不会请求外部视频服务。
+const $=id=>document.getElementById(id),v=$('video'),play=$('play'),cues=[...document.querySelectorAll('.cue')];
+function error(){v.controls=true;play.hidden=true;$('status').hidden=false;$('status').textContent='浏览器未能载入视频，请尝试上面的 MP4 链接。'}
+async function start(at){
+ try{
+  if(Number.isFinite(at))v.currentTime=at;
+  await v.play();
+  if(v.getBoundingClientRect().bottom<100)v.scrollIntoView({block:'center'});
+ }catch(e){error()}
+}
+if(!v.error){v.controls=false;play.hidden=false;play.onclick=()=>start(0)}else error();
+v.onplay=()=>{v.controls=true;play.hidden=true;$('status').hidden=true};v.onended=()=>{v.controls=false;play.hidden=false};v.onerror=error;
+v.ontimeupdate=()=>{
+ const selected=cues.filter(e=>+e.dataset.at<=v.currentTime+.03).pop();
+ for(const el of cues){el.classList.toggle('on',el===selected);el.setAttribute('aria-current',el===selected?'step':'false')}
+};
+for(const el of cues)el.onclick=()=>start(+el.dataset.at);
+// 四个样例各自携带同一工程的报告、实铜和原始 Viewer 导出图。
+const boards={
+ "c8": {
+  "chip": "STM32F103C8T6",
+  "spec": "60 × 27.94 mm · LQFP48",
+  "report": "index.html",
+  "detail": "37 个器件，185 个编号焊盘。搜索 PA11，检查 USB D− 到芯片、排针和 Type-C 的 4 个端点。"
+ },
+ "r8": {
+  "chip": "STM32F103R8T6",
+  "spec": "80 × 35.56 mm · LQFP64",
+  "report": "index.html",
+  "detail": "38 个器件，219 个编号焊盘。搜索 PA13，查看从芯片第 46 脚到下载口的实际走线。"
+ },
+ "migration": {
+  "chip": "STM32F103C8T6",
+  "spec": "25 × 40 mm · LQFP48",
+  "report": "report.html",
+  "detail": "14 个器件，78 个编号焊盘。搜索 SWDIO，核对换脚后从 U1.34 到 J2.2 的连接。打开核对单看 C4 和 C5 的处理。"
+ },
+ "custom": {
+  "chip": "STM32F103C8T6",
+  "spec": "32.75 × 42.22 mm · LQFP48",
+  "report": "report.html",
+  "detail": "14 个器件，79 个编号焊盘。电源靠左，下载口改成四针。搜索 SDA，检查从 PB7 到右侧 J3.4 的实际走线。"
+ }
+};
+let model='c8',side='top';
+function change(){
+ const d=boards[model],base='demo/'+model+'/';
+ for(const e of document.querySelectorAll('[data-model]'))e.setAttribute('aria-pressed',String(model===e.dataset.model));
+ for(const e of document.querySelectorAll('[data-side]'))e.setAttribute('aria-pressed',String(side===e.dataset.side));
+ $('art').src=base+side+'.png';$('art').alt=d.chip+(side==='top'?' 正面':' 背面')+'制造层';
+ $('spec').textContent=d.spec;$('chip').textContent=d.chip;$('detail').textContent=d.detail;
+ $('inspect').href=base+'inspection.html';$('sch').href=base+'schematic.png';$('verify').href=base+'verification.json';
+ $('pins').href=base+d.report;$('pins').textContent=d.report==='index.html'?'引脚速查':'工程核对单';
+}
+for(const e of document.querySelectorAll('[data-model]'))e.onclick=()=>{model=e.dataset.model;change()};
+for(const e of document.querySelectorAll('[data-side]'))e.onclick=()=>{side=e.dataset.side;change()};
+change();
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+{
+  "schema": "minboard.rules/v1",
+  "stage": "native",
+  "ok": true,
+  "native_passed": true,
+  "failed": [],
+  "not_run": [],
+  "checks": [
+    {
+      "id": "GPIO_HEADERS",
+      "status": "pass",
+      "measured": {
+        "gpio": 51,
+        "pitch_mm": 2.54,
+        "row_pitch_mm": 27.94,
+        "by_port": {
+          "P1": 21,
+          "P2": 25,
+          "P3": 2,
+          "P4": 3
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "COPPER_GAP",
+      "status": "pass",
+      "measured": {
+        "limit_mm": 0.154,
+        "closest": {
+          "objects": [
+            "T50",
+            "V13"
+          ],
+          "nets": [
+            "PA13",
+            "GND"
+          ],
+          "layer_mask": 1,
+          "gap_mm": 0.159999942592,
+          "edges_mm": [
+            [
+              36.245248192,
+              10.853023808
+            ],
+            [
+              36.358385237,
+              10.739886763
+            ]
+          ]
+        },
+        "search_radius_mm": 0.5
+      },
+      "issues": []
+    },
+    {
+      "id": "VIA_PAD",
+      "status": "pass",
+      "measured": {
+        "limit_mm": 0.115,
+        "closest": {
+          "objects": [
+            "U1.31",
+            "V12"
+          ],
+          "nets": [
+            "GND",
+            "GND"
+          ],
+          "layer_mask": 1,
+          "gap_mm": 0.115807358037,
+          "edges_mm": [
+            [
+              32.381774931,
+              19.972031069
+            ],
+            [
+              32.299886763,
+              20.053919237
+            ]
+          ]
+        },
+        "search_radius_mm": 0.5
+      },
+      "issues": []
+    },
+    {
+      "id": "EDGE_ANGLE",
+      "status": "pass",
+      "measured": {
+        "acute_notches": 0
+      },
+      "issues": []
+    },
+    {
+      "id": "GROUP_LAYER",
+      "status": "pass",
+      "measured": {
+        "layer": 1,
+        "length_mm": {
+          "PB12": 31.94326,
+          "PB13": 29.61037,
+          "PB14": 27.27748,
+          "PB15": 24.94458,
+          "PC6": 22.61169,
+          "PC7": 20.2788,
+          "PC8": 17.9459,
+          "PC9": 15.61301,
+          "PA8": 13.55921,
+          "PA9": 12.3,
+          "PA10": 11.04079,
+          "PA13": 69.89206,
+          "PA14": 58.81391
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "USB_TRUNKS",
+      "status": "pass",
+      "measured": {
+        "nets": [
+          "PA11",
+          "PA12"
+        ],
+        "layers": [
+          1,
+          1
+        ],
+        "widths_mm": [
+          0.17,
+          0.17
+        ],
+        "min_axis_mm": 0.5,
+        "min_gap_mm": 0.33,
+        "lengths_mm": [
+          34.110584,
+          35.353225
+        ]
+      },
+      "issues": []
+    },
+    {
+      "id": "SOLID_RETURN",
+      "status": "pass",
+      "measured": {
+        "layer": 2,
+        "tracks": [
+          {
+            "object": "T0",
+            "net": "PA11",
+            "layer": 1,
+            "width_mm": 0.17,
+            "center_gap_mm": 0.0,
+            "edge_margin_mm": 0.563474
+          },
+          {
+            "object": "T1",
+            "net": "PA12",
+            "layer": 1,
+            "width_mm": 0.17,
+            "center_gap_mm": 0.0,
+            "edge_margin_mm": 0.21346
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "id": "BRANCH_VIA",
+      "status": "pass",
+      "measured": {
+        "objects": [
+          "T10",
+          "V6",
+          "T18"
+        ],
+        "net": "PD1",
+        "xy_mm": [
+          45.1838835,
+          22.0261165
+        ],
+        "nets": [
+          "PD1",
+          "PD1",
+          "PD1"
+        ],
+        "layers": [
+          1,
+          2
+        ],
+        "axis_offset_mm": 0.0,
+        "outlet_offset_mm": 0.0
+      },
+      "issues": []
+    },
+    {
+      "id": "DECOUPLING_RETURN",
+      "status": "pass",
+      "measured": {
+        "loops": [
+          {
+            "objects": [
+              "U1.18",
+              "V11",
+              "C16.2"
+            ],
+            "layer": 2,
+            "via_xy_mm": [
+              38.142233,
+              23.403961
+            ],
+            "return_mm": 1.926237,
+            "gap_mm": 0.0
+          },
+          {
+            "objects": [
+              "U1.31",
+              "V12",
+              "C7.2"
+            ],
+            "layer": 2,
+            "via_xy_mm": [
+              32.116039,
+              20.237767
+            ],
+            "return_mm": 0.999865,
+            "gap_mm": 0.0
+          },
+          {
+            "objects": [
+              "U1.47",
+              "V13",
+              "C8.2"
+            ],
+            "layer": 2,
+            "via_xy_mm": [
+              36.542233,
+              10.556039
+            ],
+            "return_mm": 1.137942,
+            "gap_mm": 0.0
+          },
+          {
+            "objects": [
+              "U1.63",
+              "V14",
+              "C9.2"
+            ],
+            "layer": 2,
+            "via_xy_mm": [
+              46.263961,
+              15.282233
+            ],
+            "return_mm": 0.666851,
+            "gap_mm": 0.0
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "id": "GROUND_CONTACT",
+      "status": "pass",
+      "measured": {
+        "smd_in_pour": 31,
+        "stitch_vias": 37
+      },
+      "issues": []
+    },
+    {
+      "id": "R02_RULES",
+      "status": "pass",
+      "measured": {
+        "baseline": "Classic R02 / 4.1.148.7025a4ca",
+        "unchanged_on_repour": true,
+        "default_nets": 65,
+        "net_pair_overrides": 0,
+        "region_overrides": 0,
+        "configuration_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7"
+      },
+      "issues": []
+    },
+    {
+      "id": "NATIVE_DRC",
+      "status": "pass",
+      "measured": {
+        "client": "4.1.148.7025a4ca",
+        "pcb": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "after_repour": {
+          "drc": "passed",
+          "issues": 0,
+          "types": {},
+          "ratlines": 0
+        },
+        "schematic_issues": 0,
+        "board_link": true,
+        "pins": 219,
+        "nets": 65
+      },
+      "issues": []
+    }
+  ],
+  "target": "STM32F103R8T6",
+  "pcb_sha256": "dd84a4f1c6e1a2f659707fab0435d30a025aefe71494eb0eb66db3d60539b630",
+  "size_mm": [
+    80.0,
+    35.56
+  ]
+}

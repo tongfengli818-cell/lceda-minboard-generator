@@ -1,0 +1,115 @@
+{
+  "input": "esch2",
+  "static": {
+    "ok": true,
+    "parts": 14,
+    "physical_pads": 78,
+    "net_assigned": 46,
+    "open": 32,
+    "nets": 9,
+    "index_links": true,
+    "hidden_designators": []
+  },
+  "format": {
+    "executed": true,
+    "version": "4.1.148.7025a4ca",
+    "files": [
+      {
+        "file": "sch/Main/MCU.esch2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.schematic=\"ca965a261f1b4c5c\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      },
+      {
+        "file": "pcb/Layout.epcb2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.board=\"f5d6587c8dd1677b\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      }
+    ]
+  },
+  "viewer_exported": true,
+  "client_reopened": true,
+  "native_netlist": true,
+  "drc": true,
+  "previous_attempts": [],
+  "readback": {
+    "ok": true,
+    "board_link": true,
+    "channels": 14,
+    "pins": 78,
+    "connected": 46,
+    "nets": 9,
+    "max_delta_mm": 0.001711,
+    "schematic_issues": 0,
+    "stage": "routed_core",
+    "pcb": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "after_repour": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "rules": {
+      "baseline": "Classic R02 / 4.1.148.7025a4ca",
+      "unchanged_on_repour": true,
+      "default_nets": 9,
+      "net_pair_overrides": 0,
+      "region_overrides": 0,
+      "configuration_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7"
+    },
+    "client": "4.1.148.7025a4ca"
+  },
+  "routing_review": {
+    "file": "routing-review.json",
+    "selected": "initial",
+    "total": {
+      "length_mm": 161.956,
+      "bottom_mm": 10.1,
+      "bends": 29,
+      "vias": 4,
+      "exposed_mm": 134.232,
+      "covered_mm": 118.7573,
+      "support_pct": 88.4717,
+      "ground_vias": 16,
+      "main_ground_mm2": 923.5572
+    }
+  },
+  "manufacturing": {
+    "file": "manufacturing-check.json",
+    "view": "inspection.html",
+    "gerber_sha256": "d2a95333936b0b05270c99ce476e6ea66c8647944c02dd16d5c85d803717b99a",
+    "connectivity": {
+      "nets": 9,
+      "nc": 32,
+      "numbered_pads": 78,
+      "min_clearance_mm": 0.2,
+      "shorts": 0,
+      "opens": 0,
+      "floating": 0
+    }
+  }
+}

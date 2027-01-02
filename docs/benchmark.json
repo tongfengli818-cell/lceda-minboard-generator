@@ -1,0 +1,1533 @@
+{
+ "schema": 1,
+ "cli": "MinBoard 1.0.0",
+ "search": "balanced",
+ "metric": "minboard/pill/quality.py",
+ "original_commit": "468579072b611244e254673d49b7698998f90a1b",
+ "classic_archive": "ebe0c2b6e03c711bd79e3409ad0f63971c7bec03",
+ "all_12": {
+  "count": 12,
+  "improved": 11,
+  "before": {
+   "length_mm": 13843.0027,
+   "bottom_mm": 3515.9202,
+   "bends": 2272,
+   "vias": 298,
+   "ground_vias": 383,
+   "covered_mm": 7473.5738,
+   "exposed_mm": 12298.0496,
+   "main_ground_mm2": 21002.5043,
+   "weighted_support_pct": 60.7704
+  },
+  "after": {
+   "length_mm": 13830.2725,
+   "bottom_mm": 3479.5223,
+   "bends": 2179,
+   "vias": 294,
+   "ground_vias": 382,
+   "covered_mm": 7540.1737,
+   "exposed_mm": 12289.9553,
+   "main_ground_mm2": 21044.1279,
+   "weighted_support_pct": 61.3523
+  }
+ },
+ "paired_8": {
+  "count": 8,
+  "improved": 8,
+  "before": {
+   "length_mm": 9273.207,
+   "bottom_mm": 2376.2263,
+   "bends": 1508,
+   "vias": 198,
+   "ground_vias": 255,
+   "covered_mm": 5013.286,
+   "exposed_mm": 8244.9653,
+   "main_ground_mm2": 14132.0389,
+   "weighted_support_pct": 60.8042
+  },
+  "after": {
+   "length_mm": 9264.3209,
+   "bottom_mm": 2356.4838,
+   "bends": 1437,
+   "vias": 196,
+   "ground_vias": 256,
+   "covered_mm": 5062.9529,
+   "exposed_mm": 8238.6152,
+   "main_ground_mm2": 14162.1665,
+   "weighted_support_pct": 61.4539
+  }
+ },
+ "extra_4": {
+  "count": 4,
+  "improved": 3,
+  "before": {
+   "length_mm": 4569.7957,
+   "bottom_mm": 1139.6939,
+   "bends": 764,
+   "vias": 100,
+   "ground_vias": 128,
+   "covered_mm": 2460.2878,
+   "exposed_mm": 4053.0843,
+   "main_ground_mm2": 6870.4654,
+   "weighted_support_pct": 60.7016
+  },
+  "after": {
+   "length_mm": 4565.9516,
+   "bottom_mm": 1123.0385,
+   "bends": 742,
+   "vias": 98,
+   "ground_vias": 126,
+   "covered_mm": 2477.2208,
+   "exposed_mm": 4051.3401,
+   "main_ground_mm2": 6881.9614,
+   "weighted_support_pct": 61.1457
+  }
+ },
+ "cases": [
+  {
+   "key": "c8",
+   "chip": "STM32F103C8T6",
+   "size_mm": "53.34x22.86",
+   "source": "4685790",
+   "seconds": 84.56,
+   "approach": "ordered_partial",
+   "before": {
+    "length_mm": 761.2043,
+    "bottom_mm": 234.4995,
+    "bends": 194,
+    "vias": 24,
+    "exposed_mm": 643.2488,
+    "covered_mm": 292.0155,
+    "support_pct": 45.397,
+    "ground_vias": 25,
+    "main_ground_mm2": 764.5878
+   },
+   "after": {
+    "length_mm": 761.1029,
+    "bottom_mm": 234.4995,
+    "bends": 187,
+    "vias": 24,
+    "exposed_mm": 643.2743,
+    "covered_mm": 298.9372,
+    "support_pct": 46.4712,
+    "ground_vias": 25,
+    "main_ground_mm2": 780.9913
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "287ca7c68328d2d6b824afd2a07cadc6b5549e9e93632b80df1f3c7e69d36bd6",
+   "placement_sha256": "c186ec13ef85989812fea8f7961cf355517db7e115447e767bdaa17cc2b4081f",
+   "pcb_sha256": "61b7e10c7108ef4ce9ae44f8c5982a6fe9dbedacac27f2252ad519decd583d29",
+   "gerber_sha256": "1fb20b0e26b4e5538e15f8095f2e1c7c1f1164796faaf7e72c90c0ede3a92337",
+   "inspection_sha256": "30f28e5d2c9c144323f74249e95f9c79525daf7e3ea97b81f2c9ff993fb3928f",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 103,
+    "npth": 2,
+    "vias": 49
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 19.3264,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 20.569,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "65ac22f5e38fc3b3fcb7f1941f4d7b32b2a3e4c8e420ed2f594860f6c50d0366",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 761.1029,
+      "bottom_mm": 234.4995,
+      "bends": 187,
+      "vias": 24,
+      "exposed_mm": 643.2743,
+      "covered_mm": 298.9372,
+      "support_pct": 46.4712,
+      "ground_vias": 25,
+      "main_ground_mm2": 780.9913
+     }
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "length_mm"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "r8",
+   "chip": "STM32F103R8T6",
+   "size_mm": "73.66x30.48",
+   "source": "4685790",
+   "seconds": 99.22,
+   "approach": "ordered",
+   "before": {
+    "length_mm": 1305.5772,
+    "bottom_mm": 292.5524,
+    "bends": 199,
+    "vias": 27,
+    "exposed_mm": 1164.0193,
+    "covered_mm": 729.9899,
+    "support_pct": 62.7129,
+    "ground_vias": 36,
+    "main_ground_mm2": 1669.902
+   },
+   "after": {
+    "length_mm": 1304.7098,
+    "bottom_mm": 280.0015,
+    "bends": 186,
+    "vias": 25,
+    "exposed_mm": 1164.5894,
+    "covered_mm": 757.328,
+    "support_pct": 65.0296,
+    "ground_vias": 34,
+    "main_ground_mm2": 1677.9548
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "6e64dfd06b0dd1f3f90ec088a939a1a8204cec49b3d3fa075768dd3feb534658",
+   "placement_sha256": "b6946d62d852f1b3d97271bb7702c67a7eceeb735b58ed4004cc28d1007919da",
+   "pcb_sha256": "241e8171f4d98d04b3d78cd50cf1b2d841a1d18c224c526442e75ab3052aa053",
+   "gerber_sha256": "453b235a78366e4d218c0c9943d782d5d8fdc7427615ed30fbc517da821bb155",
+   "inspection_sha256": "8568c02a497f56294bdc5e7e69cc85dbf79de0e186113d2a2bc5f1cf5a6093d6",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 129,
+    "npth": 2,
+    "vias": 59
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 30.9406,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 32.1832,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "c2aa5385b60ed17ce0f9d93468d4255ff970372cbea88386ff0841ee084deed9",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1304.7098,
+      "bottom_mm": 280.0015,
+      "bends": 186,
+      "vias": 25,
+      "exposed_mm": 1164.5894,
+      "covered_mm": 757.328,
+      "support_pct": 65.0296,
+      "ground_vias": 34,
+      "main_ground_mm2": 1677.9548
+     }
+    },
+    {
+     "method": "plane",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "cw",
+   "chip": "STM32F103C8T6",
+   "size_mm": "60x27.94",
+   "source": "4685790",
+   "seconds": 94.45,
+   "approach": "ordered",
+   "before": {
+    "length_mm": 871.1618,
+    "bottom_mm": 243.4073,
+    "bends": 171,
+    "vias": 24,
+    "exposed_mm": 754.379,
+    "covered_mm": 412.4633,
+    "support_pct": 54.6759,
+    "ground_vias": 31,
+    "main_ground_mm2": 1211.6345
+   },
+   "after": {
+    "length_mm": 870.6928,
+    "bottom_mm": 241.5458,
+    "bends": 166,
+    "vias": 24,
+    "exposed_mm": 754.2383,
+    "covered_mm": 422.6935,
+    "support_pct": 56.0424,
+    "ground_vias": 31,
+    "main_ground_mm2": 1213.8335
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "b7223aec1dea30727f9a9f20de4f086faed21169969d0bf7b6f9203a76c2d760",
+   "placement_sha256": "b3740849089069c57f2f12185cc8655114caef462df13507f81baf89ef33ea2a",
+   "pcb_sha256": "62b669cb8b7d00c30636a442c90a0e674aa14fdcda3d83242e9565bfb4d66b30",
+   "gerber_sha256": "a80bfe8958d0b2c4f1e3ad002840c98e98e7ef39191f4095822223e62bed702a",
+   "inspection_sha256": "8e33c382ab4f37ff3b0bbbb92f17976070a8ddc65d6405f5de170b681c99e667",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 109,
+    "npth": 2,
+    "vias": 55
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 22.6564,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 23.899,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "58ee103b2aec7df46c620041dd1ba80cce91c547162ea1a36987dcb1f61d32de",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 870.6928,
+      "bottom_mm": 241.5458,
+      "bends": 166,
+      "vias": 24,
+      "exposed_mm": 754.2383,
+      "covered_mm": 422.6935,
+      "support_pct": 56.0424,
+      "ground_vias": 31,
+      "main_ground_mm2": 1213.8335
+     }
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "rw",
+   "chip": "STM32F103R8T6",
+   "size_mm": "80x35.56",
+   "source": "4685790",
+   "seconds": 108.41,
+   "approach": "ordered",
+   "before": {
+    "length_mm": 1444.4904,
+    "bottom_mm": 302.9452,
+    "bends": 198,
+    "vias": 25,
+    "exposed_mm": 1304.7397,
+    "covered_mm": 884.859,
+    "support_pct": 67.8188,
+    "ground_vias": 37,
+    "main_ground_mm2": 2254.3891
+   },
+   "after": {
+    "length_mm": 1442.4167,
+    "bottom_mm": 302.4958,
+    "bends": 185,
+    "vias": 25,
+    "exposed_mm": 1302.3301,
+    "covered_mm": 885.3464,
+    "support_pct": 67.9817,
+    "ground_vias": 37,
+    "main_ground_mm2": 2254.5737
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "0053a454f1a46804033d8e14357fe3664e26bbb4ffd37a710e6a53269c58f1c0",
+   "placement_sha256": "f5d87ce105a64e4af0ab8d91b92afb681464d7f612aafee7e2dfa8b3c2cc9847",
+   "pcb_sha256": "dd84a4f1c6e1a2f659707fab0435d30a025aefe71494eb0eb66db3d60539b630",
+   "gerber_sha256": "45573874a642bc11dd7f4a1c8ca76729e4ba44e70749d5bc6178dd944a64186f",
+   "inspection_sha256": "fa6e66385b87b49f224f85d629ea6619f7ab1cbfea17e92f2f9bc9fb80aa30a6",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 132,
+    "npth": 2,
+    "vias": 62
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 34.1106,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 35.3532,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "712a6dad09390b0bd8125f9c1338c8f33d3b79a1b6e0b1aa469fe92a1405abe3",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1442.4167,
+      "bottom_mm": 302.4958,
+      "bends": 185,
+      "vias": 25,
+      "exposed_mm": 1302.3301,
+      "covered_mm": 885.3464,
+      "support_pct": 67.9817,
+      "ground_vias": 37,
+      "main_ground_mm2": 2254.5737
+     }
+    },
+    {
+     "method": "plane",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "cm",
+   "chip": "STM32F103C8T6",
+   "size_mm": "73.66x33.02",
+   "source": "4685790",
+   "seconds": 106.23,
+   "approach": "ordered",
+   "before": {
+    "length_mm": 1044.9018,
+    "bottom_mm": 263.5405,
+    "bends": 173,
+    "vias": 24,
+    "exposed_mm": 927.9571,
+    "covered_mm": 576.6231,
+    "support_pct": 62.139,
+    "ground_vias": 31,
+    "main_ground_mm2": 1955.9073
+   },
+   "after": {
+    "length_mm": 1043.4119,
+    "bottom_mm": 263.4405,
+    "bends": 162,
+    "vias": 24,
+    "exposed_mm": 927.0692,
+    "covered_mm": 576.3516,
+    "support_pct": 62.1692,
+    "ground_vias": 33,
+    "main_ground_mm2": 1955.6747
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "8fa23840e738428eb170d7cf0378b7ef7f65139672ac731366c205e78721105c",
+   "placement_sha256": "42503443566135df022fbf4250453e103d2eee9378156a951724db0d5af337dc",
+   "pcb_sha256": "0ee87e0b943e0c327599ace5db61b872ce0bf30a85bdd542fb0cc6610f905ee2",
+   "gerber_sha256": "dd3ea0e47dd2c23ddb2b6f255d712262f1aef71fe1a0b5ad61a8b6901058b35c",
+   "inspection_sha256": "ab5561f27505c3d1003bd55dba65dbda4e28fae93901c93c406302954cd4f5e6",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 111,
+    "npth": 2,
+    "vias": 57
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 29.4864,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 30.729,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "31068968d236a5aa9a18a6fae6c3b50769a3e36c38f1d381d5686d0e91cb2589",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1043.4119,
+      "bottom_mm": 263.4405,
+      "bends": 162,
+      "vias": 24,
+      "exposed_mm": 927.0692,
+      "covered_mm": 576.3516,
+      "support_pct": 62.1692,
+      "ground_vias": 33,
+      "main_ground_mm2": 1955.6747
+     }
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "rm",
+   "chip": "STM32F103R8T6",
+   "size_mm": "93.98x40.64",
+   "source": "4685790",
+   "seconds": 116.27,
+   "approach": "plane_partial",
+   "before": {
+    "length_mm": 1648.3325,
+    "bottom_mm": 432.6308,
+    "bends": 190,
+    "vias": 23,
+    "exposed_mm": 1509.5097,
+    "covered_mm": 979.4584,
+    "support_pct": 64.8859,
+    "ground_vias": 34,
+    "main_ground_mm2": 3143.7846
+   },
+   "after": {
+    "length_mm": 1648.2621,
+    "bottom_mm": 432.6308,
+    "bends": 186,
+    "vias": 23,
+    "exposed_mm": 1509.5328,
+    "covered_mm": 981.2421,
+    "support_pct": 65.003,
+    "ground_vias": 34,
+    "main_ground_mm2": 3143.6751
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "c51e70cc0c0c22eb42aa418a84d8a708a0d63eb17e49658ee8b7c9af9e0595e5",
+   "placement_sha256": "e1f16019e56beda9536eab202567da3e52f447c4a6f60e21420f3f18d0a134b8",
+   "pcb_sha256": "7bde6bc5d244996480fbd7c33f5be63f90117f0e7e8edcb521203d79e88ed2fb",
+   "gerber_sha256": "172e6288adee49adfea4a788658818d05176e6b5787f7297eb4f66ac6788c701",
+   "inspection_sha256": "401b979015cfe98a45ed919404eb19254e88ec2fd6750cc81c28166b92f52129",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 127,
+    "npth": 2,
+    "vias": 57
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 41.1006,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 42.3432,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "ac594ecddbdc232c78ce0586478ebe404013ada72474448087e641ed61068455",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "bottom_mm"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "predicted"
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1648.2621,
+      "bottom_mm": 432.6308,
+      "bends": 186,
+      "vias": 23,
+      "exposed_mm": 1509.5328,
+      "covered_mm": 981.2421,
+      "support_pct": 65.003,
+      "ground_vias": 34,
+      "main_ground_mm2": 3143.6751
+     }
+    }
+   ]
+  },
+  {
+   "key": "ch",
+   "chip": "STM32F103C8T6",
+   "size_mm": "59.7x25.399",
+   "source": "4685790",
+   "seconds": 90.58,
+   "approach": "ordered_partial",
+   "before": {
+    "length_mm": 800.0082,
+    "bottom_mm": 255.8374,
+    "bends": 185,
+    "vias": 27,
+    "exposed_mm": 682.5383,
+    "covered_mm": 330.1993,
+    "support_pct": 48.3781,
+    "ground_vias": 26,
+    "main_ground_mm2": 1054.9841
+   },
+   "after": {
+    "length_mm": 799.4384,
+    "bottom_mm": 252.9468,
+    "bends": 179,
+    "vias": 27,
+    "exposed_mm": 682.1603,
+    "covered_mm": 333.0463,
+    "support_pct": 48.8223,
+    "ground_vias": 27,
+    "main_ground_mm2": 1057.3802
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "18207252ba4637281564efce10d0ef39e72a79c704ba82f964d1cb030ee1e209",
+   "placement_sha256": "94bb6894bb914b195fd0e19ee72361319a06fee6d34694a18a876255d36c4574",
+   "pcb_sha256": "89a21986605feb9304975e46c6a326d21c5e6df0ed9067d7020a7499667abc50",
+   "gerber_sha256": "0a5436cfb54433ba3c1d20ee4a81b73138d15611ae65d31b9e09fe1868bba190",
+   "inspection_sha256": "16ba35924503033a655fccc3708cfa9515178cccbaf1685ed0427e2dd1de417e",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 108,
+    "npth": 2,
+    "vias": 54
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 22.5064,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 23.749,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "b7aff2009daf8e07771929c9d2ea1f82c8ab132720f10e04792e2e7b3547f622",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 799.4384,
+      "bottom_mm": 252.9468,
+      "bends": 179,
+      "vias": 27,
+      "exposed_mm": 682.1603,
+      "covered_mm": 333.0463,
+      "support_pct": 48.8223,
+      "ground_vias": 27,
+      "main_ground_mm2": 1057.3802
+     }
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "predicted"
+    }
+   ]
+  },
+  {
+   "key": "rh",
+   "chip": "STM32F103R8T6",
+   "size_mm": "81.1x33.02",
+   "source": "4685790",
+   "seconds": 99.12,
+   "approach": "plane",
+   "before": {
+    "length_mm": 1397.5308,
+    "bottom_mm": 350.8132,
+    "bends": 198,
+    "vias": 24,
+    "exposed_mm": 1258.5734,
+    "covered_mm": 807.6775,
+    "support_pct": 64.1741,
+    "ground_vias": 35,
+    "main_ground_mm2": 2076.8495
+   },
+   "after": {
+    "length_mm": 1394.2863,
+    "bottom_mm": 348.9231,
+    "bends": 186,
+    "vias": 24,
+    "exposed_mm": 1255.4208,
+    "covered_mm": 808.0078,
+    "support_pct": 64.3615,
+    "ground_vias": 35,
+    "main_ground_mm2": 2078.0832
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "4869f6a34f2add452f22f3ad937bfdd666005c195b93c48332b39567b6ba9601",
+   "placement_sha256": "d8c42f92547acdd7bb1d7cd65b7aca2ecd4c86096e65d7a3bcb8294353185aeb",
+   "pcb_sha256": "80f58cda4aff96bfc05143d6761d0d0a341797a3fc1064a9ac44868234064f9e",
+   "gerber_sha256": "2c290377f92c96400cd7a9cd64f4bec4b1443ec087a101d2635b15ea6340fb94",
+   "inspection_sha256": "2b855654433d4531682e6589b9eeaa19919dfa051ec109140606ca0bae1be1e3",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 129,
+    "npth": 2,
+    "vias": 59
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 34.6606,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 35.9032,
+     "gap_mm": 0.0
+    }
+   },
+   "prior_pcb_sha256": "bf0a023c361561b14ece4aac9e1bc6e8b2b80c019b84a017298031d6c161dbe4",
+   "prior_pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "prior_after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "predicted"
+    },
+    {
+     "method": "plane",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1394.2863,
+      "bottom_mm": 348.9231,
+      "bends": 186,
+      "vias": 24,
+      "exposed_mm": 1255.4208,
+      "covered_mm": 808.0078,
+      "support_pct": 64.3615,
+      "ground_vias": 35,
+      "main_ground_mm2": 2078.0832
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca",
+   "chip": "STM32F103C8T6",
+   "size_mm": "55.963x23.217",
+   "source": "first",
+   "seconds": 99.97,
+   "approach": "plane_partial",
+   "before": {
+    "length_mm": 775.4272,
+    "bottom_mm": 246.4402,
+    "bends": 192,
+    "vias": 24,
+    "exposed_mm": 657.4274,
+    "covered_mm": 298.3796,
+    "support_pct": 45.3859,
+    "ground_vias": 25,
+    "main_ground_mm2": 849.8662
+   },
+   "after": {
+    "length_mm": 775.0656,
+    "bottom_mm": 244.0361,
+    "bends": 185,
+    "vias": 24,
+    "exposed_mm": 657.4192,
+    "covered_mm": 301.6111,
+    "support_pct": 45.878,
+    "ground_vias": 23,
+    "main_ground_mm2": 852.5205
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "21a794484e4a4b3244fc763c39a31bc1397b55ff691127fe87a9fbf2f6999f49",
+   "placement_sha256": "92bb8f6ff80dc5f37673b1b71f9df6e27018e31443bf062763d43c8e4a1f1fbb",
+   "pcb_sha256": "f5e441d0e1013ca00b3a2606e4a5f78692b5317f6062571181d26de3101d9e43",
+   "gerber_sha256": "66770136deb194963697e5c632290fec47b46a69bed2a56671101f14cb1020ef",
+   "inspection_sha256": "a63200342a3ba1b6c3afe979d800c88706e0171f6d0e6770e74262ec4cda9ab4",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 101,
+    "npth": 2,
+    "vias": 47
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 20.6379,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 21.8805,
+     "gap_mm": 0.0
+    }
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "predicted"
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "length_mm",
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 775.0656,
+      "bottom_mm": 244.0361,
+      "bends": 185,
+      "vias": 24,
+      "exposed_mm": 657.4192,
+      "covered_mm": 301.6111,
+      "support_pct": 45.878,
+      "ground_vias": 23,
+      "main_ground_mm2": 852.5205
+     }
+    }
+   ]
+  },
+  {
+   "key": "cb",
+   "chip": "STM32F103C8T6",
+   "size_mm": "64.127x30.801",
+   "source": "first",
+   "seconds": 91.5,
+   "approach": "plane_partial",
+   "before": {
+    "length_mm": 935.8663,
+    "bottom_mm": 241.7847,
+    "bends": 175,
+    "vias": 25,
+    "exposed_mm": 818.9039,
+    "covered_mm": 483.1132,
+    "support_pct": 58.9951,
+    "ground_vias": 32,
+    "main_ground_mm2": 1503.5666
+   },
+   "after": {
+    "length_mm": 935.8414,
+    "bottom_mm": 241.7847,
+    "bends": 169,
+    "vias": 25,
+    "exposed_mm": 818.9781,
+    "covered_mm": 483.9135,
+    "support_pct": 59.0875,
+    "ground_vias": 32,
+    "main_ground_mm2": 1503.3381
+   },
+   "nets": 51,
+   "pads": 185,
+   "assigned": 182,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "9a0d4354584de70e927dffe5bf153b51ebcc11f5750b35163d2f48ded2270828",
+   "placement_sha256": "6fccea15ae06c4df71e446367f15a17900612fd5894b2417d3e7b50327e6b896",
+   "pcb_sha256": "34bef93c08d5b0d66b4089d1a58a3e0cf60525ac53abec16d6d33fb991eb2a71",
+   "gerber_sha256": "611e3cef4e8b9818b00e6a44fc37445a9b7bea7afa46149dddafd00289d1a8b0",
+   "inspection_sha256": "ae3d2d44212b97e29ba2f1b6b22ff951a82a6aef885185318a2c511aceb2e8cb",
+   "connectivity": {
+    "nets": 51,
+    "nc": 3,
+    "numbered_pads": 185,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 111,
+    "npth": 2,
+    "vias": 57
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 24.7199,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 25.9625,
+     "gap_mm": 0.0
+    }
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "length_mm"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "predicted"
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "bottom_mm",
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 935.8414,
+      "bottom_mm": 241.7847,
+      "bends": 169,
+      "vias": 25,
+      "exposed_mm": 818.9781,
+      "covered_mm": 483.9135,
+      "support_pct": 59.0875,
+      "ground_vias": 32,
+      "main_ground_mm2": 1503.3381
+     }
+    }
+   ]
+  },
+  {
+   "key": "ra",
+   "chip": "STM32F103R8T6",
+   "size_mm": "77.481x31.417",
+   "source": "first",
+   "seconds": 101.09,
+   "approach": "plane",
+   "before": {
+    "length_mm": 1324.9109,
+    "bottom_mm": 303.8466,
+    "bends": 202,
+    "vias": 27,
+    "exposed_mm": 1183.612,
+    "covered_mm": 741.6854,
+    "support_pct": 62.6629,
+    "ground_vias": 36,
+    "main_ground_mm2": 1853.1112
+   },
+   "after": {
+    "length_mm": 1321.4533,
+    "bottom_mm": 289.5953,
+    "bends": 193,
+    "vias": 25,
+    "exposed_mm": 1181.8018,
+    "covered_mm": 754.5866,
+    "support_pct": 63.8505,
+    "ground_vias": 36,
+    "main_ground_mm2": 1862.1814
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "5aaaa3b75750cb9566e276b7bcace65b868fb1771d36890cfd7a9091817cb988",
+   "placement_sha256": "9739f0c9b6413e81212af7d031c0906f4d9b0c26f8599c61a3229f7d15d590a9",
+   "pcb_sha256": "c98b786b98fb40e891c5c2af8288885dbba6b3f5852f5cd0a39d4d5b76d778d8",
+   "gerber_sha256": "19fa9997559d7485570763d4f8fa3a93e5209f7ec9e8c49edf766dbad34a5d55",
+   "inspection_sha256": "331be0821f84fb99e79e4c7d9f7991b158f3ef05cc3a19895c6c5a623b2b2245",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 131,
+    "npth": 2,
+    "vias": 61
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 32.8511,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 34.0937,
+     "gap_mm": 0.0
+    }
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "predicted"
+    },
+    {
+     "method": "plane",
+     "status": "qualified",
+     "measured": {
+      "length_mm": 1321.4533,
+      "bottom_mm": 289.5953,
+      "bends": 193,
+      "vias": 25,
+      "exposed_mm": 1181.8018,
+      "covered_mm": 754.5866,
+      "support_pct": 63.8505,
+      "ground_vias": 36,
+      "main_ground_mm2": 1862.1814
+     }
+    }
+   ]
+  },
+  {
+   "key": "rb",
+   "chip": "STM32F103R8T6",
+   "size_mm": "85.014x38.613",
+   "source": "first",
+   "seconds": 245.48,
+   "approach": "initial",
+   "before": {
+    "length_mm": 1533.5913,
+    "bottom_mm": 347.6224,
+    "bends": 195,
+    "vias": 24,
+    "exposed_mm": 1393.141,
+    "covered_mm": 937.1096,
+    "support_pct": 67.266,
+    "ground_vias": 35,
+    "main_ground_mm2": 2663.9214
+   },
+   "after": {
+    "length_mm": 1533.5913,
+    "bottom_mm": 347.6224,
+    "bends": 195,
+    "vias": 24,
+    "exposed_mm": 1393.141,
+    "covered_mm": 937.1096,
+    "support_pct": 67.266,
+    "ground_vias": 35,
+    "main_ground_mm2": 2663.9214
+   },
+   "nets": 65,
+   "pads": 219,
+   "assigned": 216,
+   "client": "4.1.148.7025a4ca",
+   "pcb": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "after_repour": {
+    "drc": "passed",
+    "issues": 0,
+    "types": {},
+    "ratlines": 0
+   },
+   "format_info": [
+    1,
+    1
+   ],
+   "rules_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7",
+   "unchanged_on_repour": true,
+   "schematic_sha256": "59669197bb21728f02bd7d438c37e20f61ede55079c0ab2583e04b8affcbac9f",
+   "placement_sha256": "64424ece6cbea3fc2e82d1e91e01719aa77aeab7c3af0c668dc4731665f78220",
+   "pcb_sha256": "e164762e82959489896661ee1211a6108cb84e2f0894dec91179369cf1dec2f5",
+   "gerber_sha256": "47c27089472fb4e4d3284236730f58668867b619b1742f42274f52025fc209d6",
+   "inspection_sha256": "64806d08b80f8b135925239a7c0acfde00b376a444b4452c408c0ec6ad1fd41b",
+   "connectivity": {
+    "nets": 65,
+    "nc": 3,
+    "numbered_pads": 219,
+    "min_clearance_mm": 0.16,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+   },
+   "drills": {
+    "plated": 129,
+    "npth": 2,
+    "vias": 59
+   },
+   "usb": {
+    "PA11": {
+     "length_mm": 36.6176,
+     "gap_mm": 0.0
+    },
+    "PA12": {
+     "length_mm": 37.8602,
+     "gap_mm": 0.0
+    }
+   },
+   "trials": [
+    {
+     "method": "ordered",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "ordered_partial",
+     "status": "duplicate"
+    },
+    {
+     "method": "plane",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "plane_partial",
+     "status": "screened_out",
+     "reason": [
+      "support_pct"
+     ]
+    },
+    {
+     "method": "shorten",
+     "status": "regression",
+     "reason": [
+      "support_pct"
+     ],
+     "timeout_retries": 1,
+     "measured": {
+      "length_mm": 1533.5913,
+      "bottom_mm": 347.6224,
+      "bends": 189,
+      "vias": 24,
+      "exposed_mm": 1393.2612,
+      "covered_mm": 936.4046,
+      "support_pct": 67.2096,
+      "ground_vias": 35,
+      "main_ground_mm2": 2663.7642
+     }
+    }
+   ]
+  }
+ ],
+ "original_invoke_retry": {
+  "key": "c8",
+  "first_seconds": 127.22,
+  "code": "NATIVE_CHECK",
+  "same_input_rerun": "passed"
+ }
+}

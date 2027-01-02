@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C8 Classic Type-C 可调版 · 37 路 IO 速查</title>
+<style>
+*{box-sizing:border-box}html{background:#eef3f1;color:#163735;font:16px/1.7 "Microsoft YaHei",sans-serif}
+body{margin:0 auto;max-width:1220px;padding:36px 28px}a{color:#016f65;font-weight:600;text-underline-offset:4px}
+header{border-top:5px solid #0c8276;padding:17px 0 12px}h1{font-size:clamp(25px,3.2vw,41px);line-height:1.25;letter-spacing:-.03em;margin:8px 0}
+h2{font-size:20px;margin:0 0 10px}p{margin:6px 0 12px}header b,small,code,td:first-child{font-family:Consolas,monospace}
+header b{letter-spacing:1.7px;color:#007268}code{overflow-wrap:anywhere}nav{display:flex;gap:10px 24px;flex-wrap:wrap;margin:14px 0}
+section{padding:22px 24px;background:white;border:1px solid #d7e4df;border-radius:11px;margin:15px 0}
+.ports{overflow-x:auto;padding:8px 0}.strip{display:grid;min-width:990.0px;grid-template-columns:40px repeat(20,1fr);gap:3px;align-items:center;margin-bottom:4px}
+.strip a{font:600 15px/1.5 Consolas,monospace;text-decoration:none;text-align:center;background:#e2f3ed;border-radius:4px;padding:5px 0}
+.strip a[href]:hover,.strip a[href]:focus{background:#086e62;color:white}.strip small{display:block;font-size:12px;opacity:.72}.strip .supply{background:#fff0d5;color:#735025}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px 10px;border-bottom:1px solid #e3ece9}td:nth-child(-n+3){white-space:nowrap;font-family:Consolas,monospace;font-weight:600}
+tr:target{background:#ffe9b4}thead{position:sticky;top:0;background:#183e3b;color:#fff}tr{scroll-margin-top:65px}
+.note{border-left:4px solid #d58b20;padding:0 14px;background:#fff8e9}footer{font-size:14px;color:#4e6864;margin:20px 0}li{margin:5px 0}
+@media(max-width:650px){body{padding:15px 9px}section{padding:15px 12px}td,th{font-size:13px;padding:7px 4px}}
+@media print{html{background:white}body{padding:0}section{padding:5px;border:0}.strip{min-width:0;grid-template-columns:25px repeat(20,1fr)}.strip a,.strip small{font-size:8px}tr{break-inside:avoid}thead{position:static}}
+</style>
+<header id="start">
+<b>C8 CLASSIC TYPE-C 可调版　/　STM32F103C8T6</b>
+<h1>37 路 IO 引出与复用条件</h1>
+<p>60 × 27.94 mm　·　双层　·　USB Type-C　·　SWD　·　8 MHz 与 32.768 kHz</p>
+<nav><a href="inspection.html">正反面与原理图联查</a><a href="schematic.png">查看 原理图 原图</a><a href="pcb.png">查看 PCB 原图</a><a href="pin-map.csv">引脚表</a><a href="parts.csv">装配清单</a><a href="nets.csv">逐网端点</a><a href="#pins">查使用条件</a></nav>
+</header>
+<section>
+<h2>从元件面看，USB 朝左</h2>
+<p>两排各 20 针，间距 2.54 mm。P1 在上、P2 在下，SWD 一端为 1 脚，向 USB 方向编号，两排中心距为 20.32 mm。P3 是右侧弯针，从下往上编号。P4 是背面焊点，表中按顶视投影从左到右排列。点绿色信号名可跳转。</p>
+<div class="ports"><div class="strip"><strong>P1</strong><a class="supply"><small>20</small>GND</a><a class="supply"><small>19</small>GND</a><a class="supply"><small>18</small>+3V3</a><a class="supply"><small>17</small>NRST</a><a href="#PB11"><small>16</small>PB11</a><a href="#PB10"><small>15</small>PB10</a><a href="#PB1"><small>14</small>PB1</a><a href="#PB0"><small>13</small>PB0</a><a href="#PA7"><small>12</small>PA7</a><a href="#PA6"><small>11</small>PA6</a><a href="#PA5"><small>10</small>PA5</a><a href="#PA4"><small>09</small>PA4</a><a href="#PA3"><small>08</small>PA3</a><a href="#PA2"><small>07</small>PA2</a><a href="#PA1"><small>06</small>PA1</a><a href="#PA0"><small>05</small>PA0</a><a href="#PC15"><small>04</small>PC15</a><a href="#PC14"><small>03</small>PC14</a><a href="#PC13"><small>02</small>PC13</a><a class="supply"><small>01</small>VB</a></div><div class="strip"><strong>P2</strong><a href="#PB12"><small>20</small>PB12</a><a href="#PB13"><small>19</small>PB13</a><a href="#PB14"><small>18</small>PB14</a><a href="#PB15"><small>17</small>PB15</a><a href="#PA8"><small>16</small>PA8</a><a href="#PA9"><small>15</small>PA9</a><a href="#PA10"><small>14</small>PA10</a><a href="#PA11"><small>13</small>PA11</a><a href="#PA12"><small>12</small>PA12</a><a href="#PA15"><small>11</small>PA15</a><a href="#PB3"><small>10</small>PB3</a><a href="#PB4"><small>09</small>PB4</a><a href="#PB5"><small>08</small>PB5</a><a href="#PB6"><small>07</small>PB6</a><a href="#PB7"><small>06</small>PB7</a><a href="#PB8"><small>05</small>PB8</a><a href="#PB9"><small>04</small>PB9</a><a class="supply"><small>03</small>+5V</a><a class="supply"><small>02</small>GND</a><a class="supply"><small>01</small>+3V3</a></div><div class="strip"><strong>P3</strong><a class="supply"><small>01</small>+3V3</a><a href="#PA13"><small>02</small>PA13</a><a href="#PA14"><small>03</small>PA14</a><a class="supply"><small>04</small>GND</a></div><div class="strip"><strong>P4</strong><a href="#PB2"><small>01</small>PB2</a><a href="#PD1"><small>02</small>PD1</a><a href="#PD0"><small>03</small>PD0</a></div></div>
+<p>两排针引出 32 路，P3 含 PA13 和 PA14，P4 补出 PB2、PD1、PD0。翻到背面、保持上边不变时，P4 丝印从左到右读作 D0、D1、B2。</p>
+<p class="note">37 路指物理上均能接触。板载晶振、USB、调试口和启动电平会占用部分引脚。不能把它们同时当成独立 GPIO 使用。</p>
+</section>
+<section><h2>打开与使用</h2>
+<p>请保留完整文件夹，在嘉立创 EDA 专业版打开 <code>Classic-STM32F103C8T6-60x27.94/Classic-STM32F103C8T6-60x27.94.eprj3</code>。原理图位于 Main / MCU，板图位于 Layout。初次查看正面时，背面丝印可在图层面板切换。</p>
+<ul>
+<li>JP1 靠上排的一行为 BOOT0，靠复位键的一行为 BOOT1。断电后换跳帽。正常启动两只都靠 USB，短接 3–5 和 4–6。进入系统存储器时仅将 BOOT0 移向主控，短接 1–3，BOOT1 保持 4–6。重新上电或复位后采样。Type-C 数据线接 PA11、PA12，不能据此推定支持 USB 引导下载。</li>
+<li>USB 供电经过 D4 到 5V。3V3 和 SWD 上的 3V3 均与稳压输出共网，请避免多电源互灌。VB 为后备电源输入。PA12 有固定上拉，外供电接 USB 前核对 VBUS 检测与上拉时序。</li>
+<li>PWR 常亮，PC13 拉低时绿灯亮。PB2 经 10 kΩ 接 BOOT1 跳帽，复位采样时请勿外部驱动。P4 为三个背面焊点。PC14、PC15 与低速晶体共用，停用 LSE 并卸下 X2、C4、C6 后再作 IO。X1 用 3225 四脚晶体，X2 用 3215 两脚晶体。按等效寄生 4 pF 估算负载，打样后确认起振与频偏。</li>
+<li>PD0、PD1 改作 IO 前应切换到内部时钟并停用 HSE。断电后移除 X1、C3、C5，并在固件中配置 PD01_REMAP。此时不能沿用依赖 HSE 的 USB 时钟方案。</li>
+</ul>
+</section>
+<section id="pins"><h2>按主控物理脚号查询</h2>
+<table><thead><tr><th>GPIO</th><th>脚号</th><th>端子</th><th>复用与限制</th></tr></thead><tbody><tr id="PC13"><td>PC13</td><td>2</td><td>P1.2</td><td>板载灯低电平点亮，注意备份域驱动限制</td></tr><tr id="PC14"><td>PC14</td><td>3</td><td>P1.3</td><td>需停用 LSE 并卸下 X2、C4、C6，受备份域输出限制</td></tr><tr id="PC15"><td>PC15</td><td>4</td><td>P1.4</td><td>需停用 LSE 并卸下 X2、C4、C6，受备份域输出限制</td></tr><tr id="PD0"><td>PD0</td><td>5</td><td>P4.3</td><td>需停用 HSE，移除 X1、C3、C5，使用内部时钟并设置 AFIO_MAPR.PD01_REMAP</td></tr><tr id="PD1"><td>PD1</td><td>6</td><td>P4.2</td><td>需停用 HSE，移除 X1、C3、C5，使用内部时钟并设置 AFIO_MAPR.PD01_REMAP</td></tr><tr id="PA0"><td>PA0</td><td>10</td><td>P1.5</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA1"><td>PA1</td><td>11</td><td>P1.6</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA2"><td>PA2</td><td>12</td><td>P1.7</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA3"><td>PA3</td><td>13</td><td>P1.8</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA4"><td>PA4</td><td>14</td><td>P1.9</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA5"><td>PA5</td><td>15</td><td>P1.10</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA6"><td>PA6</td><td>16</td><td>P1.11</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA7"><td>PA7</td><td>17</td><td>P1.12</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB0"><td>PB0</td><td>18</td><td>P1.13</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB1"><td>PB1</td><td>19</td><td>P1.14</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB2"><td>PB2</td><td>20</td><td>P4.1</td><td>BOOT1 经 R6 接 JP1，复位采样时避免外部驱动</td></tr><tr id="PB10"><td>PB10</td><td>21</td><td>P1.15</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB11"><td>PB11</td><td>22</td><td>P1.16</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB12"><td>PB12</td><td>25</td><td>P2.20</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB13"><td>PB13</td><td>26</td><td>P2.19</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB14"><td>PB14</td><td>27</td><td>P2.18</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB15"><td>PB15</td><td>28</td><td>P2.17</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA8"><td>PA8</td><td>29</td><td>P2.16</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA9"><td>PA9</td><td>30</td><td>P2.15</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA10"><td>PA10</td><td>31</td><td>P2.14</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PA11"><td>PA11</td><td>32</td><td>P2.13</td><td>与 USB D− 共用，作 GPIO 时断开 USB 数据连接</td></tr><tr id="PA12"><td>PA12</td><td>33</td><td>P2.12</td><td>与 USB D+ 共用，作 GPIO 时断开 USB 并按需卸下 R7</td></tr><tr id="PA13"><td>PA13</td><td>34</td><td>P3.2</td><td>SWDIO，释放调试端口后才作 GPIO，保留恢复下载手段</td></tr><tr id="PA14"><td>PA14</td><td>37</td><td>P3.3</td><td>SWCLK，释放调试端口后才作 GPIO，保留恢复下载手段</td></tr><tr id="PA15"><td>PA15</td><td>38</td><td>P2.11</td><td>JTAG 复用，保留 SWD 时可单独释放 JTAG</td></tr><tr id="PB3"><td>PB3</td><td>39</td><td>P2.10</td><td>JTAG 复用，保留 SWD 时可单独释放 JTAG</td></tr><tr id="PB4"><td>PB4</td><td>40</td><td>P2.9</td><td>JTAG 复用，保留 SWD 时可单独释放 JTAG</td></tr><tr id="PB5"><td>PB5</td><td>41</td><td>P2.8</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB6"><td>PB6</td><td>42</td><td>P2.7</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB7"><td>PB7</td><td>43</td><td>P2.6</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB8"><td>PB8</td><td>45</td><td>P2.5</td><td>普通引出，按数据手册选择复用功能</td></tr><tr id="PB9"><td>PB9</td><td>46</td><td>P2.4</td><td>普通引出，按数据手册选择复用功能</td></tr></tbody></table><p><a href="#start">回到接口表 ↑</a></p>
+</section>
+<footer>本板含 296 段走线、55 个过孔和双面 GND 实铜。专业版初开和重铺后均为零飞线、DRC 零项，可查看<a href="verification.json">本次检查记录</a>。改图后请重铺并在专业版重新检查。送板前还须复核具体订料封装、晶振负载、USB 叠层和实物配合。<br>
+接口参考 Classic R02，本板的具体针序以本页与板上标识为准，芯片请查 <a href="https://www.st.com/resource/en/datasheet/stm32f103c8.pdf">ST DS5319</a> 和 <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">RM0008</a>。本板独立绘制，包含额外 IO 焊点。</footer>
+</html>

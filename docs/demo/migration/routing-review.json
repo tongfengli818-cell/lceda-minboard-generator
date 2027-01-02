@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "grid": false,
+  "selected": "initial",
+  "groups": [],
+  "quality": {
+    "total": {
+      "length_mm": 161.956,
+      "bottom_mm": 10.1,
+      "bends": 29,
+      "vias": 4,
+      "exposed_mm": 134.232,
+      "covered_mm": 118.7573,
+      "support_pct": 88.4717,
+      "ground_vias": 16,
+      "main_ground_mm2": 923.5572
+    },
+    "net": {
+      "BOOT0": {
+        "length_mm": 1.9738,
+        "bottom_mm": 0.0,
+        "bends": 1,
+        "vias": 0,
+        "exposed_mm": 0.7374,
+        "covered_mm": 0.7374,
+        "support_pct": 100.0
+      },
+      "BOOT1": {
+        "length_mm": 2.2142,
+        "bottom_mm": 0.0,
+        "bends": 1,
+        "vias": 0,
+        "exposed_mm": 0.9778,
+        "covered_mm": 0.9778,
+        "support_pct": 100.0
+      },
+      "NRST": {
+        "length_mm": 18.2549,
+        "bottom_mm": 0.0,
+        "bends": 2,
+        "vias": 0,
+        "exposed_mm": 15.5807,
+        "covered_mm": 15.2241,
+        "support_pct": 97.7117
+      },
+      "SWCLK": {
+        "length_mm": 20.3848,
+        "bottom_mm": 0.0,
+        "bends": 5,
+        "vias": 0,
+        "exposed_mm": 18.9348,
+        "covered_mm": 18.5783,
+        "support_pct": 98.1172
+      },
+      "SWDIO": {
+        "length_mm": 6.3072,
+        "bottom_mm": 0.0,
+        "bends": 2,
+        "vias": 0,
+        "exposed_mm": 4.8572,
+        "covered_mm": 4.5007,
+        "support_pct": 92.6597
+      },
+      "UART_RX": {
+        "length_mm": 20.289,
+        "bottom_mm": 5.05,
+        "bends": 3,
+        "vias": 2,
+        "exposed_mm": 17.639,
+        "covered_mm": 12.1195,
+        "support_pct": 68.7086
+      },
+      "UART_TX": {
+        "length_mm": 22.0461,
+        "bottom_mm": 5.05,
+        "bends": 3,
+        "vias": 2,
+        "exposed_mm": 19.3961,
+        "covered_mm": 13.6679,
+        "support_pct": 70.4673
+      },
+      "VCC3V3": {
+        "length_mm": 70.486,
+        "bottom_mm": 0.0,
+        "bends": 12,
+        "vias": 0,
+        "exposed_mm": 56.109,
+        "covered_mm": 52.9516,
+        "support_pct": 94.3727
+      }
+    }
+  },
+  "baseline": {
+    "length_mm": 161.956,
+    "bottom_mm": 10.1,
+    "bends": 29,
+    "vias": 4,
+    "exposed_mm": 134.232,
+    "covered_mm": 118.7573,
+    "support_pct": 88.4717,
+    "ground_vias": 16,
+    "main_ground_mm2": 923.5572
+  },
+  "trials": [],
+  "pcb_sha256": "0a6d2eb68cedfb25af16dde069581e64fc1c9df948d0f09341d2f97085178212"
+}
