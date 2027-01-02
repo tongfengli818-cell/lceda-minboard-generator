@@ -79,6 +79,8 @@ def report(path: Path, plan, checks, images):
                        f'{count["info"]} 提示　')
     files = [("逐脚表", "pin-map.csv"), ("器件表", "parts.csv"), ("针网表", "nets.csv"),
              ("检查详情", "verification.json")]
+    if checks.get("manufacturing") and (path / "inspection.html").is_file():
+        files.insert(0, ("双面实铜联查", "inspection.html"))
     if (path / "peripheral-review.csv").is_file():
         files.append(("外围变更", "peripheral-review.csv"))
     links = "".join(f'<a href="{f}">{t} ↗</a>' for t, f in files)

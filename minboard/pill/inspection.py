@@ -82,15 +82,22 @@ def context(plan, native, fab, routing):
                 parts=parts, nets=b["nets"], native=native, fab=fab, routing=routing)
 
 
+def review_template(core):
+    """按输出类型选择同目录证据。核心板提供外围变更表，Classic 才生成画板规则检查。"""
+    template = Path(__file__).with_name("inspection.html").read_text(encoding="utf-8")
+    guide = '<a href="report.html">迁移核对单</a>' if core else '<a href="index.html">引脚速查</a>'
+    review = ('<a href="peripheral-review.csv">外围变更</a>' if core
+              else '<a href="design-check.json">画板规则</a>')
+    return template.replace("@@GUIDE@@", guide).replace("@@REVIEW@@", review)
+
+
 def inspection(folder, plan, cu, native, routing, blob, images):
     """原生制造包留在本次本地输出。页面只嵌入需要显示的数字、文字和离线矢量图。"""
     report, views = inspect_fabrication(blob, plan, cu)
     report["pcb_sha256"] = routing["pcb_sha256"]
     data = context(plan, native, report, routing)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    template = Path(__file__).with_name("inspection.html").read_text(encoding="utf-8")
-    if plan["board"].get("rectangular_core"):
-        template = template.replace('href="index.html">引脚速查', 'href="report.html">迁移核对单')
+    template = review_template(plan["board"].get("rectangular_core", False))
     sheet = ""
     if "原理图" in images:
         sheet = '<a href="schematic.png" target="_blank" rel="noopener">原理图原图 ↗</a>'

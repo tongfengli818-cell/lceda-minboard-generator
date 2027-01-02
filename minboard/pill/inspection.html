@@ -50,7 +50,7 @@ td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white
 <body>
 <header><div class="wrap"><div class="logo">
 <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006b60"/><path d="M7 23V9l9 9 9-9v14" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/><circle cx="7" cy="23" r="2.3" fill="#ffce77"/><circle cx="25" cy="23" r="2.3" fill="#ffce77"/></svg>
-MinBoard <small>原理图与 PCB 联查</small></div><nav class="links">@@SHEET@@<a href="index.html">引脚速查</a><a href="parts.csv">装配清单</a><a href="verification.json">验收数据</a></nav></div></header>
+MinBoard <small>原理图与 PCB 联查</small></div><nav class="links">@@SHEET@@@@GUIDE@@<a href="parts.csv">装配清单</a><a href="verification.json">验收数据</a></nav></div></header>
 <main class="wrap">
 <section class="row title"><div><h1 id="title"></h1><p id="meta"></p></div><div class="row"><span class="tag" id="status">读取检查结果</span><span class="sub" id="version"></span></div></section>
 <div class="layout">
@@ -73,7 +73,7 @@ MinBoard <small>原理图与 PCB 联查</small></div><nav class="links">@@SHEET@
 </aside>
 </div>
 <section class="card lower">
-<div class="row" style="justify-content:space-between"><h2>同一份工程的交叉核对</h2><nav class="links"><a href="design-check.json">画板规则</a><a href="routing-review.json">寻优数据</a><a href="manufacturing-check.json">制造层检查</a></nav></div>
+<div class="row" style="justify-content:space-between"><h2>同一份工程的交叉核对</h2><nav class="links">@@REVIEW@@<a href="routing-review.json">寻优数据</a><a href="manufacturing-check.json">制造层检查</a></nav></div>
 <div class="grid"><div><h3>原理图与实物焊盘</h3><p id="pinsProof"></p></div><div><h3>原生初开与重铺</h3><p id="nativeProof"></p></div><div><h3>钻后连通与丝印</h3><p id="fabProof"></p></div></div>
 <details><summary>展开布线候选与取舍</summary><div class="scroll"><table>
 <thead><tr><th>走法</th><th>结果</th><th>非地孔</th><th>转弯</th><th>背面 mm</th><th>非地总长 mm</th><th>地铜覆盖</th></tr></thead>

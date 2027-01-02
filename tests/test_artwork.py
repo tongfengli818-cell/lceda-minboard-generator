@@ -20,6 +20,18 @@ def gerber(data):
 
 @unittest.skipUnless(GEOMETRY, "需要 Shapely 2")
 class Layers(unittest.TestCase):
+    def test_review_links_follow_profile(self):
+        from minboard.pill.inspection import review_template
+        from .test_report import ReviewHTML
+
+        for core in (True, False):
+            with self.subTest(core=core):
+                doc = ReviewHTML()
+                doc.feed(review_template(core))
+                common = {"parts.csv", "verification.json", "routing-review.json", "manufacturing-check.json"}
+                expected = {"report.html", "peripheral-review.csv"} if core else {"index.html", "design-check.json"}
+                self.assertEqual(set(doc.links), common | expected)
+
     def test_gerber_polarities_and_curves(self):
         from shapely.geometry import Point
         from minboard.pill.artwork import image, primitives

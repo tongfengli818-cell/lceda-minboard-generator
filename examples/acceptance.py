@@ -4,6 +4,7 @@ import argparse
 import csv
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -86,6 +87,12 @@ def run_cases(output, native, eda, viewer):
                           connectivity=cu, route=verify["routing_review"]["total"])
         else:
             check(not verify["drc"] and not row["routed"], "预布局被误报为已验收")
+        # 联查页随板型切换证据入口，下载解压后所有相对链接也应能打开。
+        for page in dest.glob("*.html"):
+            for href in re.findall(r'href="([^"]+)"', page.read_text(encoding="utf-8")):
+                if not href.startswith(("#", "https://")):
+                    linked = (dest / href.split("#", 1)[0]).resolve()
+                    check(linked.is_relative_to(dest) and linked.is_file(), f"{page.name} 缺少同目录附件 {href}")
         passed.append(result)
         return circuit, index, plan
 
