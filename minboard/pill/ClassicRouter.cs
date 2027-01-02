@@ -7,7 +7,7 @@ using System.Linq;
 using System.Numerics;
 using System.Globalization;
 
-public static class ClassicRouter
+public static partial class ClassicRouter
 {
     // 长度单位 mm，0.05 mm 网格适配 0.5 mm 的 MCU 引脚。普通线 0.16，电源 0.25，孔环 0.55。
     const double cell=.05;
@@ -207,6 +207,7 @@ public static class ClassicRouter
                     g=(move%2==1?1.414214f:1.0f)*(z==1?bottom:1.0f);
                     if(dr>=0 && move!=dr)g+=bend;
                     g+=price[b]+pain[key]*limit+(clash?bias:0);
+                    if(shadowWeight>0)g+=shadowCost(b);
                 }
                 g+=cost[p];
                 if(mark[b]==v && cost[b]<=g+.0001f)continue;

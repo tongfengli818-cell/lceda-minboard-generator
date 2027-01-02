@@ -9,7 +9,7 @@ from .geometry import frame, shapes, validate
 from .plane import RADIUS, usb_return
 
 
-def stitch(plan, cu, *, preflight=False):
+def stitch(plan, cu, *, preflight=False, prediction=None):
     """在可同时接触两面实铜的位置缝合。预测只用于选点，交付时另查原生重铺的真实轮廓。"""
     items = list(shapes(plan, cu))
     b = plan["board"]
@@ -101,4 +101,7 @@ def stitch(plan, cu, *, preflight=False):
         reference = usb_return(cu, predicted)
         if any(m["gap_mm"] for m in reference.values()):
             raise Conflict("USB_RETURN", "预计 USB 主干参考面不连续。", detail=reference)
+        if prediction is not None:
+            # 只允许优化器据此预选。POURED 仍必须来自这份工程的专业版重铺。
+            prediction.update(predicted)
     return cu

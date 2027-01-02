@@ -74,7 +74,39 @@ def request(model):
             yield f"T {index[net]} {group[0]} " + " ".join(map(str, pts))
 
 
-def solve(model: Fanout, seed, rounds=60):
+def bundles(model):
+    """从实际管脚与排针恢复同向信号组。顺序翻转就断组，不按 PA 数字或预设通道排序。"""
+    banks = {}
+    for net, terminals in tasks(model).items():
+        if net in POWER or len(terminals) != 2 or any(len(g) != 1 for g in terminals):
+            continue
+        a, b = sorted(g[0] for g in terminals)
+        port = a.split(".")[0]
+        if port not in ("P1", "P2") or not b.startswith("U1."):
+            continue
+        # 使用封装自身坐标识别芯片边。即使 MCU 旋转 45°，同一侧仍有一致的法向。
+        p, u = model.pads[a], model.pads[b]
+        x, y = u["dx"], u["dy"]
+        normal, along = (x, y) if abs(x) > abs(y) else (y, x)
+        side = (abs(x) > abs(y), normal > 0)
+        banks.setdefault((port, side), []).append((p["x"], along, net))
+    for key in sorted(banks):
+        group, direction = [], 0
+        for _, pos, net in sorted(banks[key]):
+            if group:
+                delta = pos - group[-1][0]
+                if delta == 0 or delta * direction < 0:
+                    if len(group) > 1:
+                        yield [n for _, n in group]
+                    group, direction = [], 0
+                else:
+                    direction = delta
+            group.append((pos, net))
+        if len(group) > 1:
+            yield [n for _, n in group]
+
+
+def solve(model: Fanout, seed, rounds=60, *, start=None, effort=1):
     """使用独立的 PowerShell 7 进程，求解未收敛时拒绝输出中间结果。"""
     pwsh = shutil.which("pwsh")
     if not pwsh:
@@ -103,6 +135,11 @@ def solve(model: Fanout, seed, rounds=60):
             "-Rounds",
             str(rounds),
         ]
+        if start is not None:
+            original = Path(tmp) / "start.txt"
+            groups = ["@ " + " ".join(g) for g in bundles(model)]
+            original.write_text("\n".join([*groups, *start]), encoding="ascii")
+            cmd.extend(["-StartPaths", str(original), "-Effort", str(effort)])
         try:
             proc = subprocess.run(cmd, capture_output=True, timeout=180, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:

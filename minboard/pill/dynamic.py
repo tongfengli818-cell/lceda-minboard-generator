@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from ..chips import C8, Conflict
 from ..eprj import identity
 from ..routing import read_fill
+from ..progress import progress
 from .autoroute import Fanout, paths, solve
 from .native import write_project
 
@@ -123,34 +124,46 @@ def restore(plan, route):
     return cu, check_copper(plan, cu)
 
 
-def route_board(plan, exe):
-    """按不同顺序协商冲突，固定使用相同线宽、孔径、板边与 DRC 规则。失败时不写交付目录。"""
-    _, _, _, stitch = geometry_tools()
+def finish(plan, cu, exe):
+    """每个候选在自己的原生副本中重铺。初解和改良解共享同一套验收条件。"""
     from .policy import classic
     from ..rules import RULES
 
+    progress("pour", "在独立副本中重铺双面地铜，检查有效规则、飞线和 DRC")
+    try:
+        cu["filled"] = pour(plan, cu, exe)
+    except Conflict as exc:
+        # 只重试明确的 invoke 超时。重建临时工程，不把可能已部分保存的副本带到下一次。
+        if exc.issue["code"] != "INVOKE_TIMEOUT":
+            raise
+        cu["filled"] = pour(plan, cu, exe)
+        cu["timeout_retries"] = 1
+    check_copper(plan, cu)
+    geometry = classic(plan, cu)
+    failed = [dict(row, action=RULES[row["id"]][2]) for row in geometry if row["status"] == "fail"]
+    if failed:
+        raise Conflict("DESIGN_CHECK", "实铜未满足画板要求。", checks=failed)
+    return geometry
+
+
+def route_board(plan, exe, *, search="balanced", report=None):
+    """按不同顺序协商冲突，固定使用相同线宽、孔径、板边与 DRC 规则。失败时不写交付目录。"""
+    _, _, _, stitch = geometry_tools()
+    from .optimize import REJECT, select
+    from ..rules import RULES
+
+    if search not in ("balanced", "thorough", "first"):
+        raise Conflict("ROUTE_STRATEGY", "未知布线策略。")
     retries = []
     for seed, crystal_via in strategies(plan):
         try:
             model = Fanout(plan, crystal_via=crystal_via)
+            progress("route", f"按焊盘与禁区协商通道，尝试第 {len(retries)+1} 组网序")
             rows = solve(model, seed)
             cu = stitch(plan, paths(model, rows), preflight=True)
-            cu["filled"] = pour(plan, cu, exe)
-            check_copper(plan, cu)
-            geometry = classic(plan, cu)
-            failed = [dict(row, action=RULES[row["id"]][2]) for row in geometry if row["status"] == "fail"]
-            if failed:
-                raise Conflict("DESIGN_CHECK", "实铜未满足画板要求。", checks=failed)
+            geometry = finish(plan, cu, exe)
         except Conflict as exc:
-            if exc.issue["code"] not in {
-                "ROUTE_SEARCH",
-                "COPPER_CLEARANCE",
-                "COPPER_OPEN",
-                "COPPER_NOTCH",
-                "DESIGN_CHECK",
-                "USB_RETURN",
-                "ROUTE_DRC",
-            }:
+            if exc.issue["code"] not in REJECT:
                 raise
             # 仅保留几何、网络及原生错误计数，避免把外部命令日志或机器路径放进工程。
             evidence = {k: exc.issue[k] for k in ("locations", "collisions", "groups", "checks", "detail", "result")
@@ -163,5 +176,6 @@ def route_board(plan, exe):
             "revision": model.revision, "seed": seed, "crystal_via": crystal_via,
             "paths": rows, "filled": cu["filled"],
         }
+        cu, geometry = select(plan, cu, geometry, exe, search, report if report is not None else {})
         return cu, retries, geometry
     raise Conflict("CLASSIC_UNROUTED", "该尺寸未找到满足原规则的完整解，未输出工程。", attempts=retries)

@@ -5,8 +5,11 @@
 """
 
 import argparse
+import base64
+import binascii
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -68,9 +71,21 @@ def call(exe, *args, timeout=60):
     try:
         reply = subprocess.run([str(exe), *args], timeout=timeout, capture_output=True, check=False)
         result = json.loads(reply.stdout)
-        require(reply.returncode == 0 and result.get("ok") is True, f"嘉立创 CLI 的 {args[0]} 执行失败。")
+        if reply.returncode or not isinstance(result, dict) or result.get("ok") is not True:
+            # 不回传客户端原始日志、工程绝对路径或会话参数。只把明确的调用超时归为可重试。
+            error = result.get("error") if isinstance(result, dict) else None
+            raw = error.get("code") if isinstance(error, dict) else None
+            message = str(error.get("message", "")) if isinstance(error, dict) else str(error or "")
+            if args[0] == "invoke" and (raw in ("TIMEOUT", "INVOKE_TIMEOUT", "E_TIMEOUT")
+                                        or re.search(r"\btimed? ?out\b|超时", message, re.I)):
+                raise Conflict("INVOKE_TIMEOUT", "专业版未在限时内完成调用。")
+            code = raw if isinstance(raw, str) and re.fullmatch(r"[A-Z_0-9]{1,48}", raw) else None
+            raise Conflict("NATIVE_CHECK", f"嘉立创 CLI 的 {args[0]} 执行失败。", client_code=code)
         return result["value"]
-    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+    except subprocess.TimeoutExpired as exc:
+        raise Conflict("INVOKE_TIMEOUT" if args[0] == "invoke" else "CLI_READBACK",
+                       f"专业版 {args[0]} 调用超时。") from exc
+    except (OSError, ValueError, KeyError) as e:
         if isinstance(e, Conflict):
             raise
         raise Conflict("CLI_READBACK", f"无法取得 {args[0]} 结果，检查客户端及命令版本。") from e
@@ -215,13 +230,37 @@ def compare(plan, ids, result):
     return checked
 
 
-def verify(folder, exe):
+def verify(folder, exe, *, artwork=None):
+    """仅在调用超时且旧会话成功关闭后重试一次，从原工程重新创建独立副本。"""
+    try:
+        return _verify_once(folder, exe, artwork)
+    except Conflict as exc:
+        if exc.issue["code"] != "INVOKE_TIMEOUT":
+            raise
+    return dict(_verify_once(folder, exe, artwork), timeout_retries=1)
+
+
+def _verify_once(folder, exe, artwork):
     """在系统临时目录中运行，不重写输入或在结果目录旁保存客户端缓存。"""
     with TemporaryDirectory(prefix="minboard-check-") as work:
         index, plan, expected = prepare(folder, Path(work))
         version = cli_version(exe)
+        if artwork is not None:
+            require(plan.get("profile") == AUTO and type(artwork) is bytearray and not artwork,
+                    "只有可调 Classic 支持本次制造层回读，需要空的接收缓冲区。")
+            expected["captureArtwork"] = True
         result = inspect_copy(exe, index, expected)
-        return {**compare(plan, expected, result), "client": version}
+        checked = {**compare(plan, expected, result), "client": version}
+        if artwork is not None:
+            raw = result.get("artwork")
+            require(isinstance(raw, str) and 0 < len(raw) <= 12 << 20, "未返回完整的原生制造文件。")
+            try:
+                data = base64.b64decode(raw, validate=True)
+            except (ValueError, binascii.Error) as exc:
+                raise Conflict("ARTWORK", "原生制造数据编码无效。") from exc
+            require(data.startswith(b"PK\x03\x04"), "未返回原生 ZIP 文件。")
+            artwork.extend(data)
+        return checked
 
 
 def main():

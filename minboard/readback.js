@@ -92,8 +92,20 @@ if (expected.routed) {
     }
   }
 }
+// 只在生成器自己的重开副本中导出刚重铺的制造数据，图纸和生产文件都不上传。
+let artwork;
+if (expected.captureArtwork && after?.state === "passed" && !after.count && !after.rats) {
+  const file = await eda.pcb_ManufactureData.getGerberFile("CLASSIC", false, "mm");
+  if (!file) throw Error("无法生成制造数据");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes.length > 8 * 1024 * 1024) throw Error("制造文件超出支持范围");
+  artwork = "";
+  // 除末块外每块字节数必须为三的倍数，分块拼接 Base64 时才不会插入中间填充位。
+  for (let start = 0; start < bytes.length; start += 24576)
+    artwork += btoa(String.fromCharCode(...bytes.subarray(start, start + 24576)));
+}
 return {
-  fromSheet, fromPcb, initialRules, finalRules: await rules(),
+  artwork, fromSheet, fromPcb, initialRules, finalRules: await rules(),
   boards: boards.map(b => [b.uuid, b.schematic?.uuid, b.pcb?.uuid, b.schematic?.page?.map(p => p.uuid)]),
   sch: collect(schematic), pcb: collect(pcb), refs, pads,
   schIssues: schIssues.map(p => p.rule),
