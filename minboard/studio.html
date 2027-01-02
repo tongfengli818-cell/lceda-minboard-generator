@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinBoard · 最小系统板工作台</title>
+<style>
+:root{--ink:#112d37;--accent:#006d5e;--faint:#eff8f5;--sub:#566974;--line:#d4dfdd;--warn:#9a411c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f5f4;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid #b9cbc6;border-radius:8px;background:#fff;max-width:100%;line-height:1.5}
+input,select{width:100%;padding:10px 12px;min-width:0}button,select{cursor:pointer}button{padding:7px 13px}
+button:hover{border-color:var(--accent)}button[disabled],fieldset[disabled] button{opacity:.58;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #eea740;outline-offset:2px}
+button.selected{background:var(--faint);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+a{color:var(--accent);text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.3vw,36px);letter-spacing:-.02em;line-height:1.3}h2{font-size:20px}h3{font-size:16px}
+small,.sub{color:var(--sub);font-size:13px}.wrap{width:min(1440px,94%);margin:0 auto}.row,header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.split{justify-content:space-between}
+header{background:#10343b;color:#f6fffc}header .wrap{min-height:68px;justify-content:space-between;padding:12px 0}
+header b{font-size:20px;letter-spacing:-.4px}header small{color:#c7dad8}.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:34px;height:34px}.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#66e0ae;margin-right:7px}
+#stop{background:none;border-color:#608381;color:#edfffe;font-size:13px;padding:5px 11px}
+.intro{padding:clamp(18px,2.3vw,34px) 0 22px}.intro p{margin-top:6px;color:var(--sub)}.badge{padding:5px 11px;border-radius:6px;background:#e0f2eb;color:#096353;font-size:13px}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start;gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 14px #122e3804;overflow:hidden;min-width:0}
+.pad{padding:22px}.pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--sub);font:13px/1.5 Consolas,monospace}
+fieldset{padding:0;margin:0;min-width:0;border:none}label,.label{font-weight:bold;display:block;margin:16px 0 7px;font-size:14px}
+.chips,.sizes{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.chips button{text-align:left;padding:9px 12px}.chips b{display:block;font:600 21px/1.25 Consolas,monospace}
+.sizes label{margin:0;font-weight:400;color:var(--sub);font-size:13px}.sizes input{font-family:Consolas,monospace;font-size:17px;margin-top:3px}
+.textbtn{cursor:pointer;color:var(--accent);border:none;font-size:13px;background:transparent;padding:3px 0}
+#limits{display:block;font-size:12px;margin-top:6px;line-height:1.6}.help{background:#f3f6f6;border-radius:8px;padding:12px;margin-top:14px;font-size:13px;color:var(--sub)}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:12px;text-decoration:none;background:var(--accent);color:white;border:1px solid var(--accent);font-weight:bold;border-radius:8px;padding:11px 18px}
+.primary:hover{background:#005548}#run{width:100%;font-size:16px;margin:18px 0 8px}.center{text-align:center}.stack{display:grid;gap:18px;min-width:0}
+.panHead{padding:17px 22px}.panHead button{font-size:13px;padding:5px 11px}.panHead .row{gap:6px}
+.paper{display:grid;place-items:center;padding:clamp(18px,2.2vw,36px);background-color:#e8efed;background-image:radial-gradient(#cddbd7 .8px,transparent .8px);background-size:16px 16px;border-block:1px solid var(--line)}
+.paper img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px #08262822)}
+.caption{padding:11px 22px}.statusRow{display:flex;gap:10px;align-items:center}.status{padding:17px 22px}.status .label{margin:0}
+#clock{font-family:Consolas,monospace}.stage{list-style:none;padding:0;margin:15px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stage li{font-size:13px;color:var(--sub);line-height:1.6}.stage li:before{content:"";width:100%;display:block;height:4px;background:#dde6e4;border-radius:4px;margin-bottom:9px}
+.stage .done:before{background:var(--accent)}.stage .active:before{background:#d49032}.stage .failed:before{background:#b5462f}
+#feedback{font-size:14px;overflow-wrap:anywhere}.warn{color:var(--warn)}.ok{color:var(--accent)}#links{margin-top:13px}.result{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+#summary{display:flex;flex-wrap:wrap;gap:10px 20px}#summary b{display:block;font:600 20px/1.5 Consolas,monospace}
+#file{margin-top:12px;font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere;color:var(--sub)}
+details{margin-top:12px;color:var(--sub);font-size:13px}summary{cursor:pointer}.events{margin:8px 0;padding:0;list-style:none}.events li{margin-bottom:5px}
+footer{padding:20px 0 30px;font-size:13px;color:var(--sub)}[hidden]{display:none!important}
+@media(max-width:1080px){.layout{grid-template-columns:322px minmax(0,1fr);gap:15px}.pad,.panHead,.status{padding:16px}.stage{gap:5px}.stage li{font-size:12px}.caption{padding:10px 16px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stack{gap:15px}.wrap{width:94%}.intro{padding-bottom:14px}.card{border-radius:11px}.panHead,.status{padding:15px}.stage li{font-size:12px}.caption{font-size:12px}
+header .row{gap:8px}header .logo small{display:none}#host{font-size:12px}h2{font-size:18px}.help{margin-top:10px}label{margin:12px 0 5px}.intro .badge{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#148877"/><path d="M7 23V9l9 9 9-9v14" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/><circle cx="7" cy="23" r="2.3" fill="#ffce77"/><circle cx="25" cy="23" r="2.3" fill="#ffce77"/></svg><b>MinBoard</b><small>v@@VERSION@@</small></div>
+<div class="row"><small id="host"><span class="live"></span>本机运行</small><button id="stop">退出工作台</button></div>
+</div></header>
+<main class="wrap">
+<div class="row split intro"><div><h1>生成最小系统板</h1><p>选择目标封装和板框，生成可编辑的嘉立创 EDA 专业版工程。</p></div><span class="badge">原理图 · 封装 · PCB · 原生检查</span></div>
+<div class="layout">
+<section class="card pad"><h2>工程设置</h2>
+<form id="form"><fieldset id="settings">
+<label for="mode">任务</label>
+<select id="mode">
+<option value="classic">全引脚 Classic 双排针板</option>
+<option value="core">基础核心板 · HSI 与 SWD</option>
+<option value="migrate">封装迁移 · R8 转 C8</option>
+<option value="pc0">冲突演示 · 保留 PC0</option>
+</select>
+<span class="label" id="chipTitle">目标芯片</span>
+<div class="chips" role="group" aria-labelledby="chipTitle"><button type="button" data-chip="C8"><b>C8</b><small>LQFP48</small></button>
+<button type="button" data-chip="R8"><b>R8</b><small>LQFP64</small></button></div>
+<div class="row split"><span class="label">板框尺寸 · mm</span><button class="textbtn" id="nominal" type="button">恢复标准尺寸</button></div>
+<div class="sizes"><label>长度<input id="width" required type="number" step=".001"></label><label>板高<input id="height" required type="number" step=".001"></label></div>
+<small id="limits"></small>
+<div id="strategy"><label for="search">布线策略</label><select id="search">
+<option value="balanced">平衡寻优 · 推荐</option><option value="thorough">扩大比较 · 多次原生重铺</option>
+<option value="first">首个合格解 · 用作对照</option></select></div>
+<p id="help" class="help"></p>
+<button id="run" class="primary" type="submit">生成并检查 →</button>
+<p class="center sub">每次生成新目录，保留已有工程</p>
+</fieldset></form></section>
+<div class="stack">
+<section class="card status" aria-live="polite">
+<div class="row split"><h2 id="phase">准备生成</h2><small id="clock"></small></div>
+<ol class="stage"><li>原理图</li><li>封装布线</li><li>写入工程</li><li>原生复核</li><li>交付检查</li></ol>
+<p id="previous" class="sub" hidden></p>
+<p id="feedback">请先启动嘉立创 EDA 专业版。生成过程使用独立离线副本。</p>
+<div class="result" id="result" hidden><div id="summary"></div><div class="row" id="links"></div><p id="file"></p></div>
+<details id="log" hidden><summary>查看实际运行步骤</summary><ul class="events" id="events"></ul></details>
+</section>
+<section class="card" id="sample">
+<div class="row split panHead"><div><h3 id="sampleName"></h3><small id="sizeLabel"></small></div><div class="row" id="sides"><button type="button" data-layer="top">正面</button><button type="button" data-layer="bottom">背面</button></div></div>
+<div class="paper"><img id="art" alt="标准尺寸的 Classic 制造层样例"></div>
+<div class="caption row split"><small>标准样例 · 取自原生制造层</small><small>本次结果请在完成后打开联查页</small></div>
+</section>
+<section class="card pad" id="mapping" hidden>
+<h2>换封装时，按功能核对脚号</h2>
+<p class="help" id="mapText"></p>
+</section>
+</div>
+</div>
+<footer>工程保存在启动时指定的本机目录。布线与几何检查不能代替实物验证。改图后请重新铺铜，并再次核对设计规则和飞线。</footer>
+</main>
+<script>
+'use strict';
+const chips=@@SETTINGS@@,$=id=>document.getElementById(id),mode=()=> $('mode').value;
+const classic=()=>mode()==='classic', fixed=()=>['migrate','pc0'].includes(mode());
+let chip='C8', side='top', busy=false, stopped=false, timer=null, previous=null;
+function values(){return {mode:mode(),chip,size:[$('width').value,$('height').value].join('x'),search:$('search').value}}
+function dirty(){
+ const a=values(), b=previous?.args;
+ const changed=!!b&&!busy&&(a.chip!==b.chip||a.mode!==b.mode||a.size!==b.size||(a.mode==='classic'&&a.search!==b.search));
+ $('previous').hidden=!changed;
+ if(changed){
+   const task=Array.from($('mode').options).find(option=>option.value===b.mode)?.text;
+   text('previous','下方为上次结果 · '+task+' · '+b.chip+' · '+b.size+' mm。修改后的参数尚未生成。');
+   text('phase','上次任务 · '+(previous.state==='done'?'已通过检查':'未生成工程'));
+ }else if(previous&&!busy)text('phase',previous.phase);
+}
+function text(id,s){$(id).textContent=s}
+function add(parent,type,s,cls=''){const row=document.createElement(type);row.textContent=s;row.className=cls;parent.append(row);return row}
+function setSize(){
+ const spec=chips[chip], data=classic()?spec.classic:spec.core;
+ for(const [i,id,key] of [[0,'width','length_mm'],[1,'height','height_mm']]){
+   const el=$(id),range=spec.limits[key];
+   el.value=data[i];el.readOnly=!classic();
+   el.min=classic()?range[0]:data[i];el.max=classic()?range[1]:data[i];
+ }
+ text('limits',classic()?'长度 '+spec.limits.length_mm.join('–')+'　板高 '+spec.limits.height_mm.join('–')+' mm':'此模式按目标芯片的默认尺寸布线');
+}
+function showSide(name){
+ side=name;$('art').src='example/'+chip.toLowerCase()+'-'+side+'.png';
+ for(const b of $('sides').children){b.classList.toggle('selected',b.dataset.layer===side);b.setAttribute('aria-pressed',b.dataset.layer===side)}
+}
+function configure(model){
+ chip=fixed()?'C8':model;const spec=chips[chip];
+ for(const b of document.querySelectorAll('[data-chip]')){
+   b.classList.toggle('selected',b.dataset.chip===chip);b.disabled=fixed()&&b.dataset.chip!=='C8';
+   b.setAttribute('aria-pressed',b.dataset.chip===chip);
+ }
+ $('sample').hidden=!classic();$('mapping').hidden=classic();
+ $('nominal').hidden=!classic();$('strategy').hidden=!classic();
+ text('sampleName',spec.model+' · '+spec.package);text('sizeLabel',spec.classic.join(' × ')+' mm　/　Type-C　/　SWD');
+ text('run',mode()==='pc0'?'验证能否迁移 →':'生成并检查 →');
+ text('help',{
+   classic:'双面布线与地铜，检查 USB 和去耦回流，再用制造文件核对焊盘、钻孔、丝印和网络。',
+   core:'默认的 3.3 V、HSI、SWD、UART 电路。自动布线与原生重开，不含 Classic 制造层联查。',
+   migrate:'从仓库的 R8 UART 参考电路迁移到 C8，重新安排供电脚和去耦，完成布线与原生复核。',
+   pc0:'测试输入要求保留 PC0。C8 没有该功能脚，工具应说明原因并拒绝输出。'
+ }[mode()]);
+ text('mapText','R8 的 SWDIO 和 SWCLK 位于 46、49 脚，换成 C8 后对应 34、37 脚。R8 的第 8 脚是 PC0，而 C8 的第 8 脚是 VSSA。按脚号直接复制会把输入接到模拟地。');
+ setSize();showSide(side);
+}
+function link(label,url,primary){
+ const a=add($('links'),'a',label,primary?'primary':'');a.href=url;a.target='_blank';a.rel='noopener';
+}
+function display(job){
+ busy=job.state==='running';$('settings').disabled=busy||stopped;$('stop').disabled=busy||stopped;
+ if(job.state==='idle')return;
+ if(!previous&&!busy){
+   $('mode').value=job.args.mode;configure(job.args.chip);
+   $('search').value=job.args.search;[$('width').value,$('height').value]=job.args.size.split('x');
+ }
+ const ok=job.state==='done',err=job.state==='failed';
+ const expected=err&&job.args.mode==='pc0'&&job.error.code==='SIGNAL_UNAVAILABLE';
+ text('phase',busy?'正在生成 '+job.args.chip:ok?job.args.chip+' 工程已通过检查':expected?'已拦截错误迁移':'未能完成生成');
+ if(!busy)previous={args:job.args,state:job.state,phase:$('phase').textContent};
+ dirty();
+ text('clock',job.elapsed+' 秒');
+ const steps=job.steps, last=steps[steps.length-1], number={design:0,route:1,optimize:1,pour:1,project:2,native:3,proof:4};
+ const index=ok?5:(number[last?.stage]??0);
+ document.querySelectorAll('.stage li').forEach((el,i)=>{el.className=i<index?'done':i===index?(err?'failed':'active'):''});
+ $('feedback').className=err?'warn':ok?'ok':'';
+ text('feedback',err?job.error.code+' · '+job.error.message:ok?'原理图、封装和 PCB 已核对。初开与重铺后均为零飞线，DRC 零项。':last?.text||'正在准备独立工程');
+ $('result').hidden=!ok;$('log').hidden=!steps.length;
+ const events=$('events');events.replaceChildren();for(const e of steps)add(events,'li',e.second+' 秒　'+e.text);
+ if(!ok)return;
+ const data=job.result, root='output/'+job.id+'/';
+ $('summary').replaceChildren();$('links').replaceChildren();
+ const show={'器件':data.channels,'编号焊盘':data.pins,'网络':data.nets,'PCB 检查':data.after_repour.issues};
+ if(data.routing){show['非地孔']=data.routing.total.vias;show['转弯']=data.routing.total.bends}
+ for(const [name,value] of Object.entries(show)){
+   const slot=add($('summary'),'div','');add(slot,'small',name);add(slot,'b',value);
+ }
+ if(data.inspection)link('打开联查页 ↗',root+'inspection.html',true);
+ link(data.inspection?'引脚速查':'打开迁移报告 ↗',root+'index.html',!data.inspection);
+ if(data.schematic)link('原理图',root+'schematic.png');
+ link('下载完整工程',root+'project.zip');
+ text('file',job.args.mode+'-'+job.args.chip+'-'+job.id+'/'+data.project);
+}
+async function request(path,form){
+ const args=form?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)}:{};
+ const response=await fetch(path,args),row=await response.json();
+ if(!response.ok)throw Error(row.message||row.error||'工作台请求失败。');
+ return row;
+}
+function problem(e){
+ $('feedback').className='warn';text('feedback',e.message==='Failed to fetch'?'未连接到本机工作台，请核对启动终端。':e.message);
+}
+async function poll(){
+ clearTimeout(timer);
+ try{
+   const job=await request('status');
+   if(stopped)return;
+   if(job.args&&$('settings').disabled===false&&job.state==='running'){
+     $('mode').value=job.args.mode;configure(job.args.chip);
+     $('search').value=job.args.search;[$('width').value,$('height').value]=job.args.size.split('x');
+   }
+   display(job);if(busy)timer=setTimeout(poll,1000);
+ }catch(e){problem(e);if(busy&&!stopped)timer=setTimeout(poll,3000)}
+}
+$('mode').onchange=()=>{configure(chip);dirty()};$('nominal').onclick=()=>{setSize();dirty()};
+for(const id of ['width','height','search'])$(id).oninput=dirty;
+document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{configure(b.dataset.chip);dirty()});
+$('sides').onclick=e=>{if(e.target.dataset.layer)showSide(e.target.dataset.layer)};
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(busy||stopped)return;
+ const form=values();
+ $('settings').disabled=true;$('stop').disabled=true;$('result').hidden=true;
+ try{await request('generate',form);await poll()}
+ catch(e){problem(e);$('settings').disabled=false;$('stop').disabled=false}
+};
+$('stop').onclick=async()=>{
+ if(stopped||busy)return;
+ try{
+   await request('stop',{});stopped=true;clearTimeout(timer);$('settings').disabled=true;$('stop').disabled=true;
+   text('host','本机服务已退出');text('phase','可以关闭此页');text('feedback','工程仍保存在本机输出目录。');$('result').hidden=true;
+ }catch(e){problem(e)}
+};
+configure(chip);poll();
+</script>
+</body>
+</html>

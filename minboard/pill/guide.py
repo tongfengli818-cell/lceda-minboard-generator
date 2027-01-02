@@ -21,6 +21,8 @@ def guide(folder: Path, ports, relative: str, stats: dict, images, *, plan=None)
     auto = profile == AUTO
     classic = profile in (CLASSIC, AUTO)
     if auto:
+        if (folder / "inspection.html").is_file():
+            preview.insert(0, '<a href="inspection.html">正反面与原理图联查</a>')
         from .flex import connector_nets
         cpu = chip(plan["target"])
         table = connector_nets(cpu)

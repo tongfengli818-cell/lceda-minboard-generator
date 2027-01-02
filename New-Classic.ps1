@@ -9,7 +9,8 @@ param(
     [string]$Out,
     [string]$Python,
     [string]$Eda = 'lceda-pro',
-    [string]$Viewer
+    [string]$Viewer,
+    [ValidateSet('balanced','thorough','first')][string]$Search = 'balanced'
 )
 $ErrorActionPreference = 'Stop'
 $Chip = $Chip.ToUpperInvariant()
@@ -22,7 +23,7 @@ if (-not $Out) {
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $arguments = @('-m','minboard','--profile','classic-auto','--chip',"STM32F103${Chip}T6",
                '--size',$Size,'--eda',(Get-Command $Eda -CommandType Application -ErrorAction Stop).Source,
-               '--out',$Out)
+               '--search',$Search.ToLowerInvariant(),'--out',$Out)
 if ($Viewer) { $arguments += @('--viewer-export',(Resolve-Path -LiteralPath $Viewer).Path) }
 & (Join-Path $PSScriptRoot 'minboard/Invoke-Minboard.ps1') -Python $Python -Arguments $arguments
 exit $LASTEXITCODE

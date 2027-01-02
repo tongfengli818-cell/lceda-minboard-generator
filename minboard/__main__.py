@@ -8,6 +8,8 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+from . import __version__
+from .progress import listening, progress
 from .audit import audit
 from .chips import Conflict, chip
 from .eda_cli import validate
@@ -68,13 +70,17 @@ def write_plan(path: Path, reference: dict, plan: dict):
 
 def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器",
-                                epilog="画板规则、局部试算与机器复核见 python -m minboard rules --help")
+                                epilog="运行 python -m minboard studio 打开工作台，规则复核见 python -m minboard rules --help")
+    p.add_argument("--version", action="version", version="MinBoard " + __version__)
+    p.add_argument("--progress", action="store_true", help="将实际运行阶段写到标准错误，标准输出保留最终 JSON")
     p.add_argument("--profile", choices=["core", "c8-mini", "c8-plus", "c8-classic", "classic-auto"], default="core",
                    help="core 自定义迁移与预布局，c8-mini 精简双排针板，c8-plus 带扩展的双排针板，c8-classic 固定经典板，classic-auto 可调尺寸 C8/R8 全 IO 双跳帽 Type-C 板")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
     p.add_argument("--route", action="store_true", help="core 默认尺寸自动布线。classic-auto 始终自动布线、原生铺铜并重开验收")
+    p.add_argument("--search", choices=("balanced", "thorough", "first"),
+                   help="仅用于 classic-auto。balanced 平衡寻优（默认），thorough 扩大实测，first 保留首个合格解")
     p.add_argument("--eda", help="本机 lceda-pro 可执行文件路径，指定后强制进行严格格式检查")
     p.add_argument("--viewer-export", type=Path, help="可选，可信的 EasyEDA Viewer scripts/export.mjs 路径")
     p.add_argument("-o", "--out", type=Path, required=True, help="新输出目录，拒绝覆盖已有文件")
@@ -96,6 +102,7 @@ def generate_pill(args, target, size):
         from .readback import verify
         if args.reference is not None:
             raise Conflict("CLASSIC_REFERENCE", "可调 Classic 依据 R02 电路生成，不接受外部参考。")
+        progress("design", "按真实针数检查封装、端子与板框")
         plan = arrange(target, size)
     else:
         require_profile(target, size, args.reference, args.profile)
@@ -105,7 +112,10 @@ def generate_pill(args, target, size):
     exe = (args.eda or "lceda-pro") if auto else args.eda
     with new_folder(args.out) as path:
         if auto:
-            copper, retries, geometry = route_board(plan, exe)
+            routing = {}
+            copper, retries, geometry = route_board(plan, exe, search=getattr(args, "search", None) or "balanced",
+                                                    report=routing)
+            progress("project", "写入可编辑的原理图、封装与 PCB，逐脚复算")
             index = write_project(path, plan, copper)
         else:
             index = export_pill(path, plan, verified_copper(plan))
@@ -122,13 +132,19 @@ def generate_pill(args, target, size):
         eda = validate(index, exe)
         checks = {"input": plan["profile"], "static": static, "format": eda}
         if auto:
-            native = verify(path, exe)
+            progress("native", "用专业版重开离线副本，复核双端网表与初开、重铺 DRC")
+            artwork = bytearray()
+            native = verify(path, exe, artwork=artwork)
             from .rules import board_report
 
             review = board_report(plan, copper, index.parent / "pcb/Layout.epcb2", native, checks=geometry)
             if not review["native_passed"]:
                 raise Conflict("RULES_REJECTED", "画板检查未通过，不交付结果。", report=review)
             write_json(path / "design-check.json", review)
+            routing["pcb_sha256"] = review["pcb_sha256"]
+            write_json(path / "routing-review.json", routing)
+            checks["routing_review"] = {"file": "routing-review.json", "selected": routing["selected"],
+                                        "total": routing["quality"]["total"]}
             checks["design_check"] = {"file": "design-check.json", "passed": len(review["checks"]),
                                       "schema": review["schema"], "pcb_sha256": review["pcb_sha256"]}
             checks.update(client_reopened=True, native_netlist=True, drc=True, readback=native,
@@ -136,11 +152,21 @@ def generate_pill(args, target, size):
         else:
             checks["native_checks"] = "not_run_by_generator"
         images = export_images(index, args.viewer_export)
+        if auto:
+            from .pill.inspection import inspection
+
+            progress("proof", "从原生铜层、钻带和探针表复算，核对正反面丝印与焊盘")
+            proof = inspection(path, plan, copper, native, routing, artwork, images)
+            write_json(path / "manufacturing-check.json", proof)
+            checks["manufacturing"] = {"file": "manufacturing-check.json", "view": "inspection.html",
+                                       "gerber_sha256": proof["gerber_sha256"],
+                                       "connectivity": proof["connectivity"]}
         checks["viewer_exported"] = bool(images)
         write_json(path / "verification.json", checks)
         guide(path, ports, relative, static, images, plan=plan)
     return {**static, "stage": "routed_classic" if auto else "routed_template", "routed": True, "target": target.name,
-            **({"native": native, "design_check": checks["design_check"]} if auto else {}),
+            **({"native": native, "design_check": checks["design_check"],
+               "routing_review": checks["routing_review"], "manufacturing": checks["manufacturing"]} if auto else {}),
             "size_mm": size, "output": str(args.out), "project": relative, "format_checked": eda["executed"]}
 
 
@@ -150,10 +176,13 @@ def run(args):
     route = getattr(args, "route", False)
     if getattr(args, "profile", "core") == "classic-auto":
         return generate_pill(args, target, size)
+    if getattr(args, "search", None):
+        raise Conflict("ROUTE_SCOPE", "--search 只用于可调 Classic。")
     if route and getattr(args, "profile", "core") != "core":
         raise Conflict("ROUTE_SCOPE", "固定板型已包含布线，--route 可用于 core 和 classic-auto。")
     if getattr(args, "profile", "core") in ("c8-mini", "c8-plus", "c8-classic"):
         return generate_pill(args, target, size)
+    progress("design", "核对源电路与目标封装的真实功能脚")
     data, origin = reference(args.reference, target)
     plan = migrate(data, target)
     board = layout(plan, size)
@@ -162,11 +191,14 @@ def run(args):
     if route:
         from .routing import arrange, build_fill
         from .readback import verify
+        progress("route", "按目标封装安排元件和走线")
         arrange(plan)
         exe = exe or "lceda-pro"
     with new_folder(args.out) as path:
         if route:
+            progress("pour", "使用专业版离线副本重铺地铜")
             build_fill(plan, exe)
+        progress("project", "生成文件夹工程，核对原理图、器件、焊盘和 PCB")
         write_plan(path, data, plan)
         index = export(path, plan)
         relative = index.relative_to(path).as_posix()
@@ -176,6 +208,7 @@ def run(args):
         checks = {"input": origin, "static": static, "format": eda, "viewer_exported": bool(images),
                   "client_reopened": False, "native_netlist": False, "drc": False}
         if route:
+            progress("native", "重开副本并核对双端网表、初开与重铺 DRC")
             # 首次打开也必须零飞线，不允许仅凭重铺后的状态交付。
             native = verify(path, exe)
             checks.update(client_reopened=True, native_netlist=True, drc=True, readback=native)
@@ -195,9 +228,16 @@ def main(argv=None):
         from .rules import main as check_rules
 
         return check_rules(argv[1:])
+    if argv and argv[0] == "studio":
+        from .studio import main as start
+
+        return start(argv[1:])
     args = parser().parse_args(argv)
     try:
-        result, status = run(args), 0
+        def notify(stage, text):
+            print(f"[{stage}] {text}", file=sys.stderr, flush=True)
+        with listening(notify if args.progress else None):
+            result, status = run(args), 0
     except Conflict as exc:
         result, status = {"ok": False, "error": exc.issue}, 2
     except OSError as exc:

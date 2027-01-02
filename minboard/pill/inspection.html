@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
+<title>原理图与 PCB 联查 · MinBoard</title>
+<style>
+:root{--ink:#172e38;--secondary:#516570;--teal:#006b60;--line:#d8e1df;--lime:#ddf6ee;--paper:#fff;--ui:#f2f5f4}
+*{box-sizing:border-box}body{margin:0;background:var(--ui);color:var(--ink);font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;border:1px solid #cbd9d5;border-radius:7px;background:#fff;padding:.43rem .7rem;max-width:100%}
+button,select{cursor:pointer}button:hover,a:hover{color:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #cf8820;outline-offset:2px}button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}p,h1,h2,h3{margin:0}h1{font-size:clamp(22px,2.2vw,32px);line-height:1.24}h2{font-size:17px}small,.sub{font-size:13px;color:var(--secondary)}
+.wrap{max-width:1620px;margin:auto;padding:0 clamp(14px,2.4vw,44px)}header{background:#fff;border-bottom:1px solid var(--line)}header .wrap,.row,.tools,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header .wrap{padding-top:13px;padding-bottom:13px;justify-content:space-between}
+.logo{letter-spacing:-.02em;font-size:18px;font-weight:bold;display:inline-flex;align-items:center;gap:9px}
+.logo svg{width:32px;height:32px}.links{font-size:14px;gap:20px}.links a{text-decoration:none}.tag{display:inline-block;border-radius:6px;padding:5px 9px;background:var(--lime);color:#065f50;font-size:13px;font-weight:bold}
+.title{padding:22px 0 18px;justify-content:space-between}.title p{margin-top:4px;color:var(--secondary)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 3px 12px #183a3f04}
+.tools{padding:14px 18px;gap:10px;justify-content:space-between}.buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tools button{font-size:14px}.tools label{cursor:pointer;white-space:nowrap}input[type="checkbox"]{accent-color:var(--teal);vertical-align:-1px}
+.viewport{overflow:auto;max-height:74vh;background-color:#e9eeee;background-image:radial-gradient(#cfdad8 .7px,transparent .9px);background-size:15px 15px;border-block:1px solid var(--line);overscroll-behavior:contain}
+#art{display:grid;gap:18px;padding:clamp(15px,2.3vw,38px);align-content:center;min-height:250px}
+.board{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 4px #09262820)}
+.board .pad,.board .line,.board .via{cursor:crosshair}.board .bore,.board .ink,.board .plane{pointer-events:none}
+#art[data-side="1"] svg:last-child,#art[data-side="2"] svg:first-child,.noInk .ink,.noPlane .plane{display:none}
+.selected .pad,.selected .line,.selected .via{opacity:.33}.selected .ink{opacity:.5}
+.selected .found{fill:#ffbd3e;opacity:1}.selected .pad.found{fill:#fff3a5}.selected .plane.found{fill:#238575}
+.board .pin{stroke:#ff7148;stroke-width:.12;opacity:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px;align-items:center;color:var(--secondary);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}.legend small{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
+.stat{padding:16px;min-width:0}.stat+.stat{border-left:1px solid var(--line)}.stat strong{display:block;font-size:clamp(20px,1.8vw,28px);font-family:Consolas,monospace;letter-spacing:-.03em;font-weight:600}.gain{color:var(--teal);font-size:13px}
+aside{padding:18px}aside h2{margin-bottom:12px}aside label{display:block;color:var(--secondary);font-size:13px;margin-bottom:6px}aside input,aside select{width:100%}
+#picker{margin:10px 0}#net{font:bold 24px/1.4 Consolas,monospace;overflow-wrap:anywhere}.lineup{border-block:1px solid var(--line);padding:15px 0;margin:14px 0}
+#pins{max-height:285px;overflow:auto;padding:2px 6px 2px 2px}.endpoint{background:#fff;text-align:left;border:0;border-bottom:1px solid #e8eeed;border-radius:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 6px}
+.endpoint:hover,.endpoint.chosen{background:#e9f5f2}.endpoint b{font:600 16px Consolas,monospace}.endpoint small{display:block;overflow-wrap:anywhere;max-width:175px}.endpoint em{font-style:normal;color:var(--teal);font-size:13px}
+#pad{margin-top:12px;line-height:1.8;font-size:14px;padding:12px;background:#f1f6f5;border-radius:8px;min-height:74px;overflow-wrap:anywhere}
+#pad:empty{display:none}#pad small{display:block}.lower{margin-top:18px;padding:20px}
+.grid{margin-top:17px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}h3{font-size:15px;color:#075f54;margin-bottom:6px}
+.grid p{font-size:14px;line-height:1.8}.note{margin:16px 0 28px;font-size:13px;color:var(--secondary)}
+summary{cursor:pointer;padding:14px 0 4px;font-weight:600}table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.scroll{overflow-x:auto}.empty{color:var(--secondary);font-size:14px}.mono{font-family:Consolas,monospace}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lineup{border:none;margin:0;padding:0}.stat{padding:12px}.grid{gap:20px}}
+@media(max-width:680px){header .wrap{gap:8px}.links{font-size:13px;gap:12px}.title{padding:15px 0}.tools{gap:8px;padding:12px}.tools button{font-size:13px;padding:5px 8px}
+.stats{grid-template-columns:repeat(2,1fr)}.stat:last-child{grid-column:span 2}.stat+.stat{border:0}.stat{padding:10px 14px}.grid,aside{grid-template-columns:1fr}.legend{gap:8px}.legend small{margin-left:0}.viewport{max-height:62vh}
+.lower{padding:14px}.row{gap:8px}.card{border-radius:11px}.layout{gap:12px}.lineup{border-top:1px solid var(--line);padding-top:12px}#art{min-height:140px}}
+@media print{header,.tools,.links,aside{display:none}.layout{display:block}.card{break-inside:avoid}.viewport{max-height:none;overflow:visible}#art{width:100%!important}.board{filter:none}.stat{padding:9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006b60"/><path d="M7 23V9l9 9 9-9v14" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/><circle cx="7" cy="23" r="2.3" fill="#ffce77"/><circle cx="25" cy="23" r="2.3" fill="#ffce77"/></svg>
+MinBoard <small>原理图与 PCB 联查</small></div><nav class="links">@@SHEET@@<a href="index.html">引脚速查</a><a href="parts.csv">装配清单</a><a href="verification.json">验收数据</a></nav></div></header>
+<main class="wrap">
+<section class="row title"><div><h1 id="title"></h1><p id="meta"></p></div><div class="row"><span class="tag" id="status">读取检查结果</span><span class="sub" id="version"></span></div></section>
+<div class="layout">
+<section class="card">
+<div class="tools">
+<div class="buttons" id="sides"><button data-side="1" class="on">正面</button><button data-side="2">背面</button><button data-side="0">双面</button></div>
+<div class="row"><label><input type="checkbox" id="ink" checked>丝印</label><label><input type="checkbox" id="plane" checked>地铜</label></div>
+<div class="buttons"><button id="minus" aria-label="缩小">−</button><button id="reset">100%</button><button id="plus" aria-label="放大">＋</button><button id="all">整板</button></div>
+</div>
+<div class="viewport" id="view"><div id="art" data-side="1">@@TOP@@@@BOTTOM@@</div></div>
+<div class="legend"><span><i class="dot" style="background:#15544f"></i>地铜</span><span><i class="dot" style="background:#51aaa1"></i>走线</span><span><i class="dot" style="background:#ffc45e"></i>焊盘</span><span><i class="dot" style="background:#051d24"></i>钻孔</span><small>原生制造层着色 · 背面左右翻转</small></div>
+<div class="stats" id="stats"></div>
+</section>
+<aside class="card">
+<div><h2>按网络或焊盘定位</h2><label for="query">输入网名、位号或脚号</label>
+<input type="search" id="query" autocomplete="off" placeholder="例如 SWDIO、PA13、U1.34">
+<select id="picker" aria-label="匹配网络"></select>
+<div aria-live="polite"><div id="net"></div><div class="sub" id="netDetail"></div></div></div>
+<div class="lineup"><h2>原理图端点与封装</h2><div id="pins"></div><div id="pad"></div><p class="sub" style="margin-top:12px">点焊盘或线段查看同网端点。点端点切换到封装所在面并放大。NC 脚单独显示。</p></div>
+</aside>
+</div>
+<section class="card lower">
+<div class="row" style="justify-content:space-between"><h2>同一份工程的交叉核对</h2><nav class="links"><a href="design-check.json">画板规则</a><a href="routing-review.json">寻优数据</a><a href="manufacturing-check.json">制造层检查</a></nav></div>
+<div class="grid"><div><h3>原理图与实物焊盘</h3><p id="pinsProof"></p></div><div><h3>原生初开与重铺</h3><p id="nativeProof"></p></div><div><h3>钻后连通与丝印</h3><p id="fabProof"></p></div></div>
+<details><summary>展开布线候选与取舍</summary><div class="scroll"><table>
+<thead><tr><th>走法</th><th>结果</th><th>非地孔</th><th>转弯</th><th>背面 mm</th><th>非地总长 mm</th><th>地铜覆盖</th></tr></thead>
+<tbody id="tries"></tbody></table></div><p class="sub" id="explain"></p></details>
+</section>
+<p class="note">指标对照同板首个合格解。非地线含电源，转弯扣除盘内、孔内和分支点。地铜覆盖为正面线宽在钻后底层主地铜上完全覆盖的长度占两面非地线长的比例，分子分母均扣除本网络的盘孔内段。这是几何指标。阻抗、串扰、晶振起振与实物装配还需另行验证。编辑工程后请重新检查。</p>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const doc=JSON.parse($('data').textContent);
+const {native,fab,routing}=doc, art=$('art'), view=$('view'), picker=$('picker'), query=$('query');
+const write=(id,text)=>{$(id).textContent=text};
+function add(parent,kind,text,cls=''){
+  const e=document.createElement(kind); e.textContent=text; e.className=cls; parent.append(e); return e;
+}
+write('title',doc.target+' · '+doc.package);
+write('meta',doc.width+' × '+doc.height+' mm　/　双层　/　'+native.channels+' 个器件　/　'+native.nets+' 个网络');
+write('version','嘉立创专业版 '+native.client);
+const stages=[native.pcb,native.after_repour];
+const valid=native.ok&&stages.every(s=>s.drc==='passed'&&s.issues===0&&s.ratlines===0);
+write('status',valid?'原生 DRC 0 项 · 飞线 0 条':'请核对原生结果');
+const c=fab.connectivity, d=fab.drills;
+write('pinsProof',native.pins+' 个编号焊盘，'+native.connected+' 个接网，'+c.nc+' 个 NC。'+native.channels+
+      ' 个器件的原理图与 PCB 通道、封装和针网一致。原理图检查 '+native.schematic_issues+' 项。');
+write('nativeProof','初开 '+native.pcb.issues+' 项、'+native.pcb.ratlines+' 条飞线。重铺后 '+
+      native.after_repour.issues+' 项、'+native.after_repour.ratlines+' 条飞线。'+native.rules.default_nets+' 个网络的生效规则在重铺前后保持一致。');
+write('fabProof',d.plated+' 个金属化孔，含 '+d.vias+' 个过孔。'+c.nets+' 网，短接 '+c.shorts+'，断开 '+c.opens+'，孤岛 '+c.floating+
+      '。正反面丝印到开窗最小间距 '+fab.top.silk_gap_mm+' / '+fab.bottom.silk_gap_mm+' mm。');
+const names={vias:'非地孔',bends:'转弯',bottom_mm:'背面占线 mm',length_mm:'非地总长 mm',support_pct:'地铜覆盖'};
+const method={initial:'首个合格解',ordered:'成组换序',plane:'优先保地',shorten:'局部拉直',
+              ordered_partial:'换序与整网回退',plane_partial:'保地与整网回退'};
+const state={duplicate:'与已试走法相同',invalid:'几何检查未通过',predicted:'仅预估',screened_out:'预选淘汰',
+             native_rejected:'重铺检查未通过',regression:'实测退化',qualified:'合格'};
+function format(k,n){return n==null?'—':(k==='vias'||k==='bends'?String(n):n.toFixed(2)+(k==='support_pct'?'%':''))}
+for(const [key,label] of Object.entries(names)){
+  const pane=add($('stats'),'div','','stat'), f=routing.quality.total[key], old=routing.baseline[key];
+  add(pane,'small',label);add(pane,'strong',format(key,f));
+  add(pane,'span',f===old?'与首解相同':'首解 '+format(key,old),'gain');
+}
+for (const row of [{method:'initial',status:'qualified',measured:routing.baseline},...routing.trials]){
+  const tr=add($('tries'),'tr',''), m=row.measured||row.estimate;
+  add(tr,'td',method[row.method]||row.method);
+  const reasons=(row.reason||[]).map(k=>names[k]||k).join('、');
+  add(tr,'td',(row.method===routing.selected?'已采用':state[row.status])+(reasons?' · '+reasons:'')+
+      (row.code?' · '+row.code:'')+(!row.measured&&m&&row.status!=='predicted'?'（估）':''));
+  for (const k of Object.keys(names)) add(tr,'td',m?format(k,m[k]):'—','mono');
+}
+write('explain','同向引出组 '+routing.groups.length+' 组。先固定原理图、封装和板框，再尝试改走法。仅预估的结果没有原生重铺结论。');
+const alias={PA11:'USB D− D- DM',PA12:'USB D+ DP',PA13:'SWDIO',PA14:'SWCLK',NRST:'RESET 复位',GND:'地',PD0:'HSE OSC_IN',PD1:'HSE OSC_OUT'};
+const list=Object.entries(doc.nets).map(([name,pins])=>({name,pins}));
+for(const [ref,part] of Object.entries(doc.parts))
+  for(const [pad,fields] of Object.entries(part.pads)) if(!fields[0])list.push({name:'NC · '+ref+'.'+pad,pins:[ref+'.'+pad]});
+list.sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+function findPart(pin){
+  const [ref,pad]=pin.split('.');
+  return [doc.parts[ref],doc.parts[ref].pads[pad]];
+}
+function setSide(side){
+  art.dataset.side=String(side);
+  for(const b of $('sides').children){
+    b.classList.toggle('on',b.dataset.side===String(side));
+    b.setAttribute('aria-pressed',b.classList.contains('on'));
+  }
+}
+let scale=1;
+function zoom(newScale){
+  const x=(view.scrollLeft+view.clientWidth/2)/art.offsetWidth,y=(view.scrollTop+view.clientHeight/2)/art.offsetHeight;
+  scale=Math.max(1,Math.min(8,newScale)); art.style.width=(100*scale)+'%';
+  write('reset',Math.round(scale*100)+'%');
+  view.scrollTo(x*art.offsetWidth-view.clientWidth/2,y*art.offsetHeight-view.clientHeight/2);
+}
+function focusPin(pin,move){
+  const [p,fields]=findPart(pin),[,x,y,w,h,drill,slot]=fields;
+  for(const item of document.querySelectorAll('[data-pin]')) item.classList.toggle('pin',item.dataset.pin===pin);
+  for(const item of document.querySelectorAll('.endpoint'))item.classList.toggle('chosen',item.dataset.id===pin);
+  const box=$('pad');box.replaceChildren();
+  add(box,'b',pin+'　'+p.package);
+  add(box,'small',p.role+' · '+(p.fit?'装配':'不装料'));
+  add(box,'div','焊盘 '+w.toFixed(3)+' × '+h.toFixed(3)+' mm');
+  add(box,'div',drill?('钻孔 '+drill+' mm'+(slot?' · 槽长 '+slot+' mm':'')):'贴片 · '+(p.layer===1?'正面':'背面'));
+  add(box,'small','顶视坐标 ('+x.toFixed(3)+', '+y.toFixed(3)+') mm');
+  if(move){
+    setSide(p.layer);zoom(3);
+    const el=art.querySelector('svg:nth-child('+p.layer+') .pin');
+    if(el){
+      const a=el.getBoundingClientRect(),b=view.getBoundingClientRect();
+      view.scrollBy(a.x+a.width/2-b.x-view.clientWidth/2,a.y+a.height/2-b.y-view.clientHeight/2);
+    }
+  }
+}
+function choose(name,pin){
+  const row=list.find(r=>r.name===name), m=routing.quality.net[name];
+  $('pins').replaceChildren();$('pad').replaceChildren();
+  for(const item of art.querySelectorAll('[data-net],[data-pin]')){
+    item.classList.remove('pin');
+    item.classList.toggle('found',!!row&&(item.dataset.net===name||row.pins.includes(item.dataset.pin)));
+  }
+  art.classList.toggle('selected',!!row);
+  if(!row){
+    write('net',name?'未找到':'整板');write('netDetail',name?'试试 PA13、SWDIO 或精确的焊盘编号':'点击板上的走线或焊盘交叉定位。');
+    add($('pins'),'p',name?'可清空搜索框重新查找。':'查找后显示端点、位号与焊盘数据。','empty');return;
+  }
+  picker.value=name;
+  write('net',name+(alias[name]?' · '+alias[name]:''));
+  write('netDetail',row.pins.length+' 个端点'+(m?'　'+m.length_mm.toFixed(2)+' mm　'+m.bends+' 弯　'+m.vias+' 孔':
+      (name==='GND'?'　'+routing.quality.total.ground_vias+' 个地孔':'')));
+  for(const id of row.pins){
+    const [p,pad]=findPart(id);
+    const button=add($('pins'),'button','','endpoint');button.dataset.id=id;button.title=p.role;
+    const col=add(button,'span','');add(col,'b',id);add(col,'small',p.value+' · '+p.package);
+    add(button,'em',(pad[5]?'通孔':p.layer===1?'正面':'背面')+' ↗');button.onclick=()=>focusPin(id,true);
+  }
+  if(pin)focusPin(pin,false);
+}
+function populate(value){
+  const q=value.trim().toUpperCase();
+  const exact=list.find(r=>r.name===q||r.pins.includes(q));
+  const matches=list.filter(r=>!q||(r.name+' '+(alias[r.name]||'')+' '+r.pins.join(' ')).toUpperCase().includes(q));
+  picker.replaceChildren(new Option(q?'匹配 '+matches.length+' 个网络':'全部网络',''));
+  for (const r of matches)picker.append(new Option(r.name+'　('+r.pins.length+')',r.name));
+  if(q)choose(exact?.name||matches[0]?.name||'?',exact?.pins.includes(q)?q:null);else choose('');
+}
+query.oninput=()=>populate(query.value);picker.onchange=()=>choose(picker.value);
+art.addEventListener('click',event=>{
+  const el=event.target.closest('[data-net],[data-pin]');if(!el)return;
+  const pin=el.dataset.pin, name=el.dataset.net||list.find(r=>r.pins.includes(pin))?.name;
+  if(!name)return;
+  query.value='';populate('');choose(name,pin&&pin.includes('.')?pin:null);
+});
+$('sides').onclick=e=>{if(e.target.dataset.side)setSide(e.target.dataset.side)};
+$('ink').onchange=()=>art.classList.toggle('noInk',!$('ink').checked);
+$('plane').onchange=()=>art.classList.toggle('noPlane',!$('plane').checked);
+$('reset').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(scale/1.5);$('plus').onclick=()=>zoom(scale*1.5);
+$('all').onclick=()=>{query.value='';populate('');zoom(1)};
+populate('');setSide(1);
+</script></body></html>
