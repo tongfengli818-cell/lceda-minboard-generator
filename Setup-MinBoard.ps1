@@ -13,7 +13,9 @@ if (-not (Get-Command $Eda -CommandType Application -ErrorAction SilentlyContinu
     throw '需要先安装嘉立创 EDA 专业版 CLI，或用 -Eda 指定 lceda-pro 程序。'
 }
 if (-not $Python -and (Get-Command uv -CommandType Application -ErrorAction SilentlyContinue)) {
-    $options = if ($Offline) { @('--offline') } else { @() }
+    # 保持实参数组，避免单个 --offline 在参数展开时被拆成逐个字符。
+    [string[]]$options = @()
+    if ($Offline) { $options += '--offline' }
     & uv venv @options --python 3.12 $dest
     if ($LASTEXITCODE -ne 0) { throw 'uv 建立环境失败。请检查 Python 3.12 与本机缓存。' }
     & uv pip install @options --python $interpreter -r $requirements
