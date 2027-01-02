@@ -1,0 +1,117 @@
+{
+  "input": "json",
+  "static": {
+    "ok": true,
+    "parts": 15,
+    "physical_pads": 97,
+    "net_assigned": 52,
+    "open": 45,
+    "nets": 10,
+    "index_links": true,
+    "hidden_designators": [
+      "C6"
+    ]
+  },
+  "format": {
+    "executed": true,
+    "version": "4.1.148.7025a4ca",
+    "files": [
+      {
+        "file": "sch/Main/MCU.esch2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.schematic=\"e164ff149c3cc6b4\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      },
+      {
+        "file": "pcb/Layout.epcb2",
+        "counts": {
+          "error": 0,
+          "warning": 0,
+          "info": 1
+        },
+        "problems": [
+          {
+            "code": "REF_UNVERIFIABLE",
+            "severity": "info",
+            "message": "META.board=\"f1e326f97b9a5f24\" 指向工程内另一份文档；本文件不含该文档，无法校验"
+          }
+        ]
+      }
+    ]
+  },
+  "viewer_exported": false,
+  "client_reopened": true,
+  "native_netlist": true,
+  "drc": true,
+  "previous_attempts": [],
+  "readback": {
+    "ok": true,
+    "board_link": true,
+    "channels": 15,
+    "pins": 97,
+    "connected": 52,
+    "nets": 10,
+    "max_delta_mm": 0.00174,
+    "schematic_issues": 0,
+    "stage": "routed_core",
+    "pcb": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "after_repour": {
+      "drc": "passed",
+      "issues": 0,
+      "types": {},
+      "ratlines": 0
+    },
+    "rules": {
+      "baseline": "Classic R02 / 4.1.148.7025a4ca",
+      "unchanged_on_repour": true,
+      "default_nets": 10,
+      "net_pair_overrides": 0,
+      "region_overrides": 0,
+      "configuration_sha256": "b67fdd91b33d2e9773a3b745903f8bdfa5831abffa4e8f287461ede60826cfa7"
+    },
+    "client": "4.1.148.7025a4ca"
+  },
+  "routing_review": {
+    "file": "routing-review.json",
+    "selected": "initial",
+    "total": {
+      "length_mm": 159.1082,
+      "bottom_mm": 34.481,
+      "bends": 18,
+      "vias": 5,
+      "exposed_mm": 127.6076,
+      "covered_mm": 84.2583,
+      "support_pct": 66.0292,
+      "ground_vias": 12,
+      "main_ground_mm2": 905.8166
+    }
+  },
+  "manufacturing": {
+    "file": "manufacturing-check.json",
+    "view": "inspection.html",
+    "gerber_sha256": "7689a16980ee4379c3cf2d1f97294568bc85245a1225aea8ef55962477184976",
+    "connectivity": {
+      "nets": 10,
+      "nc": 45,
+      "numbered_pads": 97,
+      "min_clearance_mm": 0.16569,
+      "shorts": 0,
+      "opens": 0,
+      "floating": 0
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "grid": true,
+  "selected": "initial",
+  "groups": [
+    [
+      "SWDIO",
+      "SWCLK"
+    ],
+    [
+      "ADC_IN10",
+      "UART_TX",
+      "UART_RX"
+    ]
+  ],
+  "quality": {
+    "total": {
+      "length_mm": 159.1082,
+      "bottom_mm": 34.481,
+      "bends": 18,
+      "vias": 5,
+      "exposed_mm": 127.6076,
+      "covered_mm": 84.2583,
+      "support_pct": 66.0292,
+      "ground_vias": 12,
+      "main_ground_mm2": 905.8166
+    },
+    "net": {
+      "ADC_IN10": {
+        "length_mm": 18.7752,
+        "bottom_mm": 0.0,
+        "bends": 3,
+        "vias": 0,
+        "exposed_mm": 16.9873,
+        "covered_mm": 15.7972,
+        "support_pct": 92.9945
+      },
+      "BOOT0": {
+        "length_mm": 1.9521,
+        "bottom_mm": 0.0,
+        "bends": 0,
+        "vias": 0,
+        "exposed_mm": 0.7071,
+        "covered_mm": 0.7071,
+        "support_pct": 100.0
+      },
+      "BOOT1": {
+        "length_mm": 2.1935,
+        "bottom_mm": 0.0,
+        "bends": 0,
+        "vias": 0,
+        "exposed_mm": 1.0607,
+        "covered_mm": 1.0607,
+        "support_pct": 100.0
+      },
+      "NRST": {
+        "length_mm": 28.0055,
+        "bottom_mm": 25.6034,
+        "bends": 1,
+        "vias": 2,
+        "exposed_mm": 24.6116,
+        "covered_mm": 0.2371,
+        "support_pct": 0.9632
+      },
+      "SWCLK": {
+        "length_mm": 12.5592,
+        "bottom_mm": 0.0,
+        "bends": 1,
+        "vias": 0,
+        "exposed_mm": 11.0809,
+        "covered_mm": 9.5663,
+        "support_pct": 86.331
+      },
+      "SWDIO": {
+        "length_mm": 18.0847,
+        "bottom_mm": 5.7276,
+        "bends": 0,
+        "vias": 2,
+        "exposed_mm": 15.4704,
+        "covered_mm": 8.0643,
+        "support_pct": 52.1276
+      },
+      "UART_RX": {
+        "length_mm": 6.1619,
+        "bottom_mm": 0.0,
+        "bends": 1,
+        "vias": 0,
+        "exposed_mm": 4.6545,
+        "covered_mm": 2.8918,
+        "support_pct": 62.1301
+      },
+      "UART_TX": {
+        "length_mm": 4.8107,
+        "bottom_mm": 3.15,
+        "bends": 0,
+        "vias": 1,
+        "exposed_mm": 2.7907,
+        "covered_mm": 0.4492,
+        "support_pct": 16.0948
+      },
+      "VCC3V3": {
+        "length_mm": 66.5655,
+        "bottom_mm": 0.0,
+        "bends": 12,
+        "vias": 0,
+        "exposed_mm": 50.2445,
+        "covered_mm": 45.4847,
+        "support_pct": 90.5266
+      }
+    }
+  },
+  "baseline": {
+    "length_mm": 159.1082,
+    "bottom_mm": 34.481,
+    "bends": 18,
+    "vias": 5,
+    "exposed_mm": 127.6076,
+    "covered_mm": 84.2583,
+    "support_pct": 66.0292,
+    "ground_vias": 12,
+    "main_ground_mm2": 905.8166
+  },
+  "trials": [
+    {
+      "method": "ordered",
+      "paths_sha256": "0a61ed161b712a01e8acfd99aaff61b9cd8110ceb0f33bae9d0240abd3075b60",
+      "status": "duplicate"
+    },
+    {
+      "method": "shorten",
+      "paths_sha256": "0a61ed161b712a01e8acfd99aaff61b9cd8110ceb0f33bae9d0240abd3075b60",
+      "status": "duplicate"
+    }
+  ],
+  "pcb_sha256": "0048700e0ef896fda5db67ee8c15b526cc6d5f671a35053e6787292874424e54",
+  "baseline_net": {
+    "ADC_IN10": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.7972,
+      "support_pct": 92.9945
+    },
+    "BOOT0": {
+      "length_mm": 1.9521,
+      "bottom_mm": 0.0,
+      "bends": 0,
+      "vias": 0,
+      "exposed_mm": 0.7071,
+      "covered_mm": 0.7071,
+      "support_pct": 100.0
+    },
+    "BOOT1": {
+      "length_mm": 2.1935,
+      "bottom_mm": 0.0,
+      "bends": 0,
+      "vias": 0,
+      "exposed_mm": 1.0607,
+      "covered_mm": 1.0607,
+      "support_pct": 100.0
+    },
+    "NRST": {
+      "length_mm": 28.0055,
+      "bottom_mm": 25.6034,
+      "bends": 1,
+      "vias": 2,
+      "exposed_mm": 24.6116,
+      "covered_mm": 0.2371,
+      "support_pct": 0.9632
+    },
+    "SWCLK": {
+      "length_mm": 12.5592,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 11.0809,
+      "covered_mm": 9.5663,
+      "support_pct": 86.331
+    },
+    "SWDIO": {
+      "length_mm": 18.0847,
+      "bottom_mm": 5.7276,
+      "bends": 0,
+      "vias": 2,
+      "exposed_mm": 15.4704,
+      "covered_mm": 8.0643,
+      "support_pct": 52.1276
+    },
+    "UART_RX": {
+      "length_mm": 6.1619,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 4.6545,
+      "covered_mm": 2.8918,
+      "support_pct": 62.1301
+    },
+    "UART_TX": {
+      "length_mm": 4.8107,
+      "bottom_mm": 3.15,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 2.7907,
+      "covered_mm": 0.4492,
+      "support_pct": 16.0948
+    },
+    "VCC3V3": {
+      "length_mm": 66.5655,
+      "bottom_mm": 0.0,
+      "bends": 12,
+      "vias": 0,
+      "exposed_mm": 50.2445,
+      "covered_mm": 45.4847,
+      "support_pct": 90.5266
+    }
+  },
+  "seed": 7,
+  "baseline_sha256": "0a61ed161b712a01e8acfd99aaff61b9cd8110ceb0f33bae9d0240abd3075b60",
+  "paths_sha256": "0a61ed161b712a01e8acfd99aaff61b9cd8110ceb0f33bae9d0240abd3075b60"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "target": "STM32F103R8T6",
+  "gpio": {
+    "edge": "right",
+    "offset_mm": 1.27
+  },
+  "swd": {
+    "edge": "top",
+    "offset_mm": 3.81
+  }
+}

@@ -1,0 +1,3635 @@
+[
+  {
+    "index": 1,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "total": {
+      "length_mm": 169.3973,
+      "bottom_mm": 70.1485,
+      "bends": 27,
+      "vias": 6,
+      "exposed_mm": 138.2071,
+      "covered_mm": 61.8539,
+      "support_pct": 44.7545,
+      "ground_vias": 12,
+      "main_ground_mm2": 884.5655
+    },
+    "adc": {
+      "length_mm": 18.8642,
+      "bottom_mm": 17.3485,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 16.5543,
+      "covered_mm": 0.0,
+      "support_pct": 0.0
+    },
+    "coverage": {
+      "ADC_IN10": 0.0,
+      "UART_TX": 90.7109,
+      "UART_RX": 0.0,
+      "SWCLK": 11.3362,
+      "SWDIO": 70.3944
+    },
+    "eligible": false
+  },
+  {
+    "index": 2,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "total": {
+      "length_mm": 170.8489,
+      "bottom_mm": 68.4482,
+      "bends": 26,
+      "vias": 6,
+      "exposed_mm": 139.4536,
+      "covered_mm": 67.0947,
+      "support_pct": 48.1125,
+      "ground_vias": 13,
+      "main_ground_mm2": 885.3509
+    },
+    "adc": {
+      "length_mm": 19.1642,
+      "bottom_mm": 18.0314,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 16.8128,
+      "covered_mm": 0.0,
+      "support_pct": 0.0
+    },
+    "coverage": {
+      "ADC_IN10": 0.0,
+      "UART_TX": 23.8736,
+      "UART_RX": 90.7398,
+      "SWCLK": 5.5011,
+      "SWDIO": 71.6739
+    },
+    "eligible": false
+  },
+  {
+    "index": 3,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "total": {
+      "length_mm": 166.0662,
+      "bottom_mm": 63.6138,
+      "bends": 23,
+      "vias": 6,
+      "exposed_mm": 134.6067,
+      "covered_mm": 66.6619,
+      "support_pct": 49.5235,
+      "ground_vias": 13,
+      "main_ground_mm2": 888.4409
+    },
+    "adc": {
+      "length_mm": 20.3796,
+      "bottom_mm": 13.4485,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 18.0697,
+      "covered_mm": 4.2548,
+      "support_pct": 23.5466
+    },
+    "coverage": {
+      "ADC_IN10": 23.5466,
+      "UART_TX": 89.8558,
+      "UART_RX": 0.0,
+      "SWCLK": 11.3362,
+      "SWDIO": 70.3944
+    },
+    "eligible": false
+  },
+  {
+    "index": 4,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 5,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 6,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "top",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 7,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 8,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 9,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 10,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": -7.62
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "total": {
+      "length_mm": 157.5798,
+      "bottom_mm": 56.1674,
+      "bends": 26,
+      "vias": 6,
+      "exposed_mm": 125.9207,
+      "covered_mm": 59.2805,
+      "support_pct": 47.0777,
+      "ground_vias": 12,
+      "main_ground_mm2": 893.4728
+    },
+    "adc": {
+      "length_mm": 6.3533,
+      "bottom_mm": 5.179,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 4.0154,
+      "covered_mm": 0.0,
+      "support_pct": 0.0
+    },
+    "coverage": {
+      "ADC_IN10": 0.0,
+      "UART_TX": 30.4365,
+      "UART_RX": 28.2859,
+      "SWCLK": 64.7362,
+      "SWDIO": 0.0
+    },
+    "eligible": false
+  },
+  {
+    "index": 11,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 7.62
+      },
+      "swd": {
+        "edge": "right"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 12,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 13,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 14,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 15,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": -7.62
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "rejected": "COPPER_OPEN"
+  },
+  {
+    "index": 16,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "left",
+        "offset_mm": 7.62
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 184.4933,
+      "bottom_mm": 59.6482,
+      "bends": 32,
+      "vias": 6,
+      "exposed_mm": 152.8598,
+      "covered_mm": 83.8715,
+      "support_pct": 54.8683,
+      "ground_vias": 12,
+      "main_ground_mm2": 891.559
+    },
+    "adc": {
+      "length_mm": 15.4045,
+      "bottom_mm": 9.711,
+      "bends": 7,
+      "vias": 1,
+      "exposed_mm": 13.0242,
+      "covered_mm": 0.8925,
+      "support_pct": 6.8526
+    },
+    "coverage": {
+      "ADC_IN10": 6.8526,
+      "UART_TX": 47.528,
+      "UART_RX": 48.1859,
+      "SWCLK": 28.7054,
+      "SWDIO": 84.4133
+    },
+    "eligible": false
+  },
+  {
+    "index": 17,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 161.3975,
+      "bottom_mm": 40.9067,
+      "bends": 22,
+      "vias": 6,
+      "exposed_mm": 131.0997,
+      "covered_mm": 79.5934,
+      "support_pct": 60.7121,
+      "ground_vias": 13,
+      "main_ground_mm2": 901.448
+    },
+    "adc": {
+      "length_mm": 17.4705,
+      "bottom_mm": 7.1705,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.4505,
+      "covered_mm": 8.2385,
+      "support_pct": 53.3218
+    },
+    "coverage": {
+      "ADC_IN10": 53.3218,
+      "UART_TX": 0.0,
+      "UART_RX": 42.395,
+      "SWCLK": 87.4445,
+      "SWDIO": 79.2024
+    },
+    "eligible": false
+  },
+  {
+    "index": 18,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 161.1114,
+      "bottom_mm": 37.699,
+      "bends": 20,
+      "vias": 5,
+      "exposed_mm": 130.168,
+      "covered_mm": 80.4373,
+      "support_pct": 61.795,
+      "ground_vias": 13,
+      "main_ground_mm2": 903.6903
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 87.4445,
+      "SWDIO": 55.6202
+    },
+    "eligible": false
+  },
+  {
+    "index": 19,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 165.773,
+      "bottom_mm": 22.5116,
+      "bends": 29,
+      "vias": 3,
+      "exposed_mm": 136.1101,
+      "covered_mm": 103.1929,
+      "support_pct": 75.8158,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.9824
+    },
+    "adc": {
+      "length_mm": 19.103,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.633,
+      "covered_mm": 16.0184,
+      "support_pct": 90.8428
+    },
+    "coverage": {
+      "ADC_IN10": 90.8428,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 86.2797,
+      "SWDIO": 0.7783
+    },
+    "eligible": false
+  },
+  {
+    "index": 20,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -7.62
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 175.3177,
+      "bottom_mm": 33.3233,
+      "bends": 28,
+      "vias": 5,
+      "exposed_mm": 145.2087,
+      "covered_mm": 102.5551,
+      "support_pct": 70.626,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.7552
+    },
+    "adc": {
+      "length_mm": 17.6776,
+      "bottom_mm": 7.3776,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 15.3396,
+      "covered_mm": 9.0887,
+      "support_pct": 59.2495
+    },
+    "coverage": {
+      "ADC_IN10": 59.2495,
+      "UART_TX": 80.605,
+      "UART_RX": 97.3621,
+      "SWCLK": 87.4445,
+      "SWDIO": 79.4015
+    },
+    "eligible": false
+  },
+  {
+    "index": 21,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 7.62
+      },
+      "swd": {
+        "edge": "top"
+      }
+    },
+    "total": {
+      "length_mm": 167.6036,
+      "bottom_mm": 39.3008,
+      "bends": 23,
+      "vias": 5,
+      "exposed_mm": 136.4853,
+      "covered_mm": 88.2072,
+      "support_pct": 64.6277,
+      "ground_vias": 12,
+      "main_ground_mm2": 902.5892
+    },
+    "adc": {
+      "length_mm": 20.8149,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 19.1088,
+      "covered_mm": 17.4595,
+      "support_pct": 91.3688
+    },
+    "coverage": {
+      "ADC_IN10": 91.3688,
+      "UART_TX": 75.6161,
+      "UART_RX": 0.0,
+      "SWCLK": 78.6047,
+      "SWDIO": 0.0
+    },
+    "eligible": false
+  },
+  {
+    "index": 22,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "total": {
+      "length_mm": 142.8801,
+      "bottom_mm": 36.7084,
+      "bends": 28,
+      "vias": 6,
+      "exposed_mm": 112.7981,
+      "covered_mm": 66.792,
+      "support_pct": 59.2137,
+      "ground_vias": 14,
+      "main_ground_mm2": 905.3162
+    },
+    "adc": {
+      "length_mm": 18.2575,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.4412,
+      "covered_mm": 14.0542,
+      "support_pct": 85.4811
+    },
+    "coverage": {
+      "ADC_IN10": 85.4811,
+      "UART_TX": 0.0,
+      "UART_RX": 49.8635,
+      "SWCLK": 47.1952,
+      "SWDIO": 2.0304
+    },
+    "eligible": false
+  },
+  {
+    "index": 23,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "total": {
+      "length_mm": 146.8366,
+      "bottom_mm": 45.1599,
+      "bends": 29,
+      "vias": 6,
+      "exposed_mm": 116.8937,
+      "covered_mm": 59.3635,
+      "support_pct": 50.7842,
+      "ground_vias": 13,
+      "main_ground_mm2": 899.7542
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 12.2536,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 1.7996,
+      "support_pct": 12.8725
+    },
+    "coverage": {
+      "ADC_IN10": 12.8725,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 47.1952,
+      "SWDIO": 0.2986
+    },
+    "eligible": false
+  },
+  {
+    "index": 24,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "total": {
+      "length_mm": 148.0363,
+      "bottom_mm": 33.2427,
+      "bends": 32,
+      "vias": 5,
+      "exposed_mm": 118.8739,
+      "covered_mm": 74.4477,
+      "support_pct": 62.6274,
+      "ground_vias": 13,
+      "main_ground_mm2": 907.0987
+    },
+    "adc": {
+      "length_mm": 19.0445,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 17.5745,
+      "covered_mm": 15.2207,
+      "support_pct": 86.6069
+    },
+    "coverage": {
+      "ADC_IN10": 86.6069,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 45.8463,
+      "SWDIO": 2.0304
+    },
+    "eligible": false
+  },
+  {
+    "index": 25,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -7.62
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "total": {
+      "length_mm": 154.7491,
+      "bottom_mm": 41.0563,
+      "bends": 30,
+      "vias": 6,
+      "exposed_mm": 124.8079,
+      "covered_mm": 74.5751,
+      "support_pct": 59.7519,
+      "ground_vias": 14,
+      "main_ground_mm2": 902.3915
+    },
+    "adc": {
+      "length_mm": 17.6776,
+      "bottom_mm": 8.15,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 15.6576,
+      "covered_mm": 7.4771,
+      "support_pct": 47.7542
+    },
+    "coverage": {
+      "ADC_IN10": 47.7542,
+      "UART_TX": 85.0232,
+      "UART_RX": 89.1319,
+      "SWCLK": 47.1952,
+      "SWDIO": 0.2986
+    },
+    "eligible": false
+  },
+  {
+    "index": 26,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 7.62
+      },
+      "swd": {
+        "edge": "left"
+      }
+    },
+    "total": {
+      "length_mm": 161.7603,
+      "bottom_mm": 31.2907,
+      "bends": 34,
+      "vias": 5,
+      "exposed_mm": 132.2677,
+      "covered_mm": 89.8995,
+      "support_pct": 67.9678,
+      "ground_vias": 13,
+      "main_ground_mm2": 908.5669
+    },
+    "adc": {
+      "length_mm": 20.8149,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 19.1088,
+      "covered_mm": 16.6204,
+      "support_pct": 86.9777
+    },
+    "coverage": {
+      "ADC_IN10": 86.9777,
+      "UART_TX": 75.6161,
+      "UART_RX": 0.0,
+      "SWCLK": 86.1473,
+      "SWDIO": 0.4769
+    },
+    "eligible": false
+  },
+  {
+    "index": 27,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 160.9516,
+      "bottom_mm": 25.0439,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 130.3758,
+      "covered_mm": 96.818,
+      "support_pct": 74.2607,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.4603
+    },
+    "adc": {
+      "length_mm": 18.0382,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 16.5682,
+      "covered_mm": 15.0035,
+      "support_pct": 90.5561
+    },
+    "coverage": {
+      "ADC_IN10": 90.5561,
+      "UART_TX": 51.2322,
+      "UART_RX": 6.2923,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.5955
+    },
+    "eligible": true
+  },
+  {
+    "index": 28,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 161.5573,
+      "bottom_mm": 24.5261,
+      "bends": 25,
+      "vias": 4,
+      "exposed_mm": 130.9349,
+      "covered_mm": 97.5888,
+      "support_pct": 74.5323,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.8243
+    },
+    "adc": {
+      "length_mm": 18.556,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.086,
+      "covered_mm": 15.5213,
+      "support_pct": 90.8422
+    },
+    "coverage": {
+      "ADC_IN10": 90.8422,
+      "UART_TX": 50.1575,
+      "UART_RX": 7.6694,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.5955
+    },
+    "eligible": true
+  },
+  {
+    "index": 29,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 163.7256,
+      "bottom_mm": 24.9196,
+      "bends": 29,
+      "vias": 4,
+      "exposed_mm": 133.1513,
+      "covered_mm": 99.3978,
+      "support_pct": 74.6503,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.5488
+    },
+    "adc": {
+      "length_mm": 19.0738,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.6038,
+      "covered_mm": 16.0391,
+      "support_pct": 91.1116
+    },
+    "coverage": {
+      "ADC_IN10": 91.1116,
+      "UART_TX": 61.5469,
+      "UART_RX": 8.8579,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.5955
+    },
+    "eligible": false
+  },
+  {
+    "index": 30,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 159.1082,
+      "bottom_mm": 34.481,
+      "bends": 18,
+      "vias": 5,
+      "exposed_mm": 127.6076,
+      "covered_mm": 84.2621,
+      "support_pct": 66.0322,
+      "ground_vias": 12,
+      "main_ground_mm2": 905.8278
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.7987,
+      "support_pct": 93.0028
+    },
+    "coverage": {
+      "ADC_IN10": 93.0028,
+      "UART_TX": 16.1006,
+      "UART_RX": 62.1368,
+      "SWCLK": 86.3316,
+      "SWDIO": 52.129
+    },
+    "eligible": true
+  },
+  {
+    "index": 31,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 158.515,
+      "bottom_mm": 40.9452,
+      "bends": 18,
+      "vias": 6,
+      "exposed_mm": 126.4884,
+      "covered_mm": 75.916,
+      "support_pct": 60.0182,
+      "ground_vias": 14,
+      "main_ground_mm2": 901.7201
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 86.3316,
+      "SWDIO": 52.129
+    },
+    "eligible": false
+  },
+  {
+    "index": 32,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 161.7742,
+      "bottom_mm": 38.7345,
+      "bends": 20,
+      "vias": 5,
+      "exposed_mm": 130.4767,
+      "covered_mm": 79.2653,
+      "support_pct": 60.7505,
+      "ground_vias": 13,
+      "main_ground_mm2": 902.9813
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 86.3316,
+      "SWDIO": 52.129
+    },
+    "eligible": false
+  },
+  {
+    "index": 33,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 167.9097,
+      "bottom_mm": 21.4054,
+      "bends": 29,
+      "vias": 3,
+      "exposed_mm": 137.7894,
+      "covered_mm": 105.8822,
+      "support_pct": 76.8435,
+      "ground_vias": 11,
+      "main_ground_mm2": 914.7222
+    },
+    "adc": {
+      "length_mm": 19.6122,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 18.0304,
+      "covered_mm": 16.3263,
+      "support_pct": 90.5488
+    },
+    "coverage": {
+      "ADC_IN10": 90.5488,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.5955
+    },
+    "eligible": false
+  },
+  {
+    "index": 34,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 161.1795,
+      "bottom_mm": 25.0832,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 130.2646,
+      "covered_mm": 96.6001,
+      "support_pct": 74.1569,
+      "ground_vias": 12,
+      "main_ground_mm2": 912.4185
+    },
+    "adc": {
+      "length_mm": 18.2868,
+      "bottom_mm": 0.0,
+      "bends": 5,
+      "vias": 0,
+      "exposed_mm": 16.4705,
+      "covered_mm": 14.8725,
+      "support_pct": 90.2977
+    },
+    "coverage": {
+      "ADC_IN10": 90.2977,
+      "UART_TX": 0.0,
+      "UART_RX": 49.8635,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.5955
+    },
+    "eligible": true
+  },
+  {
+    "index": 35,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 168.0967,
+      "bottom_mm": 26.2344,
+      "bends": 23,
+      "vias": 4,
+      "exposed_mm": 137.1648,
+      "covered_mm": 102.1865,
+      "support_pct": 74.4991,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.6806
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.3128,
+      "covered_mm": 16.7791,
+      "support_pct": 91.6249
+    },
+    "coverage": {
+      "ADC_IN10": 91.6249,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 86.3316,
+      "SWDIO": 0.1362
+    },
+    "eligible": false
+  },
+  {
+    "index": 36,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 170.689,
+      "bottom_mm": 33.3025,
+      "bends": 33,
+      "vias": 5,
+      "exposed_mm": 140.2897,
+      "covered_mm": 92.0253,
+      "support_pct": 65.5966,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.752
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 6.3213,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 9.0887,
+      "support_pct": 63.568
+    },
+    "coverage": {
+      "ADC_IN10": 63.568,
+      "UART_TX": 69.8708,
+      "UART_RX": 48.7317,
+      "SWCLK": 86.3316,
+      "SWDIO": 77.6511
+    },
+    "eligible": false
+  },
+  {
+    "index": 37,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 2.54
+      }
+    },
+    "total": {
+      "length_mm": 174.3633,
+      "bottom_mm": 33.841,
+      "bends": 29,
+      "vias": 5,
+      "exposed_mm": 143.9284,
+      "covered_mm": 95.1314,
+      "support_pct": 66.0963,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.4046
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 6.8598,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 9.0887,
+      "support_pct": 61.4365
+    },
+    "coverage": {
+      "ADC_IN10": 61.4365,
+      "UART_TX": 50.3878,
+      "UART_RX": 70.6697,
+      "SWCLK": 86.3316,
+      "SWDIO": 77.6511
+    },
+    "eligible": false
+  },
+  {
+    "index": 38,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 159.7954,
+      "bottom_mm": 25.5116,
+      "bends": 20,
+      "vias": 4,
+      "exposed_mm": 129.4379,
+      "covered_mm": 95.5058,
+      "support_pct": 73.785,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.1345
+    },
+    "adc": {
+      "length_mm": 18.0089,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 16.5389,
+      "covered_mm": 15.0242,
+      "support_pct": 90.8417
+    },
+    "coverage": {
+      "ADC_IN10": 90.8417,
+      "UART_TX": 51.2322,
+      "UART_RX": 6.2923,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.3951
+    },
+    "eligible": true
+  },
+  {
+    "index": 39,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 160.6596,
+      "bottom_mm": 24.9939,
+      "bends": 23,
+      "vias": 4,
+      "exposed_mm": 130.2402,
+      "covered_mm": 96.3447,
+      "support_pct": 73.9746,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.4997
+    },
+    "adc": {
+      "length_mm": 18.5853,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.1153,
+      "covered_mm": 15.5006,
+      "support_pct": 90.5658
+    },
+    "coverage": {
+      "ADC_IN10": 90.5658,
+      "UART_TX": 50.5559,
+      "UART_RX": 11.6929,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.8018
+    },
+    "eligible": true
+  },
+  {
+    "index": 40,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 165.3795,
+      "bottom_mm": 21.9731,
+      "bends": 28,
+      "vias": 3,
+      "exposed_mm": 135.6025,
+      "covered_mm": 103.2016,
+      "support_pct": 76.106,
+      "ground_vias": 11,
+      "main_ground_mm2": 914.3303
+    },
+    "adc": {
+      "length_mm": 19.103,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.633,
+      "covered_mm": 16.0184,
+      "support_pct": 90.8428
+    },
+    "coverage": {
+      "ADC_IN10": 90.8428,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.8018
+    },
+    "eligible": false
+  },
+  {
+    "index": 41,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 160.9809,
+      "bottom_mm": 24.7731,
+      "bends": 19,
+      "vias": 4,
+      "exposed_mm": 130.2772,
+      "covered_mm": 97.3172,
+      "support_pct": 74.7002,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.6345
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.4536,
+      "support_pct": 90.9714
+    },
+    "coverage": {
+      "ADC_IN10": 90.9714,
+      "UART_TX": 14.7799,
+      "UART_RX": 62.0128,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.0
+    },
+    "eligible": true
+  },
+  {
+    "index": 42,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 157.4587,
+      "bottom_mm": 40.4274,
+      "bends": 17,
+      "vias": 6,
+      "exposed_mm": 125.687,
+      "covered_mm": 75.9785,
+      "support_pct": 60.4505,
+      "ground_vias": 14,
+      "main_ground_mm2": 902.071
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 85.6116,
+      "SWDIO": 54.1914
+    },
+    "eligible": false
+  },
+  {
+    "index": 43,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 160.7179,
+      "bottom_mm": 38.2168,
+      "bends": 19,
+      "vias": 5,
+      "exposed_mm": 129.6753,
+      "covered_mm": 79.3277,
+      "support_pct": 61.1741,
+      "ground_vias": 13,
+      "main_ground_mm2": 903.3322
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 85.6116,
+      "SWDIO": 54.1914
+    },
+    "eligible": false
+  },
+  {
+    "index": 44,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 166.9535,
+      "bottom_mm": 21.9731,
+      "bends": 27,
+      "vias": 3,
+      "exposed_mm": 137.0515,
+      "covered_mm": 104.4989,
+      "support_pct": 76.2479,
+      "ground_vias": 11,
+      "main_ground_mm2": 914.3303
+    },
+    "adc": {
+      "length_mm": 19.6415,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 18.0597,
+      "covered_mm": 16.3056,
+      "support_pct": 90.2872
+    },
+    "coverage": {
+      "ADC_IN10": 90.2872,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.8018
+    },
+    "eligible": false
+  },
+  {
+    "index": 45,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 161.1404,
+      "bottom_mm": 41.4245,
+      "bends": 21,
+      "vias": 6,
+      "exposed_mm": 130.7425,
+      "covered_mm": 78.3285,
+      "support_pct": 59.9106,
+      "ground_vias": 13,
+      "main_ground_mm2": 901.0899
+    },
+    "adc": {
+      "length_mm": 17.4705,
+      "bottom_mm": 7.1705,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.4505,
+      "covered_mm": 8.2385,
+      "support_pct": 53.3218
+    },
+    "coverage": {
+      "ADC_IN10": 53.3218,
+      "UART_TX": 0.0,
+      "UART_RX": 42.395,
+      "SWCLK": 85.6116,
+      "SWDIO": 75.1884
+    },
+    "eligible": false
+  },
+  {
+    "index": 46,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 167.1233,
+      "bottom_mm": 26.8522,
+      "bends": 21,
+      "vias": 4,
+      "exposed_mm": 136.4097,
+      "covered_mm": 100.7958,
+      "support_pct": 73.892,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.2551
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.3128,
+      "covered_mm": 16.7791,
+      "support_pct": 91.6249
+    },
+    "coverage": {
+      "ADC_IN10": 91.6249,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 85.6116,
+      "SWDIO": 0.3951
+    },
+    "eligible": false
+  },
+  {
+    "index": 47,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 168.5679,
+      "bottom_mm": 32.7848,
+      "bends": 31,
+      "vias": 5,
+      "exposed_mm": 138.3723,
+      "covered_mm": 90.5448,
+      "support_pct": 65.4357,
+      "ground_vias": 12,
+      "main_ground_mm2": 907.1029
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 6.3213,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 9.0887,
+      "support_pct": 63.568
+    },
+    "coverage": {
+      "ADC_IN10": 63.568,
+      "UART_TX": 69.8708,
+      "UART_RX": 48.7317,
+      "SWCLK": 85.6116,
+      "SWDIO": 75.3737
+    },
+    "eligible": false
+  },
+  {
+    "index": 48,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 1.27
+      }
+    },
+    "total": {
+      "length_mm": 172.2422,
+      "bottom_mm": 33.3233,
+      "bends": 27,
+      "vias": 5,
+      "exposed_mm": 142.011,
+      "covered_mm": 93.6509,
+      "support_pct": 65.9462,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.7555
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 6.8598,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 9.0887,
+      "support_pct": 61.4365
+    },
+    "coverage": {
+      "ADC_IN10": 61.4365,
+      "UART_TX": 50.3878,
+      "UART_RX": 70.6697,
+      "SWCLK": 85.6116,
+      "SWDIO": 75.3737
+    },
+    "eligible": false
+  },
+  {
+    "index": 49,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 158.7511,
+      "bottom_mm": 33.3082,
+      "bends": 18,
+      "vias": 5,
+      "exposed_mm": 128.1957,
+      "covered_mm": 84.9434,
+      "support_pct": 66.2607,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.6249
+    },
+    "adc": {
+      "length_mm": 18.0089,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 16.5389,
+      "covered_mm": 15.0242,
+      "support_pct": 90.8417
+    },
+    "coverage": {
+      "ADC_IN10": 90.8417,
+      "UART_TX": 44.3275,
+      "UART_RX": 55.4084,
+      "SWCLK": 75.505,
+      "SWDIO": 60.9455
+    },
+    "eligible": true
+  },
+  {
+    "index": 50,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 162.5928,
+      "bottom_mm": 23.8583,
+      "bends": 21,
+      "vias": 4,
+      "exposed_mm": 132.518,
+      "covered_mm": 99.9588,
+      "support_pct": 75.4303,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.282
+    },
+    "adc": {
+      "length_mm": 18.5267,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 17.0567,
+      "covered_mm": 15.542,
+      "support_pct": 91.1197
+    },
+    "coverage": {
+      "ADC_IN10": 91.1197,
+      "UART_TX": 50.5559,
+      "UART_RX": 11.6929,
+      "SWCLK": 87.373,
+      "SWDIO": 0.4215
+    },
+    "eligible": true
+  },
+  {
+    "index": 51,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 164.1766,
+      "bottom_mm": 32.9919,
+      "bends": 23,
+      "vias": 4,
+      "exposed_mm": 134.1857,
+      "covered_mm": 89.3964,
+      "support_pct": 66.6214,
+      "ground_vias": 12,
+      "main_ground_mm2": 906.656
+    },
+    "adc": {
+      "length_mm": 19.0445,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 17.5745,
+      "covered_mm": 16.0598,
+      "support_pct": 91.3813
+    },
+    "coverage": {
+      "ADC_IN10": 91.3813,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 77.5508,
+      "SWDIO": 45.9493
+    },
+    "eligible": false
+  },
+  {
+    "index": 52,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 160.1852,
+      "bottom_mm": 36.0919,
+      "bends": 19,
+      "vias": 5,
+      "exposed_mm": 129.2853,
+      "covered_mm": 83.3259,
+      "support_pct": 64.4511,
+      "ground_vias": 12,
+      "main_ground_mm2": 904.7595
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.4536,
+      "support_pct": 90.9714
+    },
+    "coverage": {
+      "ADC_IN10": 90.9714,
+      "UART_TX": 16.1006,
+      "UART_RX": 62.1368,
+      "SWCLK": 77.5508,
+      "SWDIO": 46.1168
+    },
+    "eligible": true
+  },
+  {
+    "index": 53,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 159.5919,
+      "bottom_mm": 42.2061,
+      "bends": 19,
+      "vias": 6,
+      "exposed_mm": 128.1661,
+      "covered_mm": 75.6748,
+      "support_pct": 59.0443,
+      "ground_vias": 14,
+      "main_ground_mm2": 900.878
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 77.5508,
+      "SWDIO": 48.4506
+    },
+    "eligible": false
+  },
+  {
+    "index": 54,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 162.8511,
+      "bottom_mm": 39.7954,
+      "bends": 21,
+      "vias": 5,
+      "exposed_mm": 132.1545,
+      "covered_mm": 79.2241,
+      "support_pct": 59.9481,
+      "ground_vias": 13,
+      "main_ground_mm2": 902.2833
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 77.5508,
+      "SWDIO": 49.7842
+    },
+    "eligible": false
+  },
+  {
+    "index": 55,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 168.8867,
+      "bottom_mm": 20.8376,
+      "bends": 25,
+      "vias": 3,
+      "exposed_mm": 139.3293,
+      "covered_mm": 108.113,
+      "support_pct": 77.5953,
+      "ground_vias": 11,
+      "main_ground_mm2": 915.1139
+    },
+    "adc": {
+      "length_mm": 19.5829,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.0011,
+      "covered_mm": 16.347,
+      "support_pct": 90.8112
+    },
+    "coverage": {
+      "ADC_IN10": 90.8112,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 87.373,
+      "SWDIO": 0.4215
+    },
+    "eligible": false
+  },
+  {
+    "index": 56,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 158.7754,
+      "bottom_mm": 42.6813,
+      "bends": 21,
+      "vias": 7,
+      "exposed_mm": 127.7782,
+      "covered_mm": 77.1787,
+      "support_pct": 60.4005,
+      "ground_vias": 14,
+      "main_ground_mm2": 900.8304
+    },
+    "adc": {
+      "length_mm": 17.4705,
+      "bottom_mm": 7.1705,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.4505,
+      "covered_mm": 9.0887,
+      "support_pct": 58.8245
+    },
+    "coverage": {
+      "ADC_IN10": 58.8245,
+      "UART_TX": 0.0,
+      "UART_RX": 42.395,
+      "SWCLK": 76.587,
+      "SWDIO": 61.9521
+    },
+    "eligible": false
+  },
+  {
+    "index": 57,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 166.3246,
+      "bottom_mm": 47.5965,
+      "bends": 19,
+      "vias": 7,
+      "exposed_mm": 134.3345,
+      "covered_mm": 79.5348,
+      "support_pct": 59.2065,
+      "ground_vias": 13,
+      "main_ground_mm2": 897.8492
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 9.6874,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 17.7628,
+      "covered_mm": 9.202,
+      "support_pct": 51.805
+    },
+    "coverage": {
+      "ADC_IN10": 51.805,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 76.587,
+      "SWDIO": 57.545
+    },
+    "eligible": false
+  },
+  {
+    "index": 58,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 165.7994,
+      "bottom_mm": 38.1544,
+      "bends": 29,
+      "vias": 6,
+      "exposed_mm": 134.9816,
+      "covered_mm": 83.9577,
+      "support_pct": 62.1993,
+      "ground_vias": 13,
+      "main_ground_mm2": 903.6272
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 6.3213,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 9.0887,
+      "support_pct": 63.568
+    },
+    "coverage": {
+      "ADC_IN10": 63.568,
+      "UART_TX": 69.8708,
+      "UART_RX": 48.7317,
+      "SWCLK": 76.587,
+      "SWDIO": 61.7587
+    },
+    "eligible": false
+  },
+  {
+    "index": 59,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 3.81
+      }
+    },
+    "total": {
+      "length_mm": 169.4737,
+      "bottom_mm": 38.6928,
+      "bends": 25,
+      "vias": 6,
+      "exposed_mm": 138.6203,
+      "covered_mm": 87.0638,
+      "support_pct": 62.8073,
+      "ground_vias": 13,
+      "main_ground_mm2": 903.2798
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 6.8598,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 9.0887,
+      "support_pct": 61.4365
+    },
+    "coverage": {
+      "ADC_IN10": 61.4365,
+      "UART_TX": 50.3878,
+      "UART_RX": 70.6697,
+      "SWCLK": 76.587,
+      "SWDIO": 61.7587
+    },
+    "eligible": false
+  },
+  {
+    "index": 60,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 163.0434,
+      "bottom_mm": 23.9876,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 133.0528,
+      "covered_mm": 100.563,
+      "support_pct": 75.5813,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.1664
+    },
+    "adc": {
+      "length_mm": 18.0382,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 16.5682,
+      "covered_mm": 15.0035,
+      "support_pct": 90.5561
+    },
+    "coverage": {
+      "ADC_IN10": 90.5561,
+      "UART_TX": 51.2322,
+      "UART_RX": 6.2923,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.6357
+    },
+    "eligible": true
+  },
+  {
+    "index": 61,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 163.6491,
+      "bottom_mm": 23.4698,
+      "bends": 25,
+      "vias": 4,
+      "exposed_mm": 133.6119,
+      "covered_mm": 101.3338,
+      "support_pct": 75.8419,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.5304
+    },
+    "adc": {
+      "length_mm": 18.556,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.086,
+      "covered_mm": 15.5213,
+      "support_pct": 90.8422
+    },
+    "coverage": {
+      "ADC_IN10": 90.8422,
+      "UART_TX": 50.1575,
+      "UART_RX": 7.6694,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.6357
+    },
+    "eligible": true
+  },
+  {
+    "index": 62,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 165.8174,
+      "bottom_mm": 23.8634,
+      "bends": 29,
+      "vias": 4,
+      "exposed_mm": 135.8283,
+      "covered_mm": 103.1428,
+      "support_pct": 75.9362,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.2549
+    },
+    "adc": {
+      "length_mm": 19.0738,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.6038,
+      "covered_mm": 16.0391,
+      "support_pct": 91.1116
+    },
+    "coverage": {
+      "ADC_IN10": 91.1116,
+      "UART_TX": 61.5469,
+      "UART_RX": 8.8579,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.6357
+    },
+    "eligible": false
+  },
+  {
+    "index": 63,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 161.2,
+      "bottom_mm": 34.3597,
+      "bends": 19,
+      "vias": 5,
+      "exposed_mm": 130.3281,
+      "covered_mm": 86.2087,
+      "support_pct": 66.1474,
+      "ground_vias": 12,
+      "main_ground_mm2": 905.9067
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.4536,
+      "support_pct": 90.9714
+    },
+    "coverage": {
+      "ADC_IN10": 90.9714,
+      "UART_TX": 16.1006,
+      "UART_RX": 62.1368,
+      "SWCLK": 76.5179,
+      "SWDIO": 57.3231
+    },
+    "eligible": true
+  },
+  {
+    "index": 64,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 160.6068,
+      "bottom_mm": 40.8239,
+      "bends": 19,
+      "vias": 6,
+      "exposed_mm": 129.2089,
+      "covered_mm": 78.2076,
+      "support_pct": 60.5281,
+      "ground_vias": 14,
+      "main_ground_mm2": 901.799
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 76.5179,
+      "SWDIO": 57.3231
+    },
+    "eligible": false
+  },
+  {
+    "index": 65,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 163.866,
+      "bottom_mm": 38.6132,
+      "bends": 21,
+      "vias": 5,
+      "exposed_mm": 133.1972,
+      "covered_mm": 81.5569,
+      "support_pct": 61.2302,
+      "ground_vias": 13,
+      "main_ground_mm2": 903.0603
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 76.5179,
+      "SWDIO": 57.3231
+    },
+    "eligible": false
+  },
+  {
+    "index": 66,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 170.0015,
+      "bottom_mm": 20.3491,
+      "bends": 29,
+      "vias": 3,
+      "exposed_mm": 140.4664,
+      "covered_mm": 109.6272,
+      "support_pct": 78.0452,
+      "ground_vias": 11,
+      "main_ground_mm2": 915.4283
+    },
+    "adc": {
+      "length_mm": 19.6122,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 18.0304,
+      "covered_mm": 16.3263,
+      "support_pct": 90.5488
+    },
+    "coverage": {
+      "ADC_IN10": 90.5488,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.6357
+    },
+    "eligible": false
+  },
+  {
+    "index": 67,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 163.2712,
+      "bottom_mm": 24.027,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 132.9415,
+      "covered_mm": 100.3451,
+      "support_pct": 75.4807,
+      "ground_vias": 12,
+      "main_ground_mm2": 913.1246
+    },
+    "adc": {
+      "length_mm": 18.2868,
+      "bottom_mm": 0.0,
+      "bends": 5,
+      "vias": 0,
+      "exposed_mm": 16.4705,
+      "covered_mm": 14.8725,
+      "support_pct": 90.2977
+    },
+    "coverage": {
+      "ADC_IN10": 90.2977,
+      "UART_TX": 0.0,
+      "UART_RX": 49.8635,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.6357
+    },
+    "eligible": true
+  },
+  {
+    "index": 68,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 170.1885,
+      "bottom_mm": 25.1782,
+      "bends": 24,
+      "vias": 4,
+      "exposed_mm": 139.8549,
+      "covered_mm": 104.669,
+      "support_pct": 74.8411,
+      "ground_vias": 11,
+      "main_ground_mm2": 912.3867
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.3128,
+      "covered_mm": 16.7791,
+      "support_pct": 91.6249
+    },
+    "coverage": {
+      "ADC_IN10": 91.6249,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 87.8943,
+      "SWDIO": 0.1456
+    },
+    "eligible": false
+  },
+  {
+    "index": 69,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 167.116,
+      "bottom_mm": 39.181,
+      "bends": 23,
+      "vias": 5,
+      "exposed_mm": 136.2262,
+      "covered_mm": 86.8156,
+      "support_pct": 63.729,
+      "ground_vias": 13,
+      "main_ground_mm2": 902.7806
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 7.9713,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 7.4387,
+      "support_pct": 52.0276
+    },
+    "coverage": {
+      "ADC_IN10": 52.0276,
+      "UART_TX": 62.4661,
+      "UART_RX": 89.1365,
+      "SWCLK": 76.5179,
+      "SWDIO": 57.3231
+    },
+    "eligible": false
+  },
+  {
+    "index": 70,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": 5.08
+      }
+    },
+    "total": {
+      "length_mm": 169.4722,
+      "bottom_mm": 39.9194,
+      "bends": 23,
+      "vias": 5,
+      "exposed_mm": 138.5187,
+      "covered_mm": 87.1415,
+      "support_pct": 62.9095,
+      "ground_vias": 13,
+      "main_ground_mm2": 902.2969
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 8.7098,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 7.2387,
+      "support_pct": 48.9311
+    },
+    "coverage": {
+      "ADC_IN10": 48.9311,
+      "UART_TX": 50.3878,
+      "UART_RX": 89.6336,
+      "SWCLK": 76.5179,
+      "SWDIO": 57.3231
+    },
+    "eligible": false
+  },
+  {
+    "index": 71,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 161.3694,
+      "bottom_mm": 26.5679,
+      "bends": 22,
+      "vias": 4,
+      "exposed_mm": 130.7124,
+      "covered_mm": 91.4905,
+      "support_pct": 69.9937,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.4284
+    },
+    "adc": {
+      "length_mm": 18.0089,
+      "bottom_mm": 0.0,
+      "bends": 2,
+      "vias": 0,
+      "exposed_mm": 16.5389,
+      "covered_mm": 15.0242,
+      "support_pct": 90.8417
+    },
+    "coverage": {
+      "ADC_IN10": 90.8417,
+      "UART_TX": 51.2322,
+      "UART_RX": 6.2923,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.3722
+    },
+    "eligible": true
+  },
+  {
+    "index": 72,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 162.2336,
+      "bottom_mm": 26.0501,
+      "bends": 25,
+      "vias": 4,
+      "exposed_mm": 131.5148,
+      "covered_mm": 92.3294,
+      "support_pct": 70.2046,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.7936
+    },
+    "adc": {
+      "length_mm": 18.5853,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.1153,
+      "covered_mm": 15.5006,
+      "support_pct": 90.5658
+    },
+    "coverage": {
+      "ADC_IN10": 90.5658,
+      "UART_TX": 50.5559,
+      "UART_RX": 11.6929,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.7556
+    },
+    "eligible": true
+  },
+  {
+    "index": 73,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 166.9535,
+      "bottom_mm": 23.0294,
+      "bends": 30,
+      "vias": 3,
+      "exposed_mm": 136.877,
+      "covered_mm": 99.1864,
+      "support_pct": 72.4639,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.6243
+    },
+    "adc": {
+      "length_mm": 19.103,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.633,
+      "covered_mm": 16.0184,
+      "support_pct": 90.8428
+    },
+    "coverage": {
+      "ADC_IN10": 90.8428,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.7556
+    },
+    "eligible": false
+  },
+  {
+    "index": 74,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 162.6378,
+      "bottom_mm": 25.9294,
+      "bends": 21,
+      "vias": 4,
+      "exposed_mm": 131.6121,
+      "covered_mm": 93.202,
+      "support_pct": 70.8156,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.8613
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.4536,
+      "support_pct": 90.9714
+    },
+    "coverage": {
+      "ADC_IN10": 90.9714,
+      "UART_TX": 14.7799,
+      "UART_RX": 62.0128,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.0
+    },
+    "eligible": true
+  },
+  {
+    "index": 75,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 158.7428,
+      "bottom_mm": 39.3712,
+      "bends": 19,
+      "vias": 6,
+      "exposed_mm": 126.7526,
+      "covered_mm": 78.7036,
+      "support_pct": 62.0923,
+      "ground_vias": 14,
+      "main_ground_mm2": 902.7845
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 89.8807,
+      "SWDIO": 59.0189
+    },
+    "eligible": false
+  },
+  {
+    "index": 76,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 162.002,
+      "bottom_mm": 37.1605,
+      "bends": 21,
+      "vias": 5,
+      "exposed_mm": 130.7409,
+      "covered_mm": 82.0529,
+      "support_pct": 62.7599,
+      "ground_vias": 13,
+      "main_ground_mm2": 904.0458
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 89.8807,
+      "SWDIO": 59.0189
+    },
+    "eligible": false
+  },
+  {
+    "index": 77,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 168.5275,
+      "bottom_mm": 23.0294,
+      "bends": 29,
+      "vias": 3,
+      "exposed_mm": 138.326,
+      "covered_mm": 100.4836,
+      "support_pct": 72.6426,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.6243
+    },
+    "adc": {
+      "length_mm": 19.6415,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 18.0597,
+      "covered_mm": 16.3056,
+      "support_pct": 90.2872
+    },
+    "coverage": {
+      "ADC_IN10": 90.2872,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.7556
+    },
+    "eligible": false
+  },
+  {
+    "index": 78,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 162.3209,
+      "bottom_mm": 40.3682,
+      "bends": 23,
+      "vias": 6,
+      "exposed_mm": 131.7463,
+      "covered_mm": 81.332,
+      "support_pct": 61.7338,
+      "ground_vias": 13,
+      "main_ground_mm2": 901.796
+    },
+    "adc": {
+      "length_mm": 17.4705,
+      "bottom_mm": 7.1705,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.4505,
+      "covered_mm": 8.2385,
+      "support_pct": 53.3218
+    },
+    "coverage": {
+      "ADC_IN10": 53.3218,
+      "UART_TX": 0.0,
+      "UART_RX": 42.395,
+      "SWCLK": 89.8807,
+      "SWDIO": 79.5282
+    },
+    "eligible": false
+  },
+  {
+    "index": 79,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 168.6145,
+      "bottom_mm": 27.8084,
+      "bends": 23,
+      "vias": 4,
+      "exposed_mm": 137.6014,
+      "covered_mm": 96.8196,
+      "support_pct": 70.3624,
+      "ground_vias": 11,
+      "main_ground_mm2": 910.6163
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.3128,
+      "covered_mm": 16.7791,
+      "support_pct": 91.6249
+    },
+    "coverage": {
+      "ADC_IN10": 91.6249,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 86.8949,
+      "SWDIO": 0.1242
+    },
+    "eligible": false
+  },
+  {
+    "index": 80,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 169.4514,
+      "bottom_mm": 34.9507,
+      "bends": 32,
+      "vias": 5,
+      "exposed_mm": 139.2119,
+      "covered_mm": 90.2905,
+      "support_pct": 64.8583,
+      "ground_vias": 13,
+      "main_ground_mm2": 905.2871
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 6.3213,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 9.0887,
+      "support_pct": 63.568
+    },
+    "coverage": {
+      "ADC_IN10": 63.568,
+      "UART_TX": 69.8708,
+      "UART_RX": 48.7317,
+      "SWCLK": 89.8807,
+      "SWDIO": 80.6326
+    },
+    "eligible": false
+  },
+  {
+    "index": 81,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -1.27
+      }
+    },
+    "total": {
+      "length_mm": 173.1256,
+      "bottom_mm": 35.4892,
+      "bends": 28,
+      "vias": 5,
+      "exposed_mm": 142.8506,
+      "covered_mm": 93.3966,
+      "support_pct": 65.3806,
+      "ground_vias": 13,
+      "main_ground_mm2": 904.9397
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 6.8598,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 9.0887,
+      "support_pct": 61.4365
+    },
+    "coverage": {
+      "ADC_IN10": 61.4365,
+      "UART_TX": 50.3878,
+      "UART_RX": 70.6697,
+      "SWCLK": 89.8807,
+      "SWDIO": 80.6326
+    },
+    "eligible": false
+  },
+  {
+    "index": 82,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 164.1905,
+      "bottom_mm": 27.4563,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 133.6294,
+      "covered_mm": 94.2023,
+      "support_pct": 70.4952,
+      "ground_vias": 11,
+      "main_ground_mm2": 910.8461
+    },
+    "adc": {
+      "length_mm": 18.214,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 16.744,
+      "covered_mm": 14.8793,
+      "support_pct": 88.8635
+    },
+    "coverage": {
+      "ADC_IN10": 88.8635,
+      "UART_TX": 51.2322,
+      "UART_RX": 6.2923,
+      "SWCLK": 87.4702,
+      "SWDIO": 1.358
+    },
+    "eligible": true
+  },
+  {
+    "index": 83,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 164.6254,
+      "bottom_mm": 26.7386,
+      "bends": 26,
+      "vias": 4,
+      "exposed_mm": 134.0148,
+      "covered_mm": 95.2107,
+      "support_pct": 71.045,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.3434
+    },
+    "adc": {
+      "length_mm": 18.6731,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.2031,
+      "covered_mm": 15.4385,
+      "support_pct": 89.742
+    },
+    "coverage": {
+      "ADC_IN10": 89.742,
+      "UART_TX": 50.5559,
+      "UART_RX": 11.6929,
+      "SWCLK": 87.4702,
+      "SWDIO": 1.1425
+    },
+    "eligible": true
+  },
+  {
+    "index": 84,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 169.3452,
+      "bottom_mm": 23.7179,
+      "bends": 31,
+      "vias": 3,
+      "exposed_mm": 139.377,
+      "covered_mm": 102.0677,
+      "support_pct": 73.2313,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.174
+    },
+    "adc": {
+      "length_mm": 19.1909,
+      "bottom_mm": 0.0,
+      "bends": 4,
+      "vias": 0,
+      "exposed_mm": 17.7209,
+      "covered_mm": 15.9562,
+      "support_pct": 90.0418
+    },
+    "coverage": {
+      "ADC_IN10": 90.0418,
+      "UART_TX": 68.8864,
+      "UART_RX": 90.5645,
+      "SWCLK": 87.4702,
+      "SWDIO": 1.1425
+    },
+    "eligible": false
+  },
+  {
+    "index": 85,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -1.27
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 164.7296,
+      "bottom_mm": 26.4679,
+      "bends": 22,
+      "vias": 4,
+      "exposed_mm": 133.8121,
+      "covered_mm": 96.2166,
+      "support_pct": 71.9042,
+      "ground_vias": 11,
+      "main_ground_mm2": 911.5133
+    },
+    "adc": {
+      "length_mm": 18.7752,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 16.9873,
+      "covered_mm": 15.4536,
+      "support_pct": 90.9714
+    },
+    "coverage": {
+      "ADC_IN10": 90.9714,
+      "UART_TX": 14.7799,
+      "UART_RX": 62.0128,
+      "SWCLK": 87.4702,
+      "SWDIO": 0.0
+    },
+    "eligible": true
+  },
+  {
+    "index": 86,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -2.54
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 164.7685,
+      "bottom_mm": 35.4593,
+      "bends": 24,
+      "vias": 6,
+      "exposed_mm": 133.1541,
+      "covered_mm": 85.7877,
+      "support_pct": 64.4274,
+      "ground_vias": 13,
+      "main_ground_mm2": 905.3415
+    },
+    "adc": {
+      "length_mm": 16.4142,
+      "bottom_mm": 7.7142,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.0904,
+      "covered_mm": 7.4887,
+      "support_pct": 53.1471
+    },
+    "coverage": {
+      "ADC_IN10": 53.1471,
+      "UART_TX": 31.3978,
+      "UART_RX": 53.9326,
+      "SWCLK": 87.4655,
+      "SWDIO": 78.451
+    },
+    "eligible": false
+  },
+  {
+    "index": 87,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -3.81
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 163.0582,
+      "bottom_mm": 36.6427,
+      "bends": 21,
+      "vias": 5,
+      "exposed_mm": 131.8037,
+      "covered_mm": 83.6582,
+      "support_pct": 63.4718,
+      "ground_vias": 13,
+      "main_ground_mm2": 904.4039
+    },
+    "adc": {
+      "length_mm": 16.1036,
+      "bottom_mm": 7.4036,
+      "bends": 0,
+      "vias": 1,
+      "exposed_mm": 13.98,
+      "covered_mm": 7.4887,
+      "support_pct": 53.5669
+    },
+    "coverage": {
+      "ADC_IN10": 53.5669,
+      "UART_TX": 65.3121,
+      "UART_RX": 52.7695,
+      "SWCLK": 90.3245,
+      "SWDIO": 60.2221
+    },
+    "eligible": false
+  },
+  {
+    "index": 88,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 170.9193,
+      "bottom_mm": 23.7179,
+      "bends": 30,
+      "vias": 3,
+      "exposed_mm": 140.8261,
+      "covered_mm": 103.3649,
+      "support_pct": 73.399,
+      "ground_vias": 11,
+      "main_ground_mm2": 913.174
+    },
+    "adc": {
+      "length_mm": 19.7294,
+      "bottom_mm": 0.0,
+      "bends": 3,
+      "vias": 0,
+      "exposed_mm": 18.1476,
+      "covered_mm": 16.2435,
+      "support_pct": 89.5077
+    },
+    "coverage": {
+      "ADC_IN10": 89.5077,
+      "UART_TX": 70.5059,
+      "UART_RX": 91.7886,
+      "SWCLK": 87.4702,
+      "SWDIO": 1.1425
+    },
+    "eligible": false
+  },
+  {
+    "index": 89,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 0.0
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 163.2736,
+      "bottom_mm": 39.8712,
+      "bends": 24,
+      "vias": 6,
+      "exposed_mm": 132.7211,
+      "covered_mm": 81.9086,
+      "support_pct": 61.7149,
+      "ground_vias": 13,
+      "main_ground_mm2": 902.1387
+    },
+    "adc": {
+      "length_mm": 17.4705,
+      "bottom_mm": 7.1705,
+      "bends": 2,
+      "vias": 1,
+      "exposed_mm": 15.4505,
+      "covered_mm": 8.2385,
+      "support_pct": 53.3218
+    },
+    "coverage": {
+      "ADC_IN10": 53.3218,
+      "UART_TX": 0.0,
+      "UART_RX": 42.395,
+      "SWCLK": 87.4655,
+      "SWDIO": 77.629
+    },
+    "eligible": false
+  },
+  {
+    "index": 90,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": 6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 166.3276,
+      "bottom_mm": 38.1671,
+      "bends": 20,
+      "vias": 5,
+      "exposed_mm": 134.8173,
+      "covered_mm": 87.7494,
+      "support_pct": 65.0876,
+      "ground_vias": 12,
+      "main_ground_mm2": 903.3782
+    },
+    "adc": {
+      "length_mm": 20.1007,
+      "bottom_mm": 0.0,
+      "bends": 1,
+      "vias": 0,
+      "exposed_mm": 18.3128,
+      "covered_mm": 16.7791,
+      "support_pct": 91.6249
+    },
+    "coverage": {
+      "ADC_IN10": 91.6249,
+      "UART_TX": 71.6687,
+      "UART_RX": 0.0,
+      "SWCLK": 80.571,
+      "SWDIO": 0.0
+    },
+    "eligible": false
+  },
+  {
+    "index": 91,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -5.08
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 170.4541,
+      "bottom_mm": 34.4329,
+      "bends": 33,
+      "vias": 5,
+      "exposed_mm": 140.2159,
+      "covered_mm": 90.9025,
+      "support_pct": 64.8303,
+      "ground_vias": 13,
+      "main_ground_mm2": 905.6453
+    },
+    "adc": {
+      "length_mm": 16.6213,
+      "bottom_mm": 6.3213,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.2975,
+      "covered_mm": 9.0887,
+      "support_pct": 63.568
+    },
+    "coverage": {
+      "ADC_IN10": 63.568,
+      "UART_TX": 69.8708,
+      "UART_RX": 48.7317,
+      "SWCLK": 87.4655,
+      "SWDIO": 78.6441
+    },
+    "eligible": false
+  },
+  {
+    "index": 92,
+    "config": {
+      "schema": 1,
+      "target": "STM32F103R8T6",
+      "gpio": {
+        "edge": "right",
+        "offset_mm": -6.35
+      },
+      "swd": {
+        "edge": "top",
+        "offset_mm": -2.54
+      }
+    },
+    "total": {
+      "length_mm": 174.1283,
+      "bottom_mm": 34.9714,
+      "bends": 29,
+      "vias": 5,
+      "exposed_mm": 143.8546,
+      "covered_mm": 94.0085,
+      "support_pct": 65.3497,
+      "ground_vias": 13,
+      "main_ground_mm2": 905.2979
+    },
+    "adc": {
+      "length_mm": 17.1598,
+      "bottom_mm": 6.8598,
+      "bends": 1,
+      "vias": 1,
+      "exposed_mm": 14.7936,
+      "covered_mm": 9.0887,
+      "support_pct": 61.4365
+    },
+    "coverage": {
+      "ADC_IN10": 61.4365,
+      "UART_TX": 50.3878,
+      "UART_RX": 70.6697,
+      "SWCLK": 87.4655,
+      "SWDIO": 78.6441
+    },
+    "eligible": false
+  }
+]

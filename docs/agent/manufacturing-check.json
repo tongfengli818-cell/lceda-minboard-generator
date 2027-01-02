@@ -1,0 +1,35 @@
+{
+  "top": {
+    "openings": 97,
+    "silk_gap_mm": 0.0692,
+    "silk_on_mask_mm2": 0,
+    "via_ink": 0,
+    "pour_mm2": 809.0981
+  },
+  "bottom": {
+    "openings": 11,
+    "silk_gap_mm": 1.13375,
+    "silk_on_mask_mm2": 0,
+    "via_ink": 0,
+    "pour_mm2": 887.7282
+  },
+  "connectivity": {
+    "nets": 10,
+    "nc": 45,
+    "numbered_pads": 97,
+    "min_clearance_mm": 0.16749,
+    "shorts": 0,
+    "opens": 0,
+    "floating": 0
+  },
+  "drills": {
+    "plated": 29,
+    "npth": 0,
+    "vias": 18
+  },
+  "usb": {},
+  "schema": 1,
+  "gerber_sha256": "a1e9d1ca817feb363a21ffb41e372855c4286c6d2cb7acbdc52f5636725402d5",
+  "pcb_sha256": "e0e3b1c418f9ccd4b43c66e075075da03bc44699a4186df7e1a9d114d358b0f4",
+  "inspection_sha256": "44359a833c1932ee99af11fdb743e5f8ee2e315e404d62cf5f5d5df845e922ec"
+}

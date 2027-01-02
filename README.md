@@ -6,9 +6,11 @@
 
 现成的 STM32 核心板放不进外壳，或者想把 64 脚芯片换成 48 脚，该从哪里改？选一个支持的型号，填板框长宽，工具会计算位置、布线、铺地并重开工程。换封装时按信号逐脚核对。R8 第 8 脚是 PC0，C8 同号脚却是 VSSA，涉及这个输入的设计会被拦下。
 
-[观看操作实录与交互样板](https://tongfengli818-cell.github.io/lceda-minboard-generator/) · [下载 v1.0.0](https://github.com/tongfengli818-cell/lceda-minboard-generator/releases/tag/v1.0.0) · [使用手册](docs/guide.md) · [目标验收表](docs/acceptance.md) · [12 组布线对照](docs/benchmark.md)
+[观看操作实录与交互样板](https://tongfengli818-cell.github.io/lceda-minboard-generator/) · [下载 v1.0.0](https://github.com/tongfengli818-cell/lceda-minboard-generator/releases/tag/v1.0.0) · [使用手册](docs/guide.md) · [目标验收表](docs/acceptance.md) · [Codex 调用实录与复现](docs/agent-run.md) · [12 组布线对照](docs/benchmark.md)
 
 [![两种已布线板型与演示入口，点击观看工作台实录](docs/demo/poster.png)](https://tongfengli818-cell.github.io/lceda-minboard-generator/)
+
+**补充实测**　[切换网络，对比同一块 R8 的三种排针位置](https://tongfengli818-cell.github.io/lceda-minboard-generator/agent/compare.html)。板框和引脚分配保持不变。换边后 PC0 可以全程走顶层，SWDIO 则需要绕远。页面可以同时看三版的正反面、丝印和地铜。
 
 ## 先看四份实际工程
 

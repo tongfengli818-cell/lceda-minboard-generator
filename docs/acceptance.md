@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-[演示视频与双面样板](https://tongfengli818-cell.github.io/lceda-minboard-generator/) · [安装与使用](guide.md) · [测试脚本](../examples/acceptance.py) · [六例实际读数和文件摘要](cases-v1.json) · [布线改进与未采纳的方案](benchmark.md)
+[演示视频与双面样板](https://tongfengli818-cell.github.io/lceda-minboard-generator/) · [安装与使用](guide.md) · [测试脚本](../examples/acceptance.py) · [六例实际读数和文件摘要](cases-v1.json) · [布线改进与未采纳的方案](benchmark.md) · [Codex 调用复核及 PC0 对照](agent-run.md)
 
 ## 交付范围
 
