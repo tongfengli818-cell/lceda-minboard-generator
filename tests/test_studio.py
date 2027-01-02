@@ -54,7 +54,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn("--route", options(dict(DEFAULT, mode="core", size="25x40")))
         for bad in (dict(out="unknown"), dict(eda="unknown"), dict(chip="C8;"), dict(chip="R8"),
                     dict(mode="migrate", chip="R8", size="30x40"), dict(size="22x0"), dict(size="-53x22"),
-                    dict(size="55x23.2345"), dict(search=True), dict(mode="core", size="24x41")):
+                    dict(size="55x23.2345"), dict(search=True), dict(mode="core", size="111x41")):
             with self.subTest(bad=bad), self.assertRaises(Conflict):
                 options(dict(DEFAULT, **bad))
 

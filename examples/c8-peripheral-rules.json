@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "target": "STM32F103C8T6",
+  "changes": [
+    {
+      "ref": "C5",
+      "expected": "4.7uF",
+      "value": "10uF",
+      "reason": "演示储能电容改值，须复核直流偏压、上电浪涌及实际物料尺寸"
+    }
+  ]
+}

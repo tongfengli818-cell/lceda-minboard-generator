@@ -1,3 +1,3 @@
-# 仅 classic-auto 自动布线与双层实铜计算需要。其他模式仍仅用 Python 标准库。
+# 工作台、classic-auto、动态核心板和 --inspect 制造层复核使用。基础预布局和固定板生成仅需标准库。
 shapely>=2.0,<3
 numpy>=1.23

@@ -37,7 +37,7 @@ def holes_match(holes, expected, kind):
 def read_drills(files, pads, cu):
     """辅助 Via 文件是 PTH 的子集，只作交叉核对，绝不重复扣孔。"""
     pth = list(drills(files["Drill_PTH_Through.DRL"]))
-    npth = list(drills(files["Drill_NPTH_Through.DRL"]))
+    npth = list(drills(files["Drill_NPTH_Through.DRL"])) if "Drill_NPTH_Through.DRL" in files else []
     vias = list(drills(files["Drill_PTH_Through_Via.DRL"]))
     plated, bare = [], []
     for pad in pads.values():
@@ -120,7 +120,7 @@ def connectivity(views, pads, pth, npth):
     bare = shapely.union_all(npth)
     for layer, view in views.items():
         copper = shapely.union_all([g for _, _, _, g in view["records"]])
-        require(bare.distance(copper) >= GAP_MM - .00001, "定位孔与铜边相交或净空不足。")
+        require(bare.is_empty or bare.distance(copper) >= GAP_MM - .00001, "定位孔与铜边相交或净空不足。")
         surface = copper.difference(drilled)
         side = list(shapely.get_parts(surface))
         sides[layer] = shapely.STRtree(side)
@@ -179,7 +179,9 @@ def inspect_layers(files, plan, cu):
     holes = shapely.union_all([*pth, *npth])
     rings = shapely.union_all(vias)
     edges = list(primitives(files["Gerber_BoardOutlineLayer.GKO"]))
-    require(len(edges) == 8 and all(not neg and xy and xy[1] == edges[(i+1) % 8][3][0]
+    core = plan["board"].get("rectangular_core", False)
+    sides = 4 if core else 8
+    require(len(edges) == sides and all(not neg and xy and xy[1] == edges[(i+1) % sides][3][0]
                                     for i, (_, neg, _, xy) in enumerate(edges)), "板框不闭合。")
     outline = Polygon([row[3][0] for row in edges])
     require(outline.is_valid and frame(plan["board"]).symmetric_difference(outline).area < 1e-6,
@@ -210,7 +212,7 @@ def inspect_layers(files, plan, cu):
                                     pour_mm2=round(pours[layer].area, 4))
     result["connectivity"] = connectivity(views, pads, pth, npth)
     result["drills"] = dict(plated=len(pth), npth=len(npth), vias=len(vias))
-    result["usb"] = usb_return(cu, {k: g.difference(holes) for k, g in pours.items()})
+    result["usb"] = {} if core else usb_return(cu, {k: g.difference(holes) for k, g in pours.items()})
     require(all(r["gap_mm"] == 0 for r in result["usb"].values()), "制造层 USB 参考地存在中断。")
     return result, views
 
@@ -218,7 +220,8 @@ def inspect_layers(files, plan, cu):
 def inspect_fabrication(blob, plan, cu):
     """生成审计与预览共用的结果。格式异常时不给出图形或通过标记。"""
     try:
-        report, views = inspect_layers(read_layers(blob), plan, cu)
+        files = read_layers(blob, allow_no_npth=plan["board"].get("rectangular_core", False))
+        report, views = inspect_layers(files, plan, cu)
         return dict(report, schema=1, gerber_sha256=sha256(blob).hexdigest()), views
     except Conflict:
         raise

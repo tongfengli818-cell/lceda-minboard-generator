@@ -108,13 +108,18 @@ def bundles(model):
 
 def solve(model: Fanout, seed, rounds=60, *, start=None, effort=1):
     """使用独立的 PowerShell 7 进程，求解未收敛时拒绝输出中间结果。"""
+    groups = list(bundles(model)) if start is not None else ()
+    return run_search(model.board, request(model), seed, rounds, start=start, groups=groups, effort=effort)
+
+
+def run_search(b, rows, seed, rounds=60, *, start=None, groups=(), effort=1):
+    """两类板共用受限接口。几何与针网由上游生成，求解器只能写入本轮临时路径。"""
     pwsh = shutil.which("pwsh")
     if not pwsh:
         raise Conflict("ROUTER_RUNTIME", "需要 PowerShell 7.2 或更新版本的 pwsh。")
-    b = model.board
     with TemporaryDirectory(prefix="classic-route-") as tmp:
         src, dest = Path(tmp) / "geometry.txt", Path(tmp) / "paths.txt"
-        src.write_text("\n".join(request(model)), encoding="ascii")
+        src.write_text("\n".join(rows), encoding="ascii")
         cmd = [
             pwsh,
             "-NoLogo",
@@ -137,7 +142,7 @@ def solve(model: Fanout, seed, rounds=60, *, start=None, effort=1):
         ]
         if start is not None:
             original = Path(tmp) / "start.txt"
-            groups = ["@ " + " ".join(g) for g in bundles(model)]
+            groups = ["@ " + " ".join(g) for g in groups]
             original.write_text("\n".join([*groups, *start]), encoding="ascii")
             cmd.extend(["-StartPaths", str(original), "-Effort", str(effort)])
         try:

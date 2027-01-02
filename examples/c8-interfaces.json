@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "target": "STM32F103C8T6",
+  "power": {
+    "edge": "left",
+    "offset_mm": -7,
+    "order": "gnd-vcc"
+  },
+  "swd": {
+    "mode": "swd4",
+    "edge": "bottom"
+  },
+  "gpio": {
+    "edge": "right",
+    "signals": [
+      [
+        "PA2",
+        "TX"
+      ],
+      [
+        "PA3",
+        "RX"
+      ],
+      [
+        "PB6",
+        "SCL"
+      ],
+      [
+        "PB7",
+        "SDA"
+      ]
+    ]
+  }
+}

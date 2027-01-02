@@ -1,4 +1,4 @@
-"""单用户本机工作台。页面只提交板型、尺寸和策略，生成与核验全部复用 minboard CLI。
+"""单用户本机工作台。页面只提交板型、尺寸、接口参数和策略，生成与核验全部复用 minboard CLI。
 
 只绑定随机的本机端口，不接收文件、命令、地址或输出路径。运行中的副本永远只有一份。
 输出目录由启动者在终端指定，生成成功后才允许读取本会话登记过的报告或下载工程包。
@@ -21,13 +21,15 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from . import __version__
 from .chips import C8, R8, Conflict
 from .layout import dimensions
+from .configuration import reference_for
+from .migrate import example, validate, _unique_keys
 from .pill.constraints import NOMINAL, limits
 from .progress import listening
 
 CHIPS = {"C8": C8, "R8": R8}
 CORE = {"C8": (25, 40), "R8": (30, 40)}
 FILES = {
-    "inspection.html", "index.html", "plan.json", "verification.json", "manufacturing-check.json",
+    "inspection.html", "index.html", "report.html", "peripheral-review.csv", "plan.json", "verification.json", "manufacturing-check.json",
     "routing-review.json", "design-check.json", "pin-map.csv", "parts.csv", "nets.csv", "reference.json",
     "schematic.png", "pcb.png",
 }
@@ -38,7 +40,8 @@ MIME = {".html": "text/html; charset=utf-8", ".csv": "text/csv; charset=utf-8",
 def options(form):
     """校验所有网页参数。浏览器中的提示与默认值不能替代服务端约束。"""
     keys = {"mode", "chip", "size", "search"}
-    if type(form) is not dict or form.keys() != keys or any(type(v) is not str for v in form.values()):
+    if (type(form) is not dict or form.keys()-{"interfaces"} != keys or
+            any(type(form[k]) is not str for k in keys)):
         raise Conflict("FORM", "生成参数字段不完整。")
     mode, chip = form["mode"], form["chip"]
     if (chip not in CHIPS or mode not in ("classic", "core", "migrate", "pc0") or
@@ -46,6 +49,11 @@ def options(form):
             not re.fullmatch(r"\d{1,3}(?:\.\d{1,3})?x\d{1,3}(?:\.\d{1,3})?", form["size"], re.ASCII)):
         raise Conflict("FORM", "请选择支持的板型和型号，尺寸最多保留三位小数。")
     model = CHIPS[chip]
+    if "interfaces" in form:
+        if mode != "core" or type(form["interfaces"]) is not dict or set(form["interfaces"])-{"power", "swd", "gpio"}:
+            raise Conflict("FORM", "仅核心板支持自定义接口。")
+        cfg = dict(schema=1, target=model.name, **form["interfaces"])
+        validate(reference_for(example(model), model, cfg, generated=True))
     size = dimensions(form["size"])
     args = ["--chip", model.name, "--size", form["size"]]
     if mode == "classic":
@@ -55,12 +63,17 @@ def options(form):
             if not a <= axis <= b:
                 raise Conflict("CLASSIC_SIZE", f"板框超出 {model.name} 支持范围，请核对下方范围。")
         return [*args, "--profile", "classic-auto", "--search", form["search"]]
-    if tuple(size) != CORE[chip] or (mode != "core" and chip != "C8"):
-        raise Conflict("CORE_SIZE", "迁移演示使用 C8 默认尺寸，核心板布线使用各封装的默认尺寸。")
+    if mode != "core" and (tuple(size) != CORE[chip] or chip != "C8"):
+        raise Conflict("CORE_SIZE", "迁移演示使用 C8 默认尺寸。")
+    if max(size) > 110 or size[0]*size[1] > 4100:
+        raise Conflict("CORE_SIZE", "核心板最大边长 110 mm，面积上限 4100 mm²。")
     if mode in ("migrate", "pc0"):
         source = "r8-uart.json" if mode == "migrate" else "r8-require-pc0.json"
-        args.extend(["--reference", str(Path(__file__).resolve().parents[1] / "examples" / source)])
-    return [*args, "--route"]
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        args.extend(["--reference", str(examples / source), "--target-pins", str(examples / "pins-c8.csv")])
+        if mode == "migrate":
+            args.extend(["--peripheral-rules", str(examples / "c8-peripheral-rules.json")])
+    return [*args, "--route", "--inspect"]
 
 
 def owned_file(folder, name):
@@ -108,7 +121,8 @@ class Studio:
             if folder.exists():
                 raise Conflict("OUTPUT_EXISTS", "输出已存在，保留原目录。请重试。")
             self.current = dict(id=job, state="running", args=form, steps=[], since=time.monotonic())
-            self.worker = threading.Thread(target=self.generate, args=(job, folder, args), daemon=False)
+            config = dict(schema=1, target=CHIPS[form["chip"]].name, **form["interfaces"]) if "interfaces" in form else None
+            self.worker = threading.Thread(target=self.generate, args=(job, folder, args, config), daemon=False)
             self.worker.start()
             return job
 
@@ -117,7 +131,7 @@ class Studio:
             steps = self.current["steps"]
             steps.append(dict(stage=stage, text=text, second=int(time.monotonic()-self.current["since"])))
 
-    def generate(self, job, folder, args):
+    def generate(self, job, folder, args, config):
         """只在后台线程调用同一套 run()，禁止拼 shell 命令。报告通过后记录白名单。"""
         from .__main__ import parser, run
 
@@ -126,7 +140,10 @@ class Studio:
             args.extend(["--viewer-export", str(self.viewer)])
         try:
             with listening(self.event):
-                result = run(parser().parse_args(args))
+                params = parser().parse_args(args)
+                if config is not None:
+                    params.interface_data = config
+                result = run(params)
             verified = json.loads((folder / "verification.json").read_bytes())
             if verified.get("drc") is not True or not verified["readback"]["ok"]:
                 raise Conflict("NATIVE_CHECK", "没有收到原生检查通过的凭据。")
@@ -134,6 +151,9 @@ class Studio:
             data = {k: native[k] for k in ("client", "channels", "pins", "nets", "pcb", "after_repour")}
             data["project"] = result["project"]
             data["inspection"] = (folder / "inspection.html").is_file()
+            data["report"] = "report.html" if (folder / "report.html").is_file() else "index.html"
+            if not (folder / data["report"]).is_file():
+                raise Conflict("REPORT", "未找到本次生成的核对报告。")
             data["schematic"] = (folder / "schematic.png").is_file()
             data["routing"] = verified.get("routing_review")
             with self.lock:
@@ -245,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(403, {"error": "无效请求。"})
         try:
             self.connection.settimeout(5)
-            form = json.loads(self.rfile.read(int(length)))
+            form = json.loads(self.rfile.read(int(length)), object_pairs_hook=_unique_keys)
             if endpoint == "generate":
                 return self.answer(202, {"job": self.ui.start(form)})
             with self.ui.lock:

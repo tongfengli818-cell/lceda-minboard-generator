@@ -47,6 +47,12 @@ footer{padding:20px 0 30px;font-size:13px;color:var(--sub)}[hidden]{display:none
 @media(max-width:1080px){.layout{grid-template-columns:322px minmax(0,1fr);gap:15px}.pad,.panHead,.status{padding:16px}.stage{gap:5px}.stage li{font-size:12px}.caption{padding:10px 16px}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stack{gap:15px}.wrap{width:94%}.intro{padding-bottom:14px}.card{border-radius:11px}.panHead,.status{padding:15px}.stage li{font-size:12px}.caption{font-size:12px}
 header .row{gap:8px}header .logo small{display:none}#host{font-size:12px}h2{font-size:18px}.help{margin-top:10px}label{margin:12px 0 5px}.intro .badge{display:none}}
+.groups{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.groups>div{min-width:0}.groups select,.groups input{font-size:14px;padding:8px}
+.groups label{display:block;font-size:13px;margin:10px 0 0;font-weight:500}.groups label select,.groups label input{margin-top:4px}
+#interfaces h3{margin:12px 0 8px;color:#006d5e}.circuit{font:13px/1.55 Consolas,"Microsoft YaHei",monospace;color:var(--sub)}
+#interfaces button{font-size:13px}#interfaces .row{gap:8px}.demo{margin-top:12px}
+@media(max-width:1080px){.groups{grid-template-columns:1fr;gap:8px}.groups>div{padding-top:3px;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -93,6 +99,21 @@ header .row{gap:8px}header .logo small{display:none}#host{font-size:12px}h2{font
 <div class="paper"><img id="art" alt="标准尺寸的 Classic 制造层样例"></div>
 <div class="caption row split"><small>标准样例 · 取自原生制造层</small><small>本次结果请在完成后打开联查页</small></div>
 </section>
+<section class="card pad" id="custom" hidden>
+<fieldset id="interfaces" disabled>
+<div class="row split"><h2>配置接口</h2><div class="row"><button type="button" id="variant">试用四针 SWD</button><button type="button" id="standard">恢复默认</button></div></div>
+<div class="groups">
+<div><h3>J1　供电输入</h3>
+<label>电源针序<select id="powerOrder"><option value="vcc-gnd">3V3 · GND</option><option value="gnd-vcc">GND · 3V3</option></select></label></div>
+<div><h3>J2　调试口</h3>
+<label>下载接口<select id="swdMode"><option value="swd5">SWD 5 针 · 带复位</option><option value="swd4">SWD 4 针 · 无复位线</option></select></label></div>
+<div><h3>J3　信号引出</h3>
+<label>功能脚=网名，逗号分隔<input type="text" id="signals" form="form" maxlength="240" autocomplete="off" spellcheck="false" value="PA9=UART_TX, PA10=UART_RX" placeholder="留空则不引出"></label></div>
+</div>
+<p class="help">输入须为外部稳压 3.3 V。J2 从第 1 针依次为 3V3、DIO、GND、CLK，5 针版末尾带 RST。J3 末尾自动加地。按正面观察，水平排针从左向右，竖排从上向下。正偏移向右或向上。</p>
+<div class="row demo"><button type="button" id="tiny">试验 12 × 12 mm 冲突</button><small>使用相同规则检查器件间距。</small></div>
+</fieldset>
+</section>
 <section class="card pad" id="mapping" hidden>
 <h2>换封装时，按功能核对脚号</h2>
 <p class="help" id="mapText"></p>
@@ -106,10 +127,38 @@ header .row{gap:8px}header .logo small{display:none}#host{font-size:12px}h2{font
 const chips=@@SETTINGS@@,$=id=>document.getElementById(id),mode=()=> $('mode').value;
 const classic=()=>mode()==='classic', fixed=()=>['migrate','pc0'].includes(mode());
 let chip='C8', side='top', busy=false, stopped=false, timer=null, previous=null;
-function values(){return {mode:mode(),chip,size:[$('width').value,$('height').value].join('x'),search:$('search').value}}
+const keys=['power','swd','gpio'],edges=['bottom','right','top'];
+for(const [i,group] of Array.from(document.querySelectorAll('#interfaces .groups > div')).entries()){
+ const edge=add(add(group,'label','靠近板边'),'select','');
+ edge.id=keys[i]+'Edge';edge.setAttribute('form','form');
+ for(const [k,v] of Object.entries({bottom:'下边',right:'右边',top:'上边',left:'左边'}))edge.append(new Option(v,k));
+ edge.value=edges[i];
+ const delta=add(add(group,'label','中心偏移 · mm'),'input','');
+ Object.assign(delta,{id:keys[i]+'Offset',type:'number',min:-110,max:110,step:.001,required:true,value:0});delta.setAttribute('form','form');
+}
+const defaults={power:{edge:'bottom',offset_mm:0,order:'vcc-gnd'},swd:{edge:'right',offset_mm:0,mode:'swd5'},
+ gpio:{edge:'top',offset_mm:0,signals:[['PA9','UART_TX'],['PA10','UART_RX']]}};
+function restore(data=defaults){
+ for(const k of keys){$(k+'Edge').value=data[k]?.edge||defaults[k].edge;$(k+'Offset').value=data[k]?.offset_mm||0}
+ $('powerOrder').value=data.power.order;$('swdMode').value=data.swd.mode;
+ $('signals').value=data.gpio.signals.map(row=>row.join('=')).join(', ');
+}
+function values(){
+ const form={mode:mode(),chip,size:[$('width').value,$('height').value].join('x'),search:$('search').value};
+ if(mode()==='core'){
+   const c={};for(const k of keys)c[k]={edge:$(k+'Edge').value,offset_mm:Number($(k+'Offset').value)};
+   c.power.order=$('powerOrder').value;c.swd.mode=$('swdMode').value;
+   const raw=$('signals').value.trim().toUpperCase();
+   if(!raw)c.gpio={signals:[]};
+   else c.gpio.signals=raw.split(/[,，]/).map(pair=>pair.trim().split('=').map(s=>s.trim()));
+   if(JSON.stringify(c)!==JSON.stringify(defaults))form.interfaces=c;
+ }
+ return form;
+}
 function dirty(){
  const a=values(), b=previous?.args;
- const changed=!!b&&!busy&&(a.chip!==b.chip||a.mode!==b.mode||a.size!==b.size||(a.mode==='classic'&&a.search!==b.search));
+ const changed=!!b&&!busy&&(a.chip!==b.chip||a.mode!==b.mode||a.size!==b.size||(a.mode==='classic'&&a.search!==b.search)||
+    JSON.stringify(a.interfaces)!==JSON.stringify(b.interfaces));
  $('previous').hidden=!changed;
  if(changed){
    const task=Array.from($('mode').options).find(option=>option.value===b.mode)?.text;
@@ -123,10 +172,10 @@ function setSize(){
  const spec=chips[chip], data=classic()?spec.classic:spec.core;
  for(const [i,id,key] of [[0,'width','length_mm'],[1,'height','height_mm']]){
    const el=$(id),range=spec.limits[key];
-   el.value=data[i];el.readOnly=!classic();
-   el.min=classic()?range[0]:data[i];el.max=classic()?range[1]:data[i];
+   el.value=data[i];el.readOnly=fixed();
+   el.min=classic()?range[0]:fixed()?data[i]:.001;el.max=classic()?range[1]:fixed()?data[i]:110;
  }
- text('limits',classic()?'长度 '+spec.limits.length_mm.join('–')+'　板高 '+spec.limits.height_mm.join('–')+' mm':'此模式按目标芯片的默认尺寸布线');
+ text('limits',classic()?'长度 '+spec.limits.length_mm.join('–')+'　板高 '+spec.limits.height_mm.join('–')+' mm':fixed()?'此模式按目标芯片的默认尺寸布线':'最大边长 110 mm，面积上限 4100 mm²');
 }
 function showSide(name){
  side=name;$('art').src='example/'+chip.toLowerCase()+'-'+side+'.png';
@@ -138,14 +187,15 @@ function configure(model){
    b.classList.toggle('selected',b.dataset.chip===chip);b.disabled=fixed()&&b.dataset.chip!=='C8';
    b.setAttribute('aria-pressed',b.dataset.chip===chip);
  }
- $('sample').hidden=!classic();$('mapping').hidden=classic();
- $('nominal').hidden=!classic();$('strategy').hidden=!classic();
+ $('sample').hidden=!classic();$('mapping').hidden=!fixed();
+ $('custom').hidden=mode()!=='core';$('interfaces').disabled=busy||stopped||mode()!=='core';
+ $('nominal').hidden=fixed();$('strategy').hidden=!classic();
  text('sampleName',spec.model+' · '+spec.package);text('sizeLabel',spec.classic.join(' × ')+' mm　/　Type-C　/　SWD');
  text('run',mode()==='pc0'?'验证能否迁移 →':'生成并检查 →');
  text('help',{
    classic:'双面布线与地铜，检查 USB 和去耦回流，再用制造文件核对焊盘、钻孔、丝印和网络。',
-   core:'默认的 3.3 V、HSI、SWD、UART 电路。自动布线与原生重开，不含 Classic 制造层联查。',
-   migrate:'从仓库的 R8 UART 参考电路迁移到 C8，重新安排供电脚和去耦，完成布线与原生复核。',
+   core:'外部 3.3 V、内部时钟。可调整板框、排针与引脚。改动后按实际焊盘重新布线。',
+   migrate:'核对 48 脚目标表，迁移 R8 的 UART 和供电。示例规则把 C5 从 4.7 µF 改为 10 µF，工程使用前须人工复核。',
    pc0:'测试输入要求保留 PC0。C8 没有该功能脚，工具应说明原因并拒绝输出。'
  }[mode()]);
  text('mapText','R8 的 SWDIO 和 SWCLK 位于 46、49 脚，换成 C8 后对应 34、37 脚。R8 的第 8 脚是 PC0，而 C8 的第 8 脚是 VSSA。按脚号直接复制会把输入接到模拟地。');
@@ -155,10 +205,10 @@ function link(label,url,primary){
  const a=add($('links'),'a',label,primary?'primary':'');a.href=url;a.target='_blank';a.rel='noopener';
 }
 function display(job){
- busy=job.state==='running';$('settings').disabled=busy||stopped;$('stop').disabled=busy||stopped;
+ busy=job.state==='running';$('interfaces').disabled=busy||stopped||mode()!=='core';$('settings').disabled=busy||stopped;$('stop').disabled=busy||stopped;
  if(job.state==='idle')return;
  if(!previous&&!busy){
-   $('mode').value=job.args.mode;configure(job.args.chip);
+   $('mode').value=job.args.mode;configure(job.args.chip);restore(job.args.interfaces);
    $('search').value=job.args.search;[$('width').value,$('height').value]=job.args.size.split('x');
  }
  const ok=job.state==='done',err=job.state==='failed';
@@ -167,7 +217,7 @@ function display(job){
  if(!busy)previous={args:job.args,state:job.state,phase:$('phase').textContent};
  dirty();
  text('clock',job.elapsed+' 秒');
- const steps=job.steps, last=steps[steps.length-1], number={design:0,route:1,optimize:1,pour:1,project:2,native:3,proof:4};
+ const steps=job.steps, last=steps[steps.length-1], number={design:0,route:1,search:1,optimize:1,pour:1,project:2,native:3,proof:4};
  const index=ok?5:(number[last?.stage]??0);
  document.querySelectorAll('.stage li').forEach((el,i)=>{el.className=i<index?'done':i===index?(err?'failed':'active'):''});
  $('feedback').className=err?'warn':ok?'ok':'';
@@ -183,7 +233,7 @@ function display(job){
    const slot=add($('summary'),'div','');add(slot,'small',name);add(slot,'b',value);
  }
  if(data.inspection)link('打开联查页 ↗',root+'inspection.html',true);
- link(data.inspection?'引脚速查':'打开迁移报告 ↗',root+'index.html',!data.inspection);
+ link(data.report==='report.html'?'打开核对单 ↗':'引脚速查',root+data.report,!data.inspection);
  if(data.schematic)link('原理图',root+'schematic.png');
  link('下载完整工程',root+'project.zip');
  text('file',job.args.mode+'-'+job.args.chip+'-'+job.id+'/'+data.project);
@@ -203,27 +253,35 @@ async function poll(){
    const job=await request('status');
    if(stopped)return;
    if(job.args&&$('settings').disabled===false&&job.state==='running'){
-     $('mode').value=job.args.mode;configure(job.args.chip);
+     $('mode').value=job.args.mode;configure(job.args.chip);restore(job.args.interfaces);
      $('search').value=job.args.search;[$('width').value,$('height').value]=job.args.size.split('x');
    }
    display(job);if(busy)timer=setTimeout(poll,1000);
  }catch(e){problem(e);if(busy&&!stopped)timer=setTimeout(poll,3000)}
 }
 $('mode').onchange=()=>{configure(chip);dirty()};$('nominal').onclick=()=>{setSize();dirty()};
-for(const id of ['width','height','search'])$(id).oninput=dirty;
+for(const id of ['width','height','search','interfaces'])$(id).oninput=dirty;
+$('variant').onclick=()=>{
+ $('width').value='32.75';$('height').value='42.22';
+ restore({power:{edge:'left',offset_mm:-7,order:'gnd-vcc'},swd:{edge:'bottom',mode:'swd4'},
+          gpio:{edge:'right',signals:[['PA2','TX'],['PA3','RX'],['PB6','SCL'],['PB7','SDA']]}});
+ dirty();
+};
+$('standard').onclick=()=>{restore();setSize();dirty()};
+$('tiny').onclick=()=>{restore();$('width').value='12';$('height').value='12';dirty()};
 document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{configure(b.dataset.chip);dirty()});
 $('sides').onclick=e=>{if(e.target.dataset.layer)showSide(e.target.dataset.layer)};
 $('form').onsubmit=async e=>{
  e.preventDefault();if(busy||stopped)return;
  const form=values();
- $('settings').disabled=true;$('stop').disabled=true;$('result').hidden=true;
+ $('settings').disabled=true;$('interfaces').disabled=true;$('stop').disabled=true;$('result').hidden=true;
  try{await request('generate',form);await poll()}
- catch(e){problem(e);$('settings').disabled=false;$('stop').disabled=false}
+ catch(e){problem(e);$('settings').disabled=false;$('interfaces').disabled=mode()!=='core';$('stop').disabled=false}
 };
 $('stop').onclick=async()=>{
  if(stopped||busy)return;
  try{
-   await request('stop',{});stopped=true;clearTimeout(timer);$('settings').disabled=true;$('stop').disabled=true;
+   await request('stop',{});stopped=true;clearTimeout(timer);$('settings').disabled=true;$('interfaces').disabled=true;$('stop').disabled=true;
    text('host','本机服务已退出');text('phase','可以关闭此页');text('feedback','工程仍保存在本机输出目录。');$('result').hidden=true;
  }catch(e){problem(e)}
 };

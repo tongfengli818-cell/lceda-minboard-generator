@@ -4,9 +4,9 @@
 双晶体一起移动，不能用板框缩放比例改变任何封装、线宽、孔或间距。
 """
 
-from ..chips import C8, R8, Conflict, chip
+from ..chips import C8 as C8, R8, Conflict, chip
 from . import classic
-from .constraints import HEADER_INSET, NOMINAL, STEP, limits
+from .constraints import HEADER_INSET, NOMINAL as NOMINAL, STEP, limits
 from .design import ALIAS, AUTO, CLASSIC, CONDITIONS, assemble, headers, placed_part
 
 # R8 上下两排由左至右。PC0..5 向上，PC6..12、PD2 向下，避免新引脚绕过芯片。

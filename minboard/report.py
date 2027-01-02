@@ -21,17 +21,20 @@ def rows(values):
     return "".join("<tr>" + "".join(f"<td>{html(x)}</td>" for x in row) + "</tr>" for row in values)
 
 
-def media(images):
+def media(images, routed=False):
     if not images:
         return ""
     options = []
     for i, (title, data) in enumerate(images.items()):
+        if routed and title == "PCB 预布局":
+            title = "PCB 布线"
         source = "data:image/png;base64," + b64encode(data).decode("ascii")
         options.append(f'<figure><button type="button" class="zoom" aria-label="放大{html(title)}">'
                        f'<img src="{source}" alt="{html(title)}"></button>'
                        f'<figcaption>0{i + 1}　{html(title)} · 点击查看大图</figcaption></figure>')
+    note = "请结合重铺后的原生检查复核走线。" if routed else "PCB 上的细线表示待布连接。"
     return ('<section><h2>工程实图</h2><p>来自本次工程的 EasyEDA Viewer 导出。'
-            'PCB 上的细线表示待布连接。</p><div class="figures">' + "".join(options) + "</div></section>")
+            + note + '</p><div class="figures">' + "".join(options) + "</div></section>")
 
 
 def pin_table(plan):
@@ -56,7 +59,14 @@ def report(path: Path, plan, checks, images):
         desc.append("目标封装少一对数字电源脚，删除 " + "、".join(board["removed"]) + "。")
     if board["added"]:
         desc.append("目标封装新增一对数字电源脚，补入 " + "、".join(board["added"]) + "。")
-    desc.append("C5 为 4.7 µF，关联 VDD_3。")
+    c5 = next(p["value"] for p in board["parts"] if p["ref"] == "C5")
+    desc.append(f"C5 为 {c5.replace('uF', ' µF')}，关联 VDD_3。")
+    if "target_pins" in plan.get("inputs", {}):
+        desc.append(f"已逐脚核对导入表的 {len(plan['pins'])} 个目标脚。")
+    from .configuration import review_rows
+    for ref, _, original, value, state, reason, _ in review_rows(plan):
+        if "改值" in state:
+            desc.append(f"{ref} 从 {original} 改为 {value}（{reason}），请人工复核。")
     labels = stats["hidden_designators"]
     desc.append("未印出的位号为 " + "、".join(labels) + "，元件仍在工程中。" if labels else "所有位号均已标出。")
     fmt = checks["format"]
@@ -69,6 +79,8 @@ def report(path: Path, plan, checks, images):
                        f'{count["info"]} 提示　')
     files = [("逐脚表", "pin-map.csv"), ("器件表", "parts.csv"), ("针网表", "nets.csv"),
              ("检查详情", "verification.json")]
+    if (path / "peripheral-review.csv").is_file():
+        files.append(("外围变更", "peripheral-review.csv"))
     links = "".join(f'<a href="{f}">{t} ↗</a>' for t, f in files)
     parts = ((p["ref"], p["value"], p["package"], p["role"], p["anchor"], p["x"], p["y"], p["angle"])
              for p in board["parts"])
@@ -86,7 +98,7 @@ def report(path: Path, plan, checks, images):
         origin=origin[checks["input"]], size=f'{board["width_mm"]:g} × {board["height_mm"]:g}',
         part_count=stats["parts"], net_count=stats["nets"], assigned=stats["net_assigned"],
         untouched=stats["open"], pads=stats["physical_pads"], summary=html("".join(desc)),
-        media=media(images), pins=pin_table(plan), parts=rows(parts), nets=rows(nets), links=links,
+        media=media(images, routed), pins=pin_table(plan), parts=rows(parts), nets=rows(nets), links=links,
         native=html(native), same="same" if same else "different",
     )
     (path / "report.html").write_text(rendered, encoding="utf-8", newline="\n")

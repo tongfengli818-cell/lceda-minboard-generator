@@ -18,7 +18,7 @@ a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}p,h1
 .card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 3px 12px #183a3f04}
 .tools{padding:14px 18px;gap:10px;justify-content:space-between}.buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tools button{font-size:14px}.tools label{cursor:pointer;white-space:nowrap}input[type="checkbox"]{accent-color:var(--teal);vertical-align:-1px}
 .viewport{overflow:auto;max-height:74vh;background-color:#e9eeee;background-image:radial-gradient(#cfdad8 .7px,transparent .9px);background-size:15px 15px;border-block:1px solid var(--line);overscroll-behavior:contain}
-#art{display:grid;gap:18px;padding:clamp(15px,2.3vw,38px);align-content:center;min-height:250px}
+#art{display:grid;grid-template-columns:minmax(0,1fr);margin-inline:auto;gap:18px;padding:clamp(15px,2.3vw,38px);align-content:center;min-height:250px}
 .board{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 4px #09262820)}
 .board .pad,.board .line,.board .via{cursor:crosshair}.board .bore,.board .ink,.board .plane{pointer-events:none}
 #art[data-side="1"] svg:last-child,#art[data-side="2"] svg:first-child,.noInk .ink,.noPlane .plane{display:none}
@@ -101,7 +101,8 @@ const c=fab.connectivity, d=fab.drills;
 write('pinsProof',native.pins+' 个编号焊盘，'+native.connected+' 个接网，'+c.nc+' 个 NC。'+native.channels+
       ' 个器件的原理图与 PCB 通道、封装和针网一致。原理图检查 '+native.schematic_issues+' 项。');
 write('nativeProof','初开 '+native.pcb.issues+' 项、'+native.pcb.ratlines+' 条飞线。重铺后 '+
-      native.after_repour.issues+' 项、'+native.after_repour.ratlines+' 条飞线。'+native.rules.default_nets+' 个网络的生效规则在重铺前后保持一致。');
+      native.after_repour.issues+' 项、'+native.after_repour.ratlines+' 条飞线。'+
+      (native.rules?.unchanged_on_repour?native.rules.default_nets+' 个网络的生效规则在重铺前后保持一致。':'未留存逐网规则快照。'));
 write('fabProof',d.plated+' 个金属化孔，含 '+d.vias+' 个过孔。'+c.nets+' 网，短接 '+c.shorts+'，断开 '+c.opens+'，孤岛 '+c.floating+
       '。正反面丝印到开窗最小间距 '+fab.top.silk_gap_mm+' / '+fab.bottom.silk_gap_mm+' mm。');
 const names={vias:'非地孔',bends:'转弯',bottom_mm:'背面占线 mm',length_mm:'非地总长 mm',support_pct:'地铜覆盖'};
@@ -113,18 +114,18 @@ function format(k,n){return n==null?'—':(k==='vias'||k==='bends'?String(n):n.t
 for(const [key,label] of Object.entries(names)){
   const pane=add($('stats'),'div','','stat'), f=routing.quality.total[key], old=routing.baseline[key];
   add(pane,'small',label);add(pane,'strong',format(key,f));
-  add(pane,'span',f===old?'与首解相同':'首解 '+format(key,old),'gain');
+  add(pane,'span',doc.core&&!routing.trials.length?'当前核心板':f===old?'与首解相同':'首解 '+format(key,old),'gain');
 }
 for (const row of [{method:'initial',status:'qualified',measured:routing.baseline},...routing.trials]){
   const tr=add($('tries'),'tr',''), m=row.measured||row.estimate;
-  add(tr,'td',method[row.method]||row.method);
+  add(tr,'td',doc.core&&row.method==='initial'?(routing.grid?'首个合格解':'标准核心板'):method[row.method]||row.method);
   const reasons=(row.reason||[]).map(k=>names[k]||k).join('、');
   add(tr,'td',(row.method===routing.selected?'已采用':state[row.status])+(reasons?' · '+reasons:'')+
       (row.code?' · '+row.code:'')+(!row.measured&&m&&row.status!=='predicted'?'（估）':''));
   for (const k of Object.keys(names)) add(tr,'td',m?format(k,m[k]):'—','mono');
 }
-write('explain','同向引出组 '+routing.groups.length+' 组。先固定原理图、封装和板框，再尝试改走法。仅预估的结果没有原生重铺结论。');
-const alias={PA11:'USB D− D- DM',PA12:'USB D+ DP',PA13:'SWDIO',PA14:'SWCLK',NRST:'RESET 复位',GND:'地',PD0:'HSE OSC_IN',PD1:'HSE OSC_OUT'};
+write('explain',doc.core?'按本次实物接口和针网核对，地铜覆盖按钻后主地铜与实际线宽计算。':'同向引出组 '+routing.groups.length+' 组。先固定原理图、封装和板框，再尝试改走法。仅预估的结果没有原生重铺结论。');
+const alias=doc.core?Object.fromEntries(Object.entries(doc.aliases).map(([net,labels])=>[net,labels.join(' ')])):{PA11:'USB D− D- DM',PA12:'USB D+ DP',PA13:'SWDIO',PA14:'SWCLK',NRST:'RESET 复位',GND:'地',PD0:'HSE OSC_IN',PD1:'HSE OSC_OUT'};
 const list=Object.entries(doc.nets).map(([name,pins])=>({name,pins}));
 for(const [ref,part] of Object.entries(doc.parts))
   for(const [pad,fields] of Object.entries(part.pads)) if(!fields[0])list.push({name:'NC · '+ref+'.'+pad,pins:[ref+'.'+pad]});
@@ -135,15 +136,27 @@ function findPart(pin){
 }
 function setSide(side){
   art.dataset.side=String(side);
+  fit();
   for(const b of $('sides').children){
     b.classList.toggle('on',b.dataset.side===String(side));
     b.setAttribute('aria-pressed',b.classList.contains('on'));
   }
 }
 let scale=1;
+// 按板的实际长宽比计算整板尺度。窄长板双面并排，横板上下排，放大才进入滚动查看。
+function fit(){
+  const gap=18, pad=parseFloat(getComputedStyle(art).paddingLeft)*2;
+  const both=art.dataset.side==='0', wide=view.clientWidth>600;
+  const cols=both&&wide&&doc.height/doc.width>.82?2:1, rows=both&&cols===1?2:1;
+  const roomY=wide?Math.max(260,Math.min(innerHeight*.73,innerHeight-285))-pad-gap*(rows-1):Infinity;
+  const limit=Math.min(view.clientWidth-pad-gap*(cols-1),roomY*doc.width*cols/(doc.height*rows));
+  art.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+  art.style.width=Math.floor(pad+gap*(cols-1)+scale*limit)+'px';
+}
 function zoom(newScale){
-  const x=(view.scrollLeft+view.clientWidth/2)/art.offsetWidth,y=(view.scrollTop+view.clientHeight/2)/art.offsetHeight;
-  scale=Math.max(1,Math.min(8,newScale)); art.style.width=(100*scale)+'%';
+  const x=art.offsetWidth<=view.clientWidth ? .5 : (view.scrollLeft+view.clientWidth/2)/art.offsetWidth;
+  const y=art.offsetHeight<=view.clientHeight ? .5 : (view.scrollTop+view.clientHeight/2)/art.offsetHeight;
+  scale=Math.max(1,Math.min(8,newScale)); fit();
   write('reset',Math.round(scale*100)+'%');
   view.scrollTo(x*art.offsetWidth-view.clientWidth/2,y*art.offsetHeight-view.clientHeight/2);
 }
@@ -211,4 +224,5 @@ $('plane').onchange=()=>art.classList.toggle('noPlane',!$('plane').checked);
 $('reset').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(scale/1.5);$('plus').onclick=()=>zoom(scale*1.5);
 $('all').onclick=()=>{query.value='';populate('');zoom(1)};
 populate('');setSide(1);
+window.addEventListener('resize',fit);
 </script></body></html>

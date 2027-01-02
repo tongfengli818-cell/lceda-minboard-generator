@@ -89,6 +89,11 @@ if (expected.routed) {
     } else {
       const drc = await eda.pcb_Drc.checkDetailed();
       after.first = drc.violations[0]?.position;
+      // 飞线两端都可能是整片地铜的代表点。将坐标交给布局求解器，不能只凭第一条推定根因。
+      if (expected.traceOpens) {
+        after.endpoints = drc.violations.filter(v => v.errorType === "No Connection")
+            .slice(0, 64).map(v => v.position && {x:v.position.x, y:v.position.y});
+      }
     }
   }
 }

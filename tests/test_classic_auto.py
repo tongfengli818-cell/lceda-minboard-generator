@@ -205,7 +205,7 @@ class ClassicAutoTests(unittest.TestCase):
                         )
                     )
                 self.assertEqual(len(m.returns), 3 if cpu == C8 else 4)
-                self.assertTrue(all(w >= 0.35 for n, l, w, q in m.tracks if n == "+5V" and len(q) > 6))
+                self.assertTrue(all(w >= 0.35 for n, face, w, q in m.tracks if n == "+5V" and len(q) > 6))
 
     def test_guide_uses_r8_identity_and_actual_size(self):
         p = build(R8, (80, 35.56))

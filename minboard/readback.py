@@ -246,9 +246,11 @@ def _verify_once(folder, exe, artwork):
         index, plan, expected = prepare(folder, Path(work))
         version = cli_version(exe)
         if artwork is not None:
-            require(plan.get("profile") == AUTO and type(artwork) is bytearray and not artwork,
-                    "只有可调 Classic 支持本次制造层回读，需要空的接收缓冲区。")
+            supported = plan.get("profile") == AUTO or (plan.get("sheet_revision") == 2 and plan["board"]["routed"])
+            require(supported and type(artwork) is bytearray and not artwork,
+                    "制造层回读需要可调 Classic 或新版已布线核心板及空的接收缓冲区。")
             expected["captureArtwork"] = True
+            expected["captureRules"] = True
         result = inspect_copy(exe, index, expected)
         checked = {**compare(plan, expected, result), "client": version}
         if artwork is not None:

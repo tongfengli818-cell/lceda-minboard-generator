@@ -143,30 +143,56 @@ def near_pin(spec, part, cpu, placed, size):
     return best[1]
 
 
-def layout(plan: dict, size: tuple[float, float]) -> dict:
+def connectors(plan, size, config):
+    """按实际板边与针数布置，水平针 1 在左，竖直针 1 在上。偏移与针序互不耦合。"""
+    from .configuration import POWER, SWD
+
+    w, h = size
+    inset = PITCH / 2 + 1.0
+    groups = [
+        ("J1", "power", "bottom", POWER[config.get("power", {}).get("order", "vcc-gnd")], "外部稳压电源输入"),
+        ("J2", "swd", "right", SWD[config.get("swd", {}).get("mode", "swd5")], "SWD / 目标电压参考"),
+    ]
+    if plan["io"]:
+        groups.append(("J3", "gpio", "top", [*plan["io"], "GND"], "信号引出"))
+    for ref, key, default, nets, role in groups:
+        opts = config.get(key, {})
+        edge, offset = opts.get("edge", default), opts.get("offset_mm", 0)
+        if edge in ("bottom", "top"):
+            center = (w / 2 + offset, inset if edge == "bottom" else h - inset)
+            angle = PIN1_LEFT
+        else:
+            center = (inset if edge == "left" else w - inset, h / 2 + offset)
+            angle = PIN1_TOP
+        obj = header(ref, nets, center, angle, role)
+        if edge != default:
+            obj["edge"] = edge
+        yield obj
+
+
+def layout(plan: dict, size: tuple[float, float], *, config=None, values=None) -> dict:
     """将迁移结果转换为器件、封装、网表和预布局。失败时不产生候选工程。"""
     part = chip(plan["target"])
     width, height = size
     half = (width / 2, height / 2)
     cpu = mcu(part, plan, half)
-    fixed = [
-        cpu,
-        header("J1", ["VCC3V3", "GND"], (half[0], 2.27), PIN1_LEFT, "外部稳压电源输入"),
-        header("J2", ["VCC3V3", "SWDIO", "GND", "SWCLK", "NRST"],
-               (width - 2.27, half[1]), PIN1_TOP, "SWD / 目标电压参考"),
-    ]
-    if plan["io"]:
-        fixed.append(header("J3", [*plan["io"], "GND"], (half[0], height - 2.27),
-                            PIN1_LEFT, "信号引出"))
+    fixed = [cpu, *connectors(plan, size, config or {})]
     placed = []
     for obj in fixed:
         other = blocked(obj, placed, size)
         if other:
-            raise Conflict("FIXED_OVERLAP", f"{obj['ref']} 与{other}的间隔不足，请调整板框尺寸。",
-                           ref=obj["ref"], other=other, size_mm=size)
+            center = [obj["x"], obj["y"]]
+            clearance = EDGE if other.startswith("板边") else GAP
+            raise Conflict("FIXED_OVERLAP",
+                           f"{obj['ref']} 中心 ({center[0]:g}, {center[1]:g}) mm 与 {other} 的间隔不足 "
+                           f"{clearance:g} mm，请调整板框、板边或接口偏移。",
+                           ref=obj["ref"], other=other, center_mm=center, gap_mm=clearance, size_mm=size)
         placed.append(obj)
     for spec in passives(part):
-        placed.append(near_pin(spec, part, cpu, placed, size))
+        component = near_pin(spec, part, cpu, placed, size)
+        if values and component["ref"] in values:
+            component["value"] = values[component["ref"]]
+        placed.append(component)
     nets = {}
     for obj in placed:
         for p in obj["pads"]:

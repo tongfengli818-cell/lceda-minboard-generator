@@ -12,8 +12,9 @@ from pathlib import Path
 import sys
 
 from .chips import Conflict, chip
-from .layout import dimensions, layout
-from .migrate import migrate, read_reference
+from .layout import dimensions
+from .configuration import prepare
+from .migrate import read_reference
 
 
 def ensure(condition, message):
@@ -315,19 +316,27 @@ def audit(folder: Path):
         target = chip(stored["target"])
         board = stored["board"]
         size = dimensions(f"{board['width_mm']}x{board['height_mm']}")
-        plan = migrate(read_reference(folder / "reference.json"), target)
+        _, plan = prepare(read_reference(folder / "reference.json"), target, size, stored.get("inputs", {}))
         schema = stored["schema"]
         ensure(type(schema) is int and schema in (1, 3), "不支持的预布局工程格式。")
-        plan.update(schema=schema, board=layout(plan, size))
+        plan["schema"] = schema
         if board.get("routed"):
             from .routing import arrange, check_fill
             from .eprj import identity
             from .pcb import make_pcb
             ensure(schema == 3, "自动布线要求当前工程格式。")
-            arrange(plan)
+            if "sheet_revision" in stored:
+                ensure(stored["sheet_revision"] == 2, "未知原理图标注版本。")
+                plan["sheet_revision"] = 2
             check_fill(stored["filled"])
             plan["filled"] = stored["filled"]
-            # 从参考针网重新求路径。填充取生成时的快照，客户端另行独立重铺。
+            if "routing_grid" in stored:
+                from .core_route import apply
+                apply(plan, stored["routing_grid"])
+            else:
+                ensure("config" not in plan.get("inputs", {}), "自定义接口需要重新搜索走线。")
+                arrange(plan)
+            # 标准模板按针网求路径，动态版重放格点并核铜。填充另由客户端独立重铺。
             from .schematic import make_sheet
             channels = make_sheet(plan, identity(plan)).channels
             doc = make_pcb(plan, identity(plan), channels=channels)

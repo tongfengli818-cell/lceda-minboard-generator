@@ -21,7 +21,7 @@ def require(ok, message):
         raise Conflict("ARTWORK", message)
 
 
-def read_layers(blob):
+def read_layers(blob, *, allow_no_npth=False):
     """只取已知层。验证大小与重名，防止部分读取导致缺层。"""
     files = [
         "Gerber_TopLayer.GTL", "Gerber_BottomLayer.GBL",
@@ -33,6 +33,9 @@ def read_layers(blob):
     with zipfile.ZipFile(BytesIO(blob)) as z:
         require(len(z.infolist()) <= 64 and sum(p.file_size for p in z.infolist()) <= 32 << 20,
                 "原生制造数据大小超出支持范围。")
+        # 矩形核心板没有非金属化孔。编辑器可省略空钻带，若有文件仍须逐孔核对。
+        if allow_no_npth and "Drill_NPTH_Through.DRL" not in z.namelist():
+            files.remove("Drill_NPTH_Through.DRL")
         for name in files:
             require(z.namelist().count(name) == 1, f"制造层 {name} 缺失或重名。")
         return {name: z.read(name).decode("utf-8-sig") for name in files}

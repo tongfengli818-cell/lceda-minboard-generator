@@ -15,8 +15,8 @@ from .chips import Conflict, chip
 from .eda_cli import validate
 from .eprj import export
 from .importer import reference
-from .layout import dimensions, layout
-from .migrate import migrate
+from .layout import dimensions
+from .configuration import inputs, prepare, review_rows
 from .report import report
 from .viewer import export_images
 
@@ -64,21 +64,28 @@ def write_plan(path: Path, reference: dict, plan: dict):
               ["位号", "型号或数值", "封装", "用途", "关联管脚", "中心X_mm", "中心Y_mm", "角度_deg"],
               ([r[k] for k in ("ref", "value", "package", "role", "anchor", "x", "y", "angle")]
                for r in board["parts"]))
+    write_csv(path / "peripheral-review.csv", ["位号", "源模板", "目标模板", "实际值", "处理", "原因", "待办"],
+              review_rows(plan))
     write_csv(path / "nets.csv", ["网络", "全部端点"],
               ([net, " ".join(nodes)] for net, nodes in board["nets"].items()))
 
 
 def parser():
     p = argparse.ArgumentParser(prog="minboard", description="多封装芯片最小系统板生成器",
-                                epilog="运行 python -m minboard studio 打开工作台，规则复核见 python -m minboard rules --help")
+                                epilog="子命令 doctor 检查环境，studio 打开工作台，rules --help 查看规则接口")
     p.add_argument("--version", action="version", version="MinBoard " + __version__)
     p.add_argument("--progress", action="store_true", help="将实际运行阶段写到标准错误，标准输出保留最终 JSON")
     p.add_argument("--profile", choices=["core", "c8-mini", "c8-plus", "c8-classic", "classic-auto"], default="core",
-                   help="core 自定义迁移与预布局，c8-mini 精简双排针板，c8-plus 带扩展的双排针板，c8-classic 固定经典板，classic-auto 可调尺寸 C8/R8 全 IO 双跳帽 Type-C 板")
+                   help="core 定制与迁移，配合 --route 布线，c8-mini 精简双排针板，c8-plus 带扩展的双排针板，c8-classic 固定经典板，classic-auto 可调尺寸 C8/R8 全 IO 双跳帽 Type-C 板")
     p.add_argument("--chip", required=True, help="目标完整型号，例如 STM32F103C8T6")
     p.add_argument("--size", required=True, help="板框宽x高，以毫米计，例如 25x40")
     p.add_argument("--reference", type=Path, help="参考 JSON 或受支持的 .esch2 / .eprj3，省略时使用内置模板")
-    p.add_argument("--route", action="store_true", help="core 默认尺寸自动布线。classic-auto 始终自动布线、原生铺铜并重开验收")
+    p.add_argument("--config", type=Path, help="核心板供电、SWD 及 GPIO 位置和针序的 JSON")
+    p.add_argument("--target-pins", type=Path, help="核心板目标封装脚表 CSV，表头 chip,pad,signal")
+    p.add_argument("--peripheral-rules", type=Path, help="核心板外围元件改值规则 JSON，需人工复核")
+    p.add_argument("--route", action="store_true", help="core 自动布线并重铺验收。classic-auto 始终自动布线")
+    p.add_argument("--inspect", action="store_true", help="core --route 同时重建制造层、核对钻后铜并生成双面联查页")
+    p.add_argument("--adaptive", action="store_true", help="强制 core --route 用真实焊盘搜索，非默认配置自动启用")
     p.add_argument("--search", choices=("balanced", "thorough", "first"),
                    help="仅用于 classic-auto。balanced 平衡寻优（默认），thorough 扩大实测，first 保留首个合格解")
     p.add_argument("--eda", help="本机 lceda-pro 可执行文件路径，指定后强制进行严格格式检查")
@@ -174,6 +181,15 @@ def run(args):
     target = chip(args.chip)
     size = dimensions(args.size)
     route = getattr(args, "route", False)
+    inspect = getattr(args, "inspect", False)
+    if inspect and not (route and getattr(args, "profile", "core") == "core"):
+        raise Conflict("ROUTE_SCOPE", "--inspect 需与 core --route 一起使用。classic-auto 默认已启用制造层检查。")
+    adaptive = getattr(args, "adaptive", False)
+    if adaptive and not route:
+        raise Conflict("ROUTE_SCOPE", "--adaptive 需与 core --route 一起使用。")
+    if getattr(args, "profile", "core") != "core" and (adaptive or any(getattr(args, k, None) is not None
+            for k in ("config", "target_pins", "peripheral_rules", "interface_data"))):
+        raise Conflict("CONFIG_SCOPE", "接口、目标脚表、外围改值和 --adaptive 只用于 core。")
     if getattr(args, "profile", "core") == "classic-auto":
         return generate_pill(args, target, size)
     if getattr(args, "search", None):
@@ -184,20 +200,40 @@ def run(args):
         return generate_pill(args, target, size)
     progress("design", "核对源电路与目标封装的真实功能脚")
     data, origin = reference(args.reference, target)
-    plan = migrate(data, target)
-    board = layout(plan, size)
-    plan.update(schema=3, board=board)
+    data, plan = prepare(data, target, size, inputs(args), generated=args.reference is None)
+    board = plan["board"]
     exe = args.eda
     if route:
         from .routing import arrange, build_fill
         from .readback import verify
         progress("route", "按目标封装安排元件和走线")
-        arrange(plan)
+        plan["sheet_revision"] = 2
+        if adaptive or "config" in plan.get("inputs", {}):
+            from .core_route import search
+            search(plan)
+        else:
+            try:
+                arrange(plan)
+            except Conflict as exc:
+                if exc.issue["code"] != "ROUTE_SCOPE":
+                    raise
+                from .core_route import search
+                search(plan)
         exe = exe or "lceda-pro"
+        inspect = inspect or "routing_grid" in plan
+        if inspect:
+            from .core_route import libraries
+            libraries()
     with new_folder(args.out) as path:
         if route:
             progress("pour", "使用专业版离线副本重铺地铜")
-            build_fill(plan, exe)
+            retries, comparison = [], None
+            if "routing_grid" in plan:
+                from .core_route import fill_checked, improve
+                retries = fill_checked(plan, exe)
+                comparison = improve(plan, exe)
+            else:
+                build_fill(plan, exe)
         progress("project", "生成文件夹工程，核对原理图、器件、焊盘和 PCB")
         write_plan(path, data, plan)
         index = export(path, plan)
@@ -205,13 +241,27 @@ def run(args):
         static = audit(path)
         eda = validate(index, exe)
         images = export_images(index, args.viewer_export)
+        for label, data_png in images.items():
+            (path / ("schematic.png" if label == "原理图" else "pcb.png")).write_bytes(data_png)
         checks = {"input": origin, "static": static, "format": eda, "viewer_exported": bool(images),
                   "client_reopened": False, "native_netlist": False, "drc": False}
         if route:
             progress("native", "重开副本并核对双端网表、初开与重铺 DRC")
             # 首次打开也必须零飞线，不允许仅凭重铺后的状态交付。
-            native = verify(path, exe)
+            checks["previous_attempts"] = retries
+            raw = bytearray() if inspect else None
+            native = verify(path, exe, artwork=raw)
             checks.update(client_reopened=True, native_netlist=True, drc=True, readback=native)
+            if inspect:
+                progress("proof", "从制造层逐孔核对，复算钻后实铜与双面丝印")
+                from .core_route import inspect_core
+                routing, proof = inspect_core(path, index, plan, native, raw, images, comparison)
+                write_json(path / "routing-review.json", routing)
+                write_json(path / "manufacturing-check.json", proof)
+                checks["routing_review"] = {"file": "routing-review.json", "selected": routing["selected"],
+                                            "total": routing["quality"]["total"]}
+                checks["manufacturing"] = {"file": "manufacturing-check.json", "view": "inspection.html",
+                                           "gerber_sha256": proof["gerber_sha256"], "connectivity": proof["connectivity"]}
         write_json(path / "verification.json", checks)
         report(path, plan, checks, images)
     return {"ok": True, "stage": "routed_core" if route else "placement", "routed": route,
@@ -224,6 +274,10 @@ def run(args):
 def main(argv=None):
     """正常结果与设计冲突均使用单行 JSON，供不同 Agent 或脚本一致处理。"""
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "doctor":
+        from .doctor import main as diagnose
+
+        return diagnose(argv[1:])
     if argv and argv[0] == "rules":
         from .rules import main as check_rules
 

@@ -36,7 +36,8 @@ def legends(part):
         label = abbreviations.get(pad["net"], pad["net"])
         if len(label) > 3:
             return []
-        dx, dy = {"J1": (0, 2.25), "J2": (-2.55, 0), "J3": (0, -2.25)}[part["ref"]]
+        edge = part.get("edge") or {"J1": "bottom", "J2": "right", "J3": "top"}[part["ref"]]
+        dx, dy = {"bottom": (0, 2.25), "right": (-2.55, 0), "top": (0, -2.25), "left": (2.55, 0)}[edge]
         result.append(Mark(label, pad["x"] + dx, pad["y"] + dy, 0.6))
     # 如自定义网名 TX 与 UART_TX 的短名相同，整组留给接口清单说明。
     return result if len({m.text for m in result}) == len(result) else []
@@ -102,3 +103,31 @@ def silk(board):
             notes.append(mark)
             break
     return refs, notes
+
+
+def back_marks(board, cu):
+    """背面沿实物针序标识接口。避开通孔、钻孔和板边，翻面由专业版负责。"""
+    size = board["width_mm"], board["height_mm"]
+    used = [(p["x"], p["y"], p["w"], p["h"]) for part in board["parts"] for p in part["pads"] if p["drill"]]
+    used.extend((x, y, drill, drill) for _, x, y, drill, _ in cu["vias"])
+    marks = []
+
+    def keep(mark):
+        marks.append(mark)
+        used.append(mark.bounds())
+
+    for obj in board["parts"]:
+        if obj["ref"].startswith("J"):
+            group = legends(obj)
+            if all(fits(m.bounds(), used, size) for m in group):
+                for item in group:
+                    keep(item)
+    for text, height in ((board["parts"][0]["value"], .92), ("3V3   /   HSI   /   SWD", .70)):
+        # 优先在上下两组排针之间找连续的居中空白。找不到时不压住过孔或移走别的标注。
+        for i in range(int(size[1]*2)):
+            y = size[1]/2 + (-1 if i % 2 else 1)*((i+1)//2)*.5
+            mark = Mark(text, size[0]/2, y, height)
+            if fits(mark.bounds(), used, size):
+                keep(mark)
+                break
+    return marks

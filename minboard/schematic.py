@@ -174,7 +174,9 @@ def make_sheet(plan, doc_ids):
     height = max(555, 15 * len(plan["pins"]) // 2 + 160, 450 + 15 * largest)
     box(doc, 0, height, 1000, 0, color="#385366")
     text(doc, 20, height - 22, plan["target"] + "    /    3.3 V    ·    HSI    ·    SWD", 12)
-    text(doc, 620, height - 22, "首版预布局    未布线    外部输入仅限稳压 3.3 V", 9)
+    # 旧工程重放须保持素材字节一致，新工程只按当前阶段标注，不在原理图上预判 DRC。
+    status = "双层布线    双面铺地" if plan.get("sheet_revision") == 2 and plan["board"]["routed"] else "首版预布局    未布线"
+    text(doc, 620, height - 22, status + "    外部输入仅限稳压 3.3 V", 9)
 
     def section(x1, top, x2, bottom, title):
         box(doc, x1, top, x2, bottom, True, "#748da1")

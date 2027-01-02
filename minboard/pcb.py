@@ -133,7 +133,12 @@ def make_pcb(plan, doc_ids, *, channels):
                 "bold": False, "italic": False, "origin": "CENTER_MIDDLE",
                 "reverse": False, "expansion": 0, "mirror": False, "locked": False, "zIndex": -1})
     if board["routed"]:
-        from .pill.board import add_copper
+        from .pill.board import add_copper, label
         from .routing import copper
-        add_copper(doc, board["width_mm"], board["height_mm"], copper(plan))
+        from .silk import back_marks
+        cu = copper(plan)
+        add_copper(doc, board["width_mm"], board["height_mm"], cu)
+        if plan.get("sheet_revision") == 2:
+            for mark in back_marks(board, cu):
+                label(doc, mark.text, mark.x, mark.y, mark.height, mark.angle, bottom=True, stroke=.11)
     return doc

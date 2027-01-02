@@ -48,6 +48,9 @@ def arrange(plan):
 
 def copper(plan):
     """从端点求每条支路，禁止斜率漂移、缺网、跨网。电源主干加宽，近脚段收窄。"""
+    if "routing_grid" in plan:
+        from .core_route import replay
+        return replay(plan, plan["routing_grid"])
     b = plan["board"]
     pads = {f"{part['ref']}.{p['pad']}": p for part in b["parts"] for p in part["pads"]}
     tracks, vias = [], []
@@ -212,6 +215,8 @@ def build_fill(plan, exe):
         index = export(folder, plan)
         expected = dict(identity(plan), name=index.stem, parts=len(plan["board"]["parts"]),
                         routed=True, buildCopper=True)
+        if "routing_grid" in plan:
+            expected["traceOpens"] = True
         try:
             after = inspect_copy(exe, index, expected)["after"]
             if (after.get("saved") is not True or after["state"] != "passed"

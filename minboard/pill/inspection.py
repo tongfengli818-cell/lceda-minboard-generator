@@ -72,7 +72,13 @@ def context(plan, native, fab, routing):
             pads[str(p["pad"])] = [p["net"], p["x"], p["y"], p["w"], p["h"], p["drill"], p["slot"]]
         parts[part["ref"]] = dict(package=part["package"], value=part["value"], layer=part["layer"],
                                   fit=part["fit"], role=part["role"], pads=pads)
+    aliases = {}
+    if b.get("rectangular_core"):
+        for pin in plan["pins"]:
+            if pin["net"]:
+                aliases.setdefault(pin["net"], []).append(pin["signal"])
     return dict(target=plan["target"], package=plan["package"], width=b["width_mm"], height=b["height_mm"],
+                core=b.get("rectangular_core", False), aliases=aliases,
                 parts=parts, nets=b["nets"], native=native, fab=fab, routing=routing)
 
 
@@ -83,6 +89,8 @@ def inspection(folder, plan, cu, native, routing, blob, images):
     data = context(plan, native, report, routing)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = Path(__file__).with_name("inspection.html").read_text(encoding="utf-8")
+    if plan["board"].get("rectangular_core"):
+        template = template.replace('href="index.html">引脚速查', 'href="report.html">迁移核对单')
     sheet = ""
     if "原理图" in images:
         sheet = '<a href="schematic.png" target="_blank" rel="noopener">原理图原图 ↗</a>'

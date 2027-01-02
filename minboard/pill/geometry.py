@@ -67,6 +67,8 @@ def shapes(plan, cu, *, axes=None):
 
 def frame(board):
     w, h = board["width_mm"], board["height_mm"]
+    if board.get("rectangular_core"):
+        return box(0, 0, w, h)
     return Polygon(
         [(0, 0.4), (0.4, 0), (w - 0.4, 0), (w, 0.4), (w, h - 0.4), (w - 0.4, h), (0.4, h), (0, h - 0.4)]
     )
@@ -138,15 +140,15 @@ def validate(plan, cu, *, ground=None):
     groups = [{i} for i in range(len(items))]
     issues = []
     smallest = 1
-    for i, (k, n, l, g) in enumerate(items):
+    for i, (k, n, face, g) in enumerate(items):
         if k != "*" and not edge.covers(g):
             issues.append((k, n, "板边"))
     for i, j in zip(*near):
         if i >= j:
             continue
-        k, n, l, g = items[i]
+        k, n, face, g = items[i]
         h, m, z, f = items[j]
-        if not (l & z):
+        if not (face & z):
             continue
         gap = g.distance(f)
         if k == "禁布" or h == "禁布":
@@ -173,10 +175,12 @@ def validate(plan, cu, *, ground=None):
     if issues:
         raise Conflict("COPPER_CLEARANCE", "实物铜边、孔环或板边检查未通过。", collisions=issues[:15])
     sets = defaultdict(set)
-    for i, (k, n, l, g) in enumerate(items):
+    for i, (k, n, face, g) in enumerate(items):
         if n and (ground or n != "GND") and k != "*":
             sets[n].add(min(groups[i]))
     broken = {n: [[items[i][0] for i in sorted(groups[j])] for j in v] for n, v in sets.items() if len(v) > 1}
     if broken:
         raise Conflict("COPPER_OPEN", "铜层存在未接通的端点或独立线段。", groups=broken)
-    return {"nets": len(sets), "min_clearance_mm": round(smallest, 5), "assembly": assembly(plan)}
+    # 核心板在 layout 已逐个核对轴向封装包络。Classic 另含 USB、晶体等实际机械体。
+    checked = {"envelopes": len(b["parts"])} if b.get("rectangular_core") else assembly(plan)
+    return {"nets": len(sets), "min_clearance_mm": round(smallest, 5), "assembly": checked}

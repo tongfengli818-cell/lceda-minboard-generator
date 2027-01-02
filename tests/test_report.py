@@ -57,7 +57,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("未执行格式检查", source)
             self.assertIn("删除 C4", source)
             self.assertIn("C6", source)
-            self.assertEqual(len(view.links), 4)
+            self.assertCountEqual(view.links, ["pin-map.csv", "parts.csv", "nets.csv",
+                                               "verification.json", "peripheral-review.csv"])
             for href in view.links:
                 self.assertTrue((dest / href).is_file())
             self.assertEqual(view.images, [])
